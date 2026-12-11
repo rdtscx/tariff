@@ -2624,6 +2624,31 @@ function loadHistory(){
   }).then(function(h){ HIST_LOADING = false; return h; });
   return HIST_P;
 }
+
+/* 已打开页面低成本发现历史更新：只取 1KB 的 history_version.json，
+   last_ts 变化后才重新拉大文件，避免长期停留在旧快照。 */
+var HIST_VER_BUSY = false;
+function checkHistoryVersion(){
+  if(HIST_VER_BUSY || !HIST_LOADED || document.visibilityState === "hidden"){ return; }
+  HIST_VER_BUSY = true;
+  fetch(DATA_BASE + "history_version.json?_fresh=1&_t=" + Date.now(), {cache:"no-store"})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if(!j || !j.last_ts){ return; }
+      var cur = (D.history && D.history[0] && D.history[0].ts) || "";
+      if(j.last_ts !== cur){
+        HIST_P = null; HIST_LOADED = false;
+        loadHistory();
+      }
+    })
+    .catch(function(){})
+    .then(function(){ HIST_VER_BUSY = false; });
+}
+setInterval(checkHistoryVersion, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "visible"){ checkHistoryVersion(); }
+});
+
 /* ══════════ 变化分类：预计上架 / 新增上架 / 历史补录 / 字段修改 / 下线停售 ══════════
    判定基准是本条记录自己的抓取日（recDate），不是查看时的时间：
      上架日期 > 抓取日 → 预计上架；= → 新增上架；< → 历史补录

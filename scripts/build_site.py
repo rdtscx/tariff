@@ -169,11 +169,32 @@ def _write_history_split(data_dir, history):
     sz = os.path.getsize(os.path.join(data_dir, "history.json"))
     print("  history 摘要 %.2f MB（详情分片按需加载）" % (sz / 1048576.0))
     _write_history_recent(data_dir, slim_all)
+    _write_history_version(data_dir, slim_all)
     return sz
 
 
 HIST_RECENT_DAYS = int(os.getenv("HIST_RECENT_DAYS") or 7)
 HIST_RECENT_MIN = int(os.getenv("HIST_RECENT_MIN") or 30)
+
+
+def _write_history_version(data_dir, slim_all):
+    """写一个极小的历史版本指纹，供已打开页面低成本轮询。
+
+    历史文件本身 13MB，不能每次轮询整份；页面只取这个 1KB 文件，
+    last_ts 变化后才重新拉 history.json。避免用户长期停在旧快照上，
+    看起来像“历史被删了一截”。
+    """
+    last_ts = ""
+    for rec in (slim_all or []):
+        ts = str(rec.get("ts") or "")
+        if ts > last_ts:
+            last_ts = ts
+    ver = {"count": len(slim_all or []), "last_ts": last_ts}
+    p = os.path.join(data_dir, "history_version.json")
+    tmp = p + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(ver, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, p)
 
 
 def _write_history_recent(data_dir, slim_all):

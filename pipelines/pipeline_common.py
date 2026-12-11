@@ -635,6 +635,17 @@ def split_history(data_dir: str, shift_hours: int = 8, fill_dates: bool = True) 
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(slim_all, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, hp)
+    # 历史版本指纹：页面低成本轮询，发现 last_ts 变化才重新拉大文件。
+    last_ts = ""
+    for rec in slim_all:
+        ts = str(rec.get("ts") or "")
+        if ts > last_ts:
+            last_ts = ts
+    vp = os.path.join(data_dir, "history_version.json")
+    with open(vp + ".tmp", "w", encoding="utf-8") as f:
+        json.dump({"count": len(slim_all), "last_ts": last_ts}, f,
+                  ensure_ascii=False, separators=(",", ":"))
+    os.replace(vp + ".tmp", vp)
     # 清掉已滚出历史窗口的分片，避免仓库无限增长。
     # 只按日期前缀清理更早的分片：历史已被瘦身、详情只存在于分片里，
     # 若按“文件名不在本轮 keep 中”来判断，命名口径一变（或换了时区基准）
