@@ -1663,7 +1663,7 @@ function __tariffSoftRefresh(){
     if(view === "overview"){ renderOverview(); }
     else if(view === "prov"){ __provP[prov] = null; D._provReady = false; __ensureProv(prov, true); }
     else if(view === "quanguo"){ __qP = null; D._qReady = false; __ensureQuan(true); }
-    else if(view === "history"){ if(typeof HIST_LOADED !== "undefined" && HIST_LOADED){ HIST_LOADED = false; loadHistory(); } else { renderHistory(); } }
+    else if(view === "history"){ if(typeof HIST_LOADED !== "undefined" && HIST_LOADED){ HIST_LOADED = false; HIST_P = null; loadHistory(); } else { renderHistory(); } }
     else if(view === "announce"){ renderAnnounce(); }
     else if(view === "custom"){ try{ cuRender(); cuEnsure(); }catch(e){} }
     window.scrollTo(sx, sy);
