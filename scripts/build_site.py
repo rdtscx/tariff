@@ -536,10 +536,7 @@ def clean_upgrade_false_records(history, st):
                 break
         # 不再删除整条历史记录：即使 modified 占比异常，也可能是一次真实的
         # 大批量调价。删除会让用户看到“历史变化少了一截”，且分片随后被清理，
-        # 无法恢复。保留记录并打内部标记，前端渲染时忽略该标记。
-        if suspicious:
-            rec0 = dict(rec0)
-            rec0["_upgrade_suspect"] = True
+        # 无法恢复。保留原记录，宁可多一条噪声，也不能丢历史。
         cleaned.append(rec0)
     return cleaned
 
