@@ -3,22 +3,21 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-11 18:27:09",
-   "changed": false,
+   "fetch": "2026-12-11 20:35:45",
+   "changed": true,
    "add": 0,
-   "del": 5,
-   "mod": 13,
-   "rst": 5,
+   "del": 6,
+   "mod": 0,
+   "rst": 0,
    "samples": [
-    "广西：云电脑标准版优惠活动（12个月）",
-    "广西：云电脑终端24个月合约-60元/月1440元档"
+    "上海：超级SIM守护宝个人防诈版"
    ]
   },
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2026-12-11 18:29:49",
-   "changed": true,
+   "fetch": "2026-12-11 20:37:44",
+   "changed": false,
    "add": 72,
    "del": 72,
    "mod": 0,
@@ -32,8 +31,8 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-11 18:20:09",
-   "changed": true,
+   "fetch": "2026-12-11 20:27:13",
+   "changed": false,
    "add": 0,
    "del": 7,
    "mod": 0,
@@ -47,7 +46,7 @@
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-11 18:12:45",
+   "fetch": "2026-12-11 20:19:14",
    "changed": false,
    "add": 7,
    "del": 0,
