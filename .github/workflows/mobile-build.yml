@@ -44,15 +44,17 @@ jobs:
 
       - name: 抓取移动资费快照（31省+全网）
         # 单步硬超时：按省动态分类后，单省 9~17 个分类，31 省全量
-        # 约 35~60 分钟；再叠加源站 TLS 重试，70 分钟闸门会误杀。
-        # 放宽到 110 分钟，整轮上限放宽到 180 分钟，确保全量能提交。
-        timeout-minutes: 110
+        # 正常约 25~45 分钟；内部 50 分钟硬截止，单步 70 分钟兜底，
+        # 避免网络抖动时整轮无限期占住并发组。
+        timeout-minutes: 70
         env:
           # 分类并发度 3→5：10 个分类组合从 4 批降到 2 批，批量间降温等待也减半，
           # 单轮抓取时间回落 10~15 分钟；每个分类用独立 UA 池，并发不互相挤占。
           FETCH_WORKERS: "5"
           # 31 省 + 全网按板块并行；每省内部仍有 5 个分类并发。
           PROVINCE_WORKERS: "3"
+          # 抓取硬截止：超过 50 分钟立即收口，保留已抓到的数据，避免整轮卡死。
+          FETCH_DEADLINE_SECONDS: "3000"
           SECTION_INTERVAL: "1.0"
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}

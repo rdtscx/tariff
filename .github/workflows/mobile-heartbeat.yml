@@ -25,6 +25,9 @@ on:
     workflows: ["Mobile Fetch & Build"]
     types: [completed]
   workflow_dispatch:
+  # schedule 只作为心跳入口兜底；真正节拍由心跳循环内部维持。
+  schedule:
+    - cron: "0 */4 * * *"
 
 permissions:
   actions: write

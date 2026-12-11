@@ -152,6 +152,10 @@ SECTION_INTERVAL = float(os.getenv("SECTION_INTERVAL") or "2.0")
 # 设为 1 即完全等价于旧的串行行为，可随时回退。
 FETCH_WORKERS = max(1, int(os.getenv("FETCH_WORKERS") or "3"))
 PROVINCE_WORKERS = max(1, int(os.getenv("PROVINCE_WORKERS") or "1"))
+# 整轮抓取硬截止（秒）。超过后不再发起新请求，保留已抓到的板块，避免单轮卡死。
+# 0 表示不启用；默认 3000 秒（50 分钟），为构建和提交留出余量。
+_FETCH_DEADLINE_SECONDS = float(os.getenv("FETCH_DEADLINE_SECONDS") or "3000")
+_DEADLINE_AT = 0.0
 # ---- 收敛式多轮抓取（根治漏抓的核心）----
 # 背景：源站按「IP + UA 指纹」隔离限流配额，配额耗尽时返回**确定性子集**，
 # 表现为「某批业务从来抓不到」：条数只是略少（躲过降级告警），且从未抓到过
@@ -303,6 +307,8 @@ def _post(opener, body_hex: str, ua: str = None, url: str = None) -> str:
     其他（业务/解密）错误维持 3/6/12s 共 4 次，避免个别分类连续退避拖垮整轮。"""
     last = None
     for i in range(6):
+        if _DEADLINE_AT and time.time() >= _DEADLINE_AT:
+            raise TimeoutError("fetch deadline reached")
         try:
             req = urllib.request.Request(
                 url or API_URL, data=body_hex.encode(), method="POST", headers={
@@ -596,7 +602,11 @@ def fetch_all() -> dict:
       - 分类并发抓取（FETCH_WORKERS，默认 3），把单轮从 ~25min sleep 压到分钟级；
       - 不做条数阈值拦截：抓到多少就交多少，失败分类只记 error 不丢已抓到的数据。
     """
+    global _DEADLINE_AT
     SECTIONS_MAP = _section_map()
+    _DEADLINE_AT = (time.time() + _FETCH_DEADLINE_SECONDS) if _FETCH_DEADLINE_SECONDS > 0 else 0.0
+    if _DEADLINE_AT:
+        print("[fetch] 整轮硬截止：%d 分钟" % int(_FETCH_DEADLINE_SECONDS / 60))
     result = {}
     fallback_cats = ["1," + k for k in [f"{a},{b}" for a, b in TYPE_COMBOS]]
     fallback_cats += ["2," + k for k in [f"{a},{b}" for a, b in TYPE_COMBOS]]
@@ -624,6 +634,7 @@ def fetch_all() -> dict:
             for sec in SECTIONS:
                 result[sec] = _pack(sec, [], [str(e)], fallback_cats,
                                     categories_total=len(fallback_cats))
+        _DEADLINE_AT = 0.0
         return result
 
     # 31 省 + 全网按板块并行：每省内部仍是 FETCH_WORKERS 个分类并发。
@@ -641,6 +652,7 @@ def fetch_all() -> dict:
                 print(f"[fetch] 板块 {sec} 失败: {repr(e)[:160]}")
                 result[sec] = _pack(sec, [], [str(e)], fallback_cats,
                                     categories_total=len(fallback_cats))
+    _DEADLINE_AT = 0.0
     return result
 
 

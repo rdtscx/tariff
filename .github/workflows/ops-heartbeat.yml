@@ -20,6 +20,9 @@ on:
   # 等待就被 cancel-in-progress 杀掉，日志里全是 cancelled（一晚上几十次），
   # 心跳实际上从没跑满过一轮。改由本工作流自续期 + build-watchdog 保活。
   workflow_dispatch:
+  # schedule 只作为心跳入口兜底；真正节拍由心跳循环内部维持。
+  schedule:
+    - cron: "20 */4 * * *"
 
 permissions:
   actions: write

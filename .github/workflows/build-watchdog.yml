@@ -9,6 +9,13 @@ name: Build Watchdog
 on:
   schedule:
     - cron: "*/15 * * * *"
+  workflow_run:
+    workflows:
+      - "Mobile Fetch & Build"
+      - "Unicom Fetch & Build"
+      - "Telecom Fetch & Build"
+      - "GB Fetch & Build"
+    types: [completed]
   workflow_dispatch:
 
 permissions:
