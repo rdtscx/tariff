@@ -7,7 +7,7 @@
    - 缓存键忽略查询串；条目长期保留，仅在同前缀大版本升级时清理旧版本缓存。
    主站与三个子站共用同一个缓存命名空间（tariff-site-v*），子站页面/数据都落在主站这份缓存下，
    长期保留；版本升级只清理旧大版本缓存。 */
-var VERSION = 'v7';
+var VERSION = 'v8';
 var PREFIX = 'tariff-site-';
 var CACHE = PREFIX + VERSION;
 var ROOT = new URL('./', self.location).href;

@@ -2607,8 +2607,10 @@ function loadHistory(){
   if(HIST_P){ return HIST_P; }
   if(HIST_LOADED){ return Promise.resolve(D.history); }
   HIST_LOADING = true;
-  /* 历史记录全量加载：直接拉 history.json，不再使用近 7 天的 history_recent 分片 */
-  HIST_P = __j(DATA_BASE + "history.json").then(function(hist){
+  /* 历史记录全量加载：直接拉 history.json，不再使用近 7 天的 history_recent 分片。
+     必须绕过 SW 的“缓存优先”：否则用户会长期停留在某一天的旧历史快照，
+     看起来像历史记录被删掉了一部分。__j 的第二参数会加 _fresh 并 no-store。 */
+  HIST_P = __j(DATA_BASE + "history.json", true).then(function(hist){
     D.history = __normHist(hist || []);
     HIST_LOADED = true; HIST_INIT = false;
     updNavChg();

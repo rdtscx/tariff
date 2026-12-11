@@ -2085,7 +2085,7 @@ var HIST_P = null;
 function loadHistory(){
   if(HIST_P){ return HIST_P; }
   if(HIST_LOADED){ return Promise.resolve(D.history); }
-  HIST_P = __j(DATA_BASE + "history.json").then(function(hist){
+  HIST_P = __j(DATA_BASE + "history.json", true).then(function(hist){
     D.history = __normHist(hist || []);
     HIST_LOADED = true; HIST_INIT = false;
     updNavChg();
