@@ -113,6 +113,64 @@ def _hist_ts_file(ts):
     return re.sub(r"[^0-9A-Za-z]", "-", str(ts)) + ".json"
 
 
+def _restore_history_from_shards(history, data_dir):
+    """把 data/hist 里仍存在、但 history.json 已缺失的真实记录补回来。
+
+    历史的详情分片是“已发生变更”的证据；摘要记录即便被某次清理误删，
+    分片还在就应恢复。空分片（无 added/removed/modified 明细）跳过，
+    避免把无变化轮次重新变成噪声。
+    """
+    hist_dir = os.path.join(data_dir, "hist")
+    if not os.path.isdir(hist_dir):
+        return history
+    have = {str(r.get("ts")) for r in history if isinstance(r, dict)}
+    added = []
+    for fn in sorted(os.listdir(hist_dir)):
+        if not fn.endswith(".json"):
+            continue
+        m = re.match(r"(\d{4}-\d{2}-\d{2})-(\d{2})-(\d{2})-(\d{2})", fn)
+        if not m:
+            continue
+        ts = "%s %s:%s:%s" % (m.group(1), m.group(2), m.group(3), m.group(4))
+        if ts in have:
+            continue
+        try:
+            with open(os.path.join(hist_dir, fn), encoding="utf-8") as f:
+                details = unpack_shard(json.load(f) or {})
+        except Exception:
+            continue
+        rec = {"ts": ts, "recovered": True}
+        total = 0
+        for sec, blk in (details or {}).items():
+            if not isinstance(blk, dict):
+                continue
+            add = blk.get("added_details") or {}
+            rem = blk.get("removed_details") or {}
+            mb = blk.get("modified_before") or {}
+            ma = blk.get("modified_after") or {}
+            n_add = len(add) if isinstance(add, dict) else 0
+            n_rem = len(rem) if isinstance(rem, dict) else 0
+            names = sorted(set((mb.keys() if isinstance(mb, dict) else [])) |
+                           set((ma.keys() if isinstance(ma, dict) else [])))
+            n_mod = len(names)
+            if not (n_add or n_rem or n_mod):
+                continue
+            rec[sec] = {"added": n_add, "removed": n_rem, "modified": n_mod,
+                        "added_names": list(add) if isinstance(add, dict) else [],
+                        "removed_names": list(rem) if isinstance(rem, dict) else [],
+                        "modified_names": names,
+                        "note": "restored-from-shard"}
+            total += n_add + n_rem + n_mod
+        if total:
+            added.append(rec)
+            have.add(ts)
+    if added:
+        history.extend(added)
+        history.sort(key=lambda r: str(r.get("ts") or ""))
+        print("[历史修复] 从分片补回 %d 条缺失记录" % len(added))
+    return history
+
+
 def _write_history_split(data_dir, history):
     """写摘要 history.json + 每条记录一个详情分片 data/hist/<ts>.json。
 
@@ -983,6 +1041,7 @@ def main():
 
     # 3) 变化历史：逐板块对比上次快照副本（_prev/），rec 含全部板块变更 + 字段级修改明细
     history = load(os.path.join(PREV, "history.json")) or []
+    history = _restore_history_from_shards(history, DATA)
     # 清理历史上因字段结构升级产生的全量误报记录（如采集字段新增"其他说明"时全量 modified）
     _pre_clean = len(history)
     history = clean_upgrade_false_records(history, st)
