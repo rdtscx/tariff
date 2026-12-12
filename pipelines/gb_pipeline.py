@@ -405,7 +405,20 @@ def main():
     for sc in scopes:
         area = dict((k, c) for k, c, _ in AREAS)[sc]
         print("=== 抓取 %s (%s) ===" % (sc, KEY2NAME[sc]))
-        items, failed = fetch_scope(sc, area)
+        items, failed = [], 1
+        # 单省份失败自动重试：只要有分类失败或整省为空，最多重跑 3 次。
+        for attempt in range(1, 4):
+            try:
+                items, failed = fetch_scope(sc, area)
+            except Exception as e:
+                print("  !! %s 第 %d 次抓取异常: %s" % (sc, attempt, str(e)[:160]))
+                items, failed = [], 1
+            if failed == 0 and items:
+                break
+            print("  !! %s 第 %d 次抓取不完整（%d 条，失败分类 %d），重试" % (
+                sc, attempt, len(items), failed))
+            if attempt < 3:
+                time.sleep(3.0 * attempt)
         ok = (failed == 0) or (len(items) > 0)
         data = {"scope": sc, "timestamp": now, "items": items}
         if sc == "quanguo":
@@ -467,8 +480,12 @@ def main():
     if args.rebuild:
         print("== 重建基线模式：跳过对比与历史 ==")
         build_latest(scopes, out_dir)
-        print("完成(重建)")
-        return
+        print("::error::广电大量板块抓取失败，拒绝提交")
+        sys.exit(1)
+
+    if failed_scopes:
+        print("::error::广电仍有板块抓取失败: %s" % ",".join(failed_scopes))
+        sys.exit(1)
 
     prev_data = {sc: clean_scope(prev_data_raw[sc], sc) for sc in scopes}
     history = load(hp) if os.path.exists(hp) else []

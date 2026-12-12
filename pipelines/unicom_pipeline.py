@@ -456,7 +456,7 @@ _CP_ADDON_WORDS = (
 
 
 def _is_wide_content_addon(it):
-    if os.getenv("UNICOM_EXCLUDE_CP", "1") == "0":
+    if os.getenv("UNICOM_EXCLUDE_CP", "0") == "0":
         return False
     d = it.get("detail") if isinstance(it.get("detail"), dict) else {}
     if str(d.get("codeType") or it.get("firstLevel") or "") != "加装包":
@@ -1188,7 +1188,21 @@ def main():
         prov, city, attr = jobs[sc]
         print("=== 抓取 %s (prov=%s city=%s) ===" % (sc, prov or "-", city or "-"))
         _scope_t0 = time.time()
-        d = build_scope(sc, prov, city, attr, deadline=run_deadline, categories=categories)
+        d = None
+        # 单省份失败自动重试：接口偶发限流/单分类超时不应拖垮整轮全量。
+        # 每省最多 3 次，仍不完整才进入 partial_scopes，避免发布半成品。
+        for _attempt in range(1, 4):
+            try:
+                d = build_scope(sc, prov, city, attr, deadline=run_deadline, categories=categories)
+            except Exception as _e:
+                print("  !! %s 第 %d 次抓取异常: %s" % (sc, _attempt, str(_e)[:160]))
+                d = {"scope": sc, "items": [], "partial": True}
+            if not d.get("partial"):
+                break
+            print("  !! %s 第 %d 次抓取不完整，重试" % (sc, _attempt))
+            if time.time() > run_deadline:
+                break
+            time.sleep(min(30, 5 * _attempt))
         d["timestamp"] = now
         print("  === %s 完成，用时 %.1fs ===" % (sc, time.time() - _scope_t0))
         if d.get("partial"):

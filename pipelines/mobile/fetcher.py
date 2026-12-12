@@ -593,6 +593,27 @@ def fetch_section(sec: str, prov_code: str = "731") -> dict:
     return _pack(sec, items, errors, failed, empty, len(combos))
 
 
+def fetch_section_with_retry(sec: str, prov_code: str = "731", attempts: int = 3) -> dict:
+    """单省抓取失败自动重试，最多 attempts 次；返回最后一次结果。"""
+    best = None
+    for attempt in range(1, attempts + 1):
+        d = fetch_section(sec, prov_code)
+        failed = d.get("failed_categories") or []
+        items = d.get("items") or []
+        if items and not failed:
+            return d
+        # 保留条数最多的那次，避免重试反而更差
+        if best is None or len(items) > len(best.get("items") or []):
+            best = d
+        print(f"[fetch] 板块 {sec} 第 {attempt} 次不完整"
+              f"（{len(items)} 条，失败分类 {len(failed)}），重试")
+        if _DEADLINE_AT and time.time() > _DEADLINE_AT:
+            break
+        if attempt < attempts:
+            time.sleep(3.0 * attempt)
+    return best or fetch_section(sec, prov_code)
+
+
 def fetch_all() -> dict:
     """返回 {section: {"timestamp", "section", "items", "error"}}。
 
@@ -613,7 +634,7 @@ def fetch_all() -> dict:
 
     def one(sec):
         attr, code = SECTIONS_MAP.get(sec, ("1", "731"))
-        return sec, fetch_section(sec, code)
+        return sec, fetch_section_with_retry(sec, code)
 
     if PROVINCE_WORKERS <= 1:
         try:
@@ -623,10 +644,8 @@ def fetch_all() -> dict:
                 if sec == "quanguo":
                     combos = [c for c in combos if c[0] == "1"]
                 _rounds = QW_ROUNDS if sec == "quanguo" else None
-                items, errors, failed_keys, empty_keys = _fetch_board(
-                    sec, attr, code, _build_opener(), _rounds, combos)
-                result[sec] = _pack(sec, items, errors, failed_keys, empty_keys, len(combos))
-                print(f"[fetch] 板块 {sec} 抓取 {len(items)} 条")
+                result[sec] = fetch_section_with_retry(sec, code)
+                print(f"[fetch] 板块 {sec} 抓取 {len(result[sec].get('items') or [])} 条")
                 if sec != SECTIONS[-1]:
                     time.sleep(SECTION_INTERVAL)
         except Exception as e:

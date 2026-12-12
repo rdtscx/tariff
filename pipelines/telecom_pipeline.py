@@ -305,20 +305,39 @@ def main():
     prev_data = {sc: (load(os.path.join(prev_dir, sc + ".json")) if os.path.exists(os.path.join(prev_dir, sc + ".json")) else None) for sc in scopes}
     # 本轮抓取为空的板块（接口异常 / WAF 拦截）：绝不落盘，否则会把线上正常数据覆盖成 0 条
     empty_scopes = set()
+    failed_scopes = []
     for scope in scopes:
         print("=== 抓取 %s (%s) ===" % (scope, SCOPES[scope]["name"]))
-        items = fetch_scope(scope, SCOPES[scope]["prov"])
-        # 剔除官方混入的测试/作废业务，避免其被当作真实变更写进 history 与推送
-        items = filter_test_items(items)
-        if not items:
-            print("[%s] !! 本轮抓取 0 条，保留旧数据不覆盖（接口异常或受 WAF 拦截）" % scope)
+        items, meta = [], {}
+        # 单省份失败自动重试：单板块空返回/分类失败，最多重跑 3 次；
+        # 仍失败则整轮失败，禁止把缺省当“全量”提交。
+        for attempt in range(1, 4):
+            meta = {}
+            try:
+                items = fetch_scope(scope, SCOPES[scope]["prov"], meta)
+            except Exception as e:
+                print("[%s] !! 第 %d 次抓取异常: %s" % (scope, attempt, str(e)[:160]))
+                items = []
+                meta = {"failed": 1}
+            items = filter_test_items(items)
+            if items and not meta.get("failed"):
+                break
+            print("[%s] !! 第 %d 次抓取不完整（%d 条，失败板块 %s），重试" % (
+                scope, attempt, len(items), meta.get("failed")))
+            if attempt < 3:
+                time.sleep(random.uniform(3.0, 6.0) * attempt)
+        if not items or meta.get("failed"):
+            print("[%s] !! 重试 3 次仍失败，拒绝写入半成品" % scope)
+            failed_scopes.append(scope)
             empty_scopes.add(scope)
-            time.sleep(random.uniform(2.0, 3.5))
             continue
         data = {"scope": scope, "timestamp": now, "items": items}
         save(os.path.join(out_dir, scope + ".json"), data)
         print("[%s] total=%d" % (scope, len(items)))
         time.sleep(random.uniform(2.0, 3.5))
+    if failed_scopes:
+        print("::error::电信仍有板块抓取失败: %s" % ",".join(failed_scopes))
+        sys.exit(1)
     hp = os.path.join(out_dir, "history.json")
     if args.rebuild:
         print("== 重建基线模式：跳过对比与历史，仅刷新数据/latest ==")

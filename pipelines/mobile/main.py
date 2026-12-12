@@ -96,7 +96,7 @@ def run_once(send_mail=True):
         empty_cats = new_data.get("empty_categories") or []
         suspect_cats = list(dict.fromkeys(failed_cats + empty_cats))
         total_cats = int(new_data.get("categories_total") or 0) or len(fetcher.TYPE_COMBOS)
-        if failed_cats and len(failed_cats) * 2 >= total_cats:
+        if failed_cats:
             print(f"  [不完整] 板块 {section} 有 {len(failed_cats)}/{total_cats} 个分类报错，保留旧快照")
             diag["sections"][section]["reason"] = "partial"
             skipped.append(section)
@@ -120,11 +120,11 @@ def run_once(send_mail=True):
     # 旧的多轮缺失抽样复核已停用：下架统一由 check_section 内的单省围栏确认。
 
     if skipped:
-        # 用户要求：不再推送"抓取不全/故障"类提醒，避免与正常变更消息重复打扰（仅保留运行日志）
+        # 全量模式不接受缺省：任一圈板块为空或分类失败，重试后仍不完整就整轮失败，
+        # 避免把少抓的省份当成“全量”提交。
         print(f"[无数据] 板块 {len(skipped)} 个: {skipped}")
-        skipped_this_round = True
-    else:
-        skipped_this_round = False
+        raise RuntimeError("移动全量抓取不完整: %s" % ",".join(skipped))
+    skipped_this_round = False
 
     if _self_notify_disabled():
         if send_mail:
