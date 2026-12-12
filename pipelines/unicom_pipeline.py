@@ -56,7 +56,7 @@ TOTAL_BUDGET = float(os.getenv("UNICOM_TOTAL_BUDGET") or "5100")
 # 精确目录模式版本。旧版用 TariffMenuDataRetrieval 单分类随机抽样，
 # 只能拿到全量目录的一个子集，且会混入其它资费属性；升级后首次运行
 # 只重建基线，不把“补齐长期缺失的存量业务”误报成新增。
-CATALOG_VERSION = 2
+CATALOG_VERSION = 3
 # 首次精确目录迁移时，只把最近 N 天内上线的条目计为新增；
 # 更早的缺口视为旧管线漏采，避免一次刷出上千条假新增。
 CATALOG_MIGRATION_NEW_DAYS = int(os.getenv("UNICOM_CATALOG_NEW_DAYS") or "30")
@@ -401,8 +401,20 @@ def fetch_detail(ids, batch=100, partial=None, deadline=None, province_id="", ci
 def build_scope(scope, province_id, city_id, attr, deadline=None, categories=None):
     _partial = {}
     if categories:
-        pool = fetch_exact_pool(province_id, city_id, attr, categories,
-                                partial=_partial, deadline=deadline)
+        # 联通的 tariffAttributes 有两套目录：1=各省通用/全国，2=本省专属。
+        # 旧管线只按 build_jobs 给的单个 attr 抓，云南只拿到 1435 条，
+        # 而联通官方 44 个目录（22 分类 × 2 属性）合计约 7784 条。
+        # 两套都抓并按 id 去重，才能把「各省通用」里新增的业务补回来。
+        attrs = [1, 2] if str(attr) in ("1", "2") else [attr]
+        pool = {}
+        for a in attrs:
+            got = fetch_exact_pool(province_id, city_id, a, categories,
+                                   partial=_partial, deadline=deadline)
+            for k, v in got.items():
+                pool.setdefault(k, v)
+            print("  scope %s attr=%s 累计唯一 %d 条" % (scope, a, len(pool)))
+            if _partial.get("budget") or _partial.get("failed"):
+                break
     else:
         pool = fetch_pool(province_id, city_id, attr, partial=_partial, deadline=deadline)
     ids = list(pool.keys())
@@ -426,8 +438,71 @@ def build_scope(scope, province_id, city_id, attr, deadline=None, categories=Non
     items = list(pool.values())
     # 剔除官方混入的测试/作废业务：留着会被 diff 判成真实上下架并推送
     items = filter_test_items(items)
+    items = [x for x in items if not _is_wide_content_addon(x)]
+    items = _dedupe_report_items(items)
     return {"scope": scope, "items": items,
             "partial": bool(_partial.get("failed") or _partial.get("budget"))}
+
+
+# 参考站把「宽视界大屏端」的第三方 CP 内容包（游戏激活、短剧、K歌、
+# 儿歌绘本等）排除在省级资费清单外；这些不是通信资费，且同一名称会在
+# 31 省重复出现，保留会让云南从 7784 条虚增到 7831 条。可用环境变量关闭。
+_CP_ADDON_WORDS = (
+    "七果短剧", "通通舞蹈", "梨园行", "雷石K歌", "全民K歌", "QQ音乐", "qq音乐",
+    "身材有道", "萌宝绘本", "小鸡模拟器", "云游戏", "飞刀我贼6", "特工队出击",
+    "雪球大冒险", "羊羊大作战", "魔力消除", "挪车大师", "王者枪手", "双枪王者",
+    "极速战机", "粉碎病毒", "徕吧对战", "HIFI音乐", "多瑞儿歌", "百灵K歌", "fiture",
+)
+
+
+def _is_wide_content_addon(it):
+    if os.getenv("UNICOM_EXCLUDE_CP", "1") == "0":
+        return False
+    d = it.get("detail") if isinstance(it.get("detail"), dict) else {}
+    if str(d.get("codeType") or it.get("firstLevel") or "") != "加装包":
+        return False
+    if "宽视界" not in str(d.get("saleChnl") or ""):
+        return False
+    title = str(it.get("title") or it.get("name") or "")
+    return any(w in title for w in _CP_ADDON_WORDS)
+
+
+def _dedupe_report_items(items):
+    """按联通官方方案编号 reportNo 去重。
+
+    同一个资费会在多个 first/second 分类和 attr=1/2 两套目录里重复返回，
+    接口给的是不同 hash id；若直接计数，云南会从 7784 条虚增到 9471 条，
+    diff 也会把同一业务当成多条新增/下架。参考站正是以 reportNo 作为
+    唯一业务 ID（cucc_yn_26JT...），这里按同一口径收敛。
+    """
+    seen = {}
+    for it in items:
+        d = it.get("detail") if isinstance(it.get("detail"), dict) else {}
+        rno = str(d.get("reportNo") or it.get("reportNo") or "").strip()
+        key = ("rno:" + rno) if rno else ("id:" + str(it.get("id") or ""))
+        if not key or key == "id:":
+            continue
+        old = seen.get(key)
+        if old is None:
+            it["reportNo"] = rno
+            if rno:
+                # 参考站用方案编号做业务主键；同一全国产品在 31 省重复出现时，
+                # 必须共享同一个 ID，否则 prov_total 会把 31 份重复计数。
+                it["source_id"] = it.get("id")
+                it["id"] = "cucc_" + rno
+            seen[key] = it
+            continue
+        # 同一方案编号若一条是宽视界大屏、一条是普通渠道，保留普通渠道。
+        old_d = old.get("detail") if isinstance(old.get("detail"), dict) else {}
+        old_wide = "宽视界" in str(old_d.get("saleChnl") or "") or "宽视界" in str(old_d.get("useScope") or "")
+        new_wide = "宽视界" in str(d.get("saleChnl") or "") or "宽视界" in str(d.get("useScope") or "")
+        if old_wide and not new_wide:
+            it["reportNo"] = rno
+            if rno:
+                it["source_id"] = it.get("id")
+                it["id"] = "cucc_" + rno
+            seen[key] = it
+    return list(seen.values())
 
 
 def digest_item(it):
@@ -967,7 +1042,10 @@ def exact_scope_update(scope, cur_items, pool, prev_items=None, migrate=False):
     """
     cur_map = {}
     for x in cur_items:
-        k = digest_stable(x)
+        # 联通已在 build_scope 里按 reportNo 收敛为唯一业务 ID；
+        # 这里必须优先用该 ID，不能再退回 title+分类的稳定键，
+        # 否则同名不同方案编号的 253 条真实业务会被合并掉。
+        k = str(x.get("id") or "") or digest_stable(x)
         if k and k not in cur_map:
             cur_map[k] = x
     old_items = prev_items if migrate and prev_items is not None else pool_items(pool, scope)
