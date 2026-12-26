@@ -98,13 +98,21 @@ class ProgressReporter:
             return payload
         url = "%s/repos/%s/contents/%s" % (API_ROOT, self.repo, self.path)
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-        for attempt in range(2):
+        for attempt in range(3):
             try:
                 sha = None
+                # __V31_PROGRESS_FIX：progress/ 目录首次创建时 GET 必然返回 404，
+                # 这属于「文件尚不存在」而非上报失败；必须带着 sha=None 继续 PUT，
+                # 否则四站的真实板块进度永远无法落库（前端进度条因此静止）。
                 req = urllib.request.Request(url + "?ref=main", headers=self._headers())
-                with urllib.request.urlopen(req, timeout=15) as r:
-                    cur = json.loads(r.read().decode("utf-8"))
-                    sha = cur.get("sha")
+                try:
+                    with urllib.request.urlopen(req, timeout=15) as r:
+                        cur = json.loads(r.read().decode("utf-8"))
+                        sha = cur.get("sha")
+                except urllib.error.HTTPError as ge:
+                    if ge.code != 404:
+                        raise
+                    sha = None
                 data = {
                     "message": "chore(progress): %s 真实抓取进度 %d/%d"
                                % (self.site, payload["done"], payload["total"]),
@@ -121,8 +129,8 @@ class ProgressReporter:
                 self._last_sig = sig
                 return payload
             except urllib.error.HTTPError as e:
-                if e.code == 409 and attempt == 0:
-                    time.sleep(1)
+                if e.code == 409 and attempt < 2:
+                    time.sleep(1 + attempt)
                     continue
                 print("[progress] 上报 %s 失败 HTTP %s（不影响抓取）" % (self.site, e.code))
                 return payload

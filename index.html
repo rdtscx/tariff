@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-fw-hash="5cf9f075" data-bundle-hash="92cbe5cb" data-theme="light" data-op="mobile">
+<html lang="zh-CN" data-fw-hash="e248bee3" data-bundle-hash="92cbe5cb" data-theme="light" data-op="mobile">
 <head>
 <script src="url-lock.js"></script>
 <script>
@@ -829,11 +829,14 @@ body{
 .st-day{font-size:11px;color:var(--tx3);margin-top:6px}
 /* __V28_STATUS_PROGRESS / __V29_REAL_PROGRESS：四站抓取进度条（仅真实百分比 / 完成时间） */
 .st-pg{margin-top:8px;height:6px;border-radius:6px;background:var(--bd);overflow:hidden}
-.st-pgf{display:block;height:100%;border-radius:6px;background:var(--ok);transition:width .45s ease}
-.st-pgf.run{background:var(--ac);animation:stpg 1.4s ease-in-out infinite}
+/* __V31_PROGRESS_FIX：四站「正在抓取」统一显示动态条纹进度条，不再只靠透明度脉动 */
+.st-pg.run{box-shadow:0 0 0 1px var(--ac);animation:stpg 1.4s ease-in-out infinite}
+.st-pgf{display:block;height:100%;border-radius:6px;background-color:var(--ok);transition:width .45s ease}
+.st-pgf.run{background-color:var(--ac);background-image:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.48) 50%,transparent 100%);background-size:24px 100%;animation:stpgFlow .9s linear infinite}
 /* 尚无真实板块计数时不画假百分比，仅以不确定态扫光表示正在采集 */
-.st-pgf.indet{width:28%!important;background:var(--ac);opacity:.8;animation:stpgIndet 1.3s ease-in-out infinite alternate}
+.st-pgf.indet{width:28%!important;background-color:var(--ac);background-image:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.48) 50%,transparent 100%);background-size:24px 100%;opacity:.85;animation:stpgFlow .9s linear infinite,stpgIndet 1.3s ease-in-out infinite alternate}
 @keyframes stpg{0%,100%{opacity:.72}50%{opacity:1}}
+@keyframes stpgFlow{from{background-position:0 0}to{background-position:24px 0}}
 @keyframes stpgIndet{from{transform:translateX(0)}to{transform:translateX(250%)}}
 .st-pl{margin-top:5px;font-size:11.5px;color:var(--tx2);line-height:1.5;font-variant-numeric:tabular-nums}
 .st-pl b{color:var(--tx);font-weight:800}
@@ -1771,7 +1774,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
             <li><b>更新方式：</b>自动定时抓取比对，有变化即刷新本页</li>
             <li><b>数据口径：</b>以官网「适用地区」「适用范围」字段为准</li>
             <li><b>免责声明：</b>办理业务请以营业厅 / 官方客服信息为准</li>
-            <li><b>版本号：</b><span id="fwHash">5cf9f075</span></li>
+            <li><b>版本号：</b><span id="fwHash">e248bee3</span></li>
           </ul>
         </div>
       </div>
@@ -6588,7 +6591,7 @@ function stRender(){
         : '<span class="st-run">正在抓取 · ' + pct + '%</span> ') + pl;
     }
     /* __V29_REAL_PROGRESS：四站各自进度条，仅展示真实百分比；无真实数则不确定态 */
-    body += '<div class="st-pg"><span class="st-pgf' + (indeterminate ? " run indet" : (running ? " run" : ""))
+    body += '<div class="st-pg' + (running ? " run" : "") + '"><span class="st-pgf' + (indeterminate ? " run indet" : (running ? " run" : ""))
       + '" style="width:' + (indeterminate ? 0 : pct) + '%"></span></div><div class="st-pl">' + pl + "</div>";
     if(s.samples && s.samples.length){
       body += '<div class="st-ok">' + s.samples.slice(0, 2).map(function(x){ return esc(x); }).join(" ｜ ") + "</div>";
@@ -6599,10 +6602,12 @@ function stRender(){
       + '<div class="st-c">' + body + "</div></div>";
   }).join("");
 }
+function stStopProgressPoll(){
+  if(ST.pTimer){ clearInterval(ST.pTimer); ST.pTimer = null; }
+}
 function stLoadProgress(){
   if(ST.pBusy){ return; }
   ST.pBusy = true;
-  if(ST.pTimer){ clearTimeout(ST.pTimer); ST.pTimer = null; }
   var _t0 = Date.now();
   fetch(DATA_BASE + "fetch_progress.json?_fresh=1&_=" + Date.now(), {cache:"no-store"})
     .then(function(r){ stCalibrate(r, _t0); if(!r.ok){ throw new Error("HTTP " + r.status); } return r.json(); })
@@ -6612,16 +6617,17 @@ function stLoadProgress(){
       var mk = document.getElementById("stMask");
       if(!mk || !mk.classList.contains("on")){ return; }
       stRender();
-      var running = j && j.sites && Object.keys(j.sites).some(function(k){
-        return j.sites[k] && j.sites[k].state === "running";
-      });
-      if(running){ ST.pTimer = setTimeout(stLoadProgress, 20000); }
     }).catch(function(){ ST.pBusy = false; });
 }
 function openStatus(){
   document.getElementById("stMask").classList.add("on");
   try{ syncCheck(); }catch(e){}
   if(ST.last){ stRender(); } else { prefetchStatus(true); stRender(); }
+  /* __V31_PROGRESS_FIX：弹窗打开期间持续轮询四站进度，任一站点开始/结束抓取都会
+     自动切换动态进度条；此前仅在已经 running 时才延时轮询，导致三子站开始抓取
+     时弹窗仍停在旧快照，看起来只有中国移动有动态进度条。 */
+  stStopProgressPoll();
+  ST.pTimer = setInterval(stLoadProgress, 20000);
   stLoadProgress();
   stLoadEta();
   stStopEta();
@@ -6630,7 +6636,7 @@ function openStatus(){
 function closeStatus(){
   document.getElementById("stMask").classList.remove("on");
   document.getElementById("stDtlMask").classList.remove("on");
-  if(ST.pTimer){ clearTimeout(ST.pTimer); ST.pTimer = null; }
+  stStopProgressPoll();
   stStopEta();
 }
 

@@ -170,10 +170,19 @@ def total_of(key):
 
 
 def collect_prov_runs(repo, token, since_epoch):
-    """检测分省任务是否在运行；活跃时返回每个 workflow 的最新一次运行。"""
+    """检测分省任务是否在运行；活跃时返回每个 workflow 的最新一次运行。
+
+    __V31_PROGRESS_FIX：此前固定只扫全仓最近 2 页（200 条）runs，而仓库每
+    2 小时有大量部署/心跳/核验运行，200 条窗口常被迅速挤满，导致分省任务
+    被漏检；改为按本轮节拍起点 created=>= 精确过滤并翻页，直到取完窗口内
+    全部运行，同时兼容分省链路恢复调度后的实时进度检测。
+    """
+    since_iso = datetime.datetime.fromtimestamp(
+        since_epoch, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     best = {}
-    for page in (1, 2):
-        url = "https://api.github.com/repos/%s/actions/runs?per_page=100&page=%d" % (repo, page)
+    for page in range(1, 9):
+        url = "https://api.github.com/repos/%s/actions/runs?per_page=100&page=%d&created=>=%s" % (
+            repo, page, since_iso)
         try:
             j = api_get(url, token)
         except Exception as e:
@@ -191,6 +200,11 @@ def collect_prov_runs(repo, token, since_epoch):
             prev = best.get(wid)
             if prev is None or int(r.get("id") or 0) > int(prev.get("id") or 0):
                 best[wid] = r
+        if len(runs) < 100:
+            break
+        oldest = epoch(runs[-1].get("created_at"))
+        if oldest is not None and oldest < since_epoch:
+            break
     return list(best.values())
 
 
@@ -231,21 +245,11 @@ def compute_site(key, label, latest, prov_runs,
             "done_hms": done_hms,
         }, "prov"
 
-    if not main_active:
-        # 主工作流真实结束（completed），100% 为真实完成而非估算
-        return {
-            "state": "done",
-            "pct": 100,
-            "done": prov_total,
-            "total": prov_total,
-            "source": "workflow",
-            "run_id": str((latest or {}).get("id") or ""),
-            "done_hms": done_hms,
-        }, "workflow"
-
-    # 运行中：仅采纳 run_id 与当前运行一致的真实板块上报
+    # __V31_PROGRESS_FIX：运行中优先采纳 run_id 与当前运行一致的真实板块上报；
+    # 从前的顺序先判 not main_active，导致整站抓取在编排层短暂 completed 时
+    # 丢掉仍在写入的逐板块上报，进度条提前跳成 100% 静止。
     report = real_report_of(key, local=local, repo=repo, token=token)
-    run_id = str(latest.get("id") or "")
+    run_id = str((latest or {}).get("id") or "")
     if (report and str(report.get("run_id") or "") == run_id
             and report.get("total") and isinstance(report.get("done"), int)):
         done = max(0, min(int(report["done"]), int(report["total"])))
@@ -259,6 +263,18 @@ def compute_site(key, label, latest, prov_runs,
             "run_id": run_id,
             "done_hms": done_hms,
         }, "report"
+
+    if not main_active:
+        # 主工作流真实结束（completed），100% 为真实完成而非估算
+        return {
+            "state": "done",
+            "pct": 100,
+            "done": prov_total,
+            "total": prov_total,
+            "source": "workflow",
+            "run_id": str((latest or {}).get("id") or ""),
+            "done_hms": done_hms,
+        }, "workflow"
 
     # 无匹配真实数据 → 不给百分比，前端显示「采集中」
     return {
