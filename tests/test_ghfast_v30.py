@@ -80,7 +80,9 @@ for token in ["GHFAST_RAW = 'https://ghfast.top/https://raw.githubusercontent.co
 print("\n=== ③ 五仓同步器 ===")
 sm = rd("scripts/sync_parallel_mirrors.py")
 check("同步器兼容协议版本", 'int(cfg.get("v") or 0) < 22' in sm)
-check("校验模式不误判本地落后", 'return (True, "本地主仓工作副本落后，跳过本轮镜像校验")' in sm)
+check("校验模式不误判本地落后", 'return True, "本地主仓工作副本落后，跳过本轮镜像校验"' in sm)
+check("防回退时仅同步五仓清单", "ledger_only = True" in sm and "仅同步清单不回退数据包" in sm)
+check("清单同步幂等零提交", 'git(["diff", "--cached", "--quiet"]' in sm)
 check("降级 raw 线路直接取清单", 'x.get("kind") == "raw"' in sm)
 
 print("\n=== ④ Node 端到端：探测准入与降级 ===")

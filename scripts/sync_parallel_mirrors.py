@@ -185,13 +185,16 @@ def sync_site(site_key, meta, cfg, lines, apply_mode):
     # 拒绝用旧包覆盖加速仓，避免全量抓取期间把线上新数据回退。
     def _vnum(x):
         return "".join(c for c in str(x or "") if c.isdigit())[:14]
+    # V30 防回退解耦：数据包拒绝回退，但五仓哈希清单（stream-hashes.txt /
+    # peer-mesh.json）属于关联元数据，必须同步到最新，否则加速仓持有过期清单
+    # 会导致前端按旧 rev 重复下发/误判，五仓关联断链。
+    ledger_only = False
     if cur and _vnum(cur.get("version")) > _vnum(manifest.get("version")):
-        print("[parallel-mirror] %s 镜像数据新于主仓工作副本（镜像 %s > 本地 %s），拒绝回退"
+        print("[parallel-mirror] %s 镜像数据新于主仓工作副本（镜像 %s > 本地 %s），仅同步清单不回退数据包"
               % (site_key, cur.get("version"), manifest.get("version")))
-        # 只读校验时「本地基线落后」不是镜像故障：返回成功，避免 watchdog 误判
-        # 落后而重复派发自愈（与 stream-mesh-sync.yml 的红灯根因一致）。
-        return (True, "本地主仓工作副本落后，跳过本轮镜像校验") if not apply_mode \
-            else (False, "本地主仓工作副本落后，拒绝回退镜像")
+        if not apply_mode:
+            return True, "本地主仓工作副本落后，跳过本轮镜像校验"
+        ledger_only = True
     # V23：整体指纹一致才算同步完成；旧台账没有 fingerprint，必然触发一次升级推送
     if cur and cur.get("fingerprint") == state["fingerprint"]:
         print("[parallel-mirror] %s 镜像已是 %s/%s（%d 文件），跳过"
@@ -221,22 +224,23 @@ def sync_site(site_key, meta, cfg, lines, apply_mode):
                 p = os.path.join(td, name)
                 shutil.rmtree(p, ignore_errors=True) if os.path.isdir(p) else os.unlink(p)
         d = meta["dir"]
-        upd = os.path.join(td, d, "data", "updates")
-        os.makedirs(upd, exist_ok=True)
-        with open(os.path.join(upd, "manifest.json"), "w", encoding="utf-8") as f:
-            json.dump(manifest, f, ensure_ascii=False, separators=(",", ":"))
-        shutil.copyfile(pack_path, os.path.join(upd, state["pack"]))
-        # 清掉上一天的旧包，mirror 分支只留当天一份，避免仓库膨胀
-        for fn in os.listdir(upd):
-            if fn.startswith("day-") and fn.endswith(".json.gz") and fn != state["pack"]:
-                os.unlink(os.path.join(upd, fn))
-        # V23：按台账把小核心数据写到与主仓一致的路径，供前端竞速直接取用
-        for rel, src in paths.items():
-            dst = os.path.join(td, rel.replace("/", os.sep))
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copyfile(src, dst)
-        with open(os.path.join(td, d, "parallel.json"), "w", encoding="utf-8") as f:
-            json.dump(state, f, ensure_ascii=False, separators=(",", ":"))
+        if not ledger_only:
+            upd = os.path.join(td, d, "data", "updates")
+            os.makedirs(upd, exist_ok=True)
+            with open(os.path.join(upd, "manifest.json"), "w", encoding="utf-8") as f:
+                json.dump(manifest, f, ensure_ascii=False, separators=(",", ":"))
+            shutil.copyfile(pack_path, os.path.join(upd, state["pack"]))
+            # 清掉上一天的旧包，mirror 分支只留当天一份，避免仓库膨胀
+            for fn in os.listdir(upd):
+                if fn.startswith("day-") and fn.endswith(".json.gz") and fn != state["pack"]:
+                    os.unlink(os.path.join(upd, fn))
+            # V23：按台账把小核心数据写到与主仓一致的路径，供前端竞速直接取用
+            for rel, src in paths.items():
+                dst = os.path.join(td, rel.replace("/", os.sep))
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copyfile(src, dst)
+            with open(os.path.join(td, d, "parallel.json"), "w", encoding="utf-8") as f:
+                json.dump(state, f, ensure_ascii=False, separators=(",", ":"))
         # V24 五仓互联：同步全网哈希清单与互联汇总，并写本仓互认回执。
         # 四仓均持有完整 stream-hashes.txt / peer-mesh.json，既可作为独立清单线路，
         # 又通过 peer-status.json 向主仓回传自身包哈希与所见其余四仓状态，形成闭环沟通。
@@ -246,27 +250,32 @@ def sync_site(site_key, meta, cfg, lines, apply_mode):
             shutil.copyfile(ledger_src, os.path.join(td, "stream-hashes.txt"))
         if os.path.isfile(mesh_src):
             shutil.copyfile(mesh_src, os.path.join(td, "peer-mesh.json"))
-        mesh = read_json(mesh_src) or {}
-        peers = {}
-        for skey, smeta in (cfg.get("sites") or {}).items():
-            if skey == site_key:
-                continue
-            pinfo = (mesh.get("peers") or {}).get(smeta["repo"]) or {}
-            peers[smeta["repo"]] = pinfo.get("hash") or ""
-        status = {
-            "v": 24, "repo": meta["repo"], "site": site_key,
-            "pack": state["pack"], "hash": sha_of(pack_path)[:12],
-            "rev": state["rev"], "fingerprint": state["fingerprint"],
-            "seen_ledger": state.get("ledger_rev") or "",
-            "seen_mesh": state.get("mesh_rev") or "",
-            "peers": peers,
-            "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        }
-        with open(os.path.join(td, d, "peer-status.json"), "w", encoding="utf-8") as f:
-            json.dump(status, f, ensure_ascii=False, separators=(",", ":"))
+        if not ledger_only:
+            mesh = read_json(mesh_src) or {}
+            peers = {}
+            for skey, smeta in (cfg.get("sites") or {}).items():
+                if skey == site_key:
+                    continue
+                pinfo = (mesh.get("peers") or {}).get(smeta["repo"]) or {}
+                peers[smeta["repo"]] = pinfo.get("hash") or ""
+            status = {
+                "v": 24, "repo": meta["repo"], "site": site_key,
+                "pack": state["pack"], "hash": sha_of(pack_path)[:12],
+                "rev": state["rev"], "fingerprint": state["fingerprint"],
+                "seen_ledger": state.get("ledger_rev") or "",
+                "seen_mesh": state.get("mesh_rev") or "",
+                "peers": peers,
+                "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            }
+            with open(os.path.join(td, d, "peer-status.json"), "w", encoding="utf-8") as f:
+                json.dump(status, f, ensure_ascii=False, separators=(",", ":"))
         git(["add", "-A"], cwd=td)
-        msg = "mirror: %s %s/%s f%s" % (site_key, state["pack"], state["rev"],
-                                        state["fingerprint"][:8])
+        if git(["diff", "--cached", "--quiet"], cwd=td, check=False).returncode == 0:
+            print("[parallel-mirror] %s 清单已一致，零提交" % site_key)
+            return True, "一致"
+        msg = ("mirror-ledger: %s 五仓清单收敛" % site_key) if ledger_only else \
+              ("mirror: %s %s/%s f%s" % (site_key, state["pack"], state["rev"],
+                                          state["fingerprint"][:8]))
         # 单提交孤儿分支：amend 保持历史为 1 个提交，旧 blob 由 GitHub GC 回收
         git(["-c", "user.name=tariff-bot", "-c",
              "user.email=41898282+github-actions[bot]@users.noreply.github.com",
@@ -280,9 +289,13 @@ def sync_site(site_key, meta, cfg, lines, apply_mode):
             # 首次创建 mirror 分支时没有 remote-tracking 基线，lease 会拒绝；
             # 该分支为专用单提交镜像分支，只有本脚本写入，可安全强推一次。
             git(["push", "--force", "origin", "HEAD:mirror"], cwd=td)
-        print("[parallel-mirror] %s 已推送 %s/%s（%d 字节，%d 文件，指纹 %s）"
-              % (site_key, state["pack"], state["rev"], state["bytes"],
-                 len(state["files"]), state["fingerprint"]))
+        if ledger_only:
+            print("[parallel-mirror] %s 已推送五仓最新清单（数据包保持镜像版本，不回退）"
+                  % site_key)
+        else:
+            print("[parallel-mirror] %s 已推送 %s/%s（%d 字节，%d 文件，指纹 %s）"
+                  % (site_key, state["pack"], state["rev"], state["bytes"],
+                     len(state["files"]), state["fingerprint"]))
         return True, "已推送"
     except Exception as e:
         return False, str(e)[:200]
