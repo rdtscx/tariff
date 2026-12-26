@@ -3,7 +3,7 @@
   "hash": "fd79e322",
   "size": 880379,
   "files": 58,
-  "generated_at": "2026-12-26 15:44:03",
+  "generated_at": "2026-12-26 15:47:47",
   "sites": {
     "mobile": {
       "updated": "2026-12-26 15:29:15",
@@ -11,7 +11,7 @@
     },
     "unicom": {
       "updated": "2026-12-26 15:05:42",
-      "files": 230
+      "files": 229
     },
     "telecom": {
       "updated": "2026-12-26 15:05:59",
@@ -241,7 +241,7 @@
     {
       "path": "data/fetch_progress.json",
       "size": 615,
-      "hash": "95a44b2e"
+      "hash": "17d3bd53"
     },
     {
       "path": "data/fetch_status.json",
@@ -3530,13 +3530,13 @@
     },
     {
       "path": "data/hist_full.json",
-      "size": 34033638,
-      "hash": "a9e39b6e"
+      "size": 34133130,
+      "hash": "b5f79c63"
     },
     {
       "path": "data/hist_full_status.json",
       "size": 924,
-      "hash": "0e695b2e"
+      "hash": "b498a25f"
     },
     {
       "path": "data/history.json",
@@ -3865,8 +3865,8 @@
     },
     {
       "path": "data/ppacks/manifest.json",
-      "size": 3283,
-      "hash": "a76fe077"
+      "size": 3175,
+      "hash": "644294e3"
     },
     {
       "path": "data/ppacks/neimenggu.json.gz",
@@ -53130,8 +53130,8 @@
     },
     {
       "path": "dx/data/ppacks/manifest.json",
-      "size": 3249,
-      "hash": "ca5c4fb6"
+      "size": 3104,
+      "hash": "2aa033d2"
     },
     {
       "path": "dx/data/ppacks/neimenggu.json.gz",
@@ -53970,8 +53970,8 @@
     },
     {
       "path": "gd/data/hist_full.json",
-      "size": 7462136,
-      "hash": "cdd53dcc"
+      "size": 7462161,
+      "hash": "53891c30"
     },
     {
       "path": "gd/data/history.json",
@@ -54255,8 +54255,8 @@
     },
     {
       "path": "gd/data/ppacks/manifest.json",
-      "size": 3212,
-      "hash": "cd305888"
+      "size": 3219,
+      "hash": "7c3f99a6"
     },
     {
       "path": "gd/data/ppacks/neimenggu.json.gz",
@@ -54442,11 +54442,6 @@
       "path": "lt/data/_index.json",
       "size": 5077,
       "hash": "e07fe683"
-    },
-    {
-      "path": "lt/data/_pool.json",
-      "size": 317260980,
-      "hash": "19ea574c"
     },
     {
       "path": "lt/data/anhui.json",
@@ -55436,7 +55431,7 @@
     {
       "path": "lt/data/ppacks/manifest.json",
       "size": 3293,
-      "hash": "e04594e1"
+      "hash": "b89ff43b"
     },
     {
       "path": "lt/data/ppacks/neimenggu.json.gz",
