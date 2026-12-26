@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-26T19:30:31Z",
+  "updated": "2026-12-26T19:32:13Z",
   "files": {
     "data/latest.json": {
       "sha": "6673575b7435017a234862fb371969884b117c1b",
@@ -110,15 +110,15 @@
       "commit": "7b182dbb1fb91cb239e17a43d6b36d8421489b69"
     },
     "data/ppacks/manifest.json": {
-      "sha": "1c4842340a4ab3cb5ce54d2afdb4d779b80398df",
-      "size": 3290,
+      "sha": "ec98ee60f3e8e5d0713ff75eeb35c2584ce3d4db",
+      "size": 3283,
       "metrics": {
-        "size": 3290,
+        "size": 3283,
         "packs": 32,
         "total": 48153.0
       },
-      "at": "2026-12-26T19:23:56Z",
-      "commit": "0b7665b9df470041c563b37ee5a389ec7eff0bef"
+      "at": "2026-12-26T19:32:13Z",
+      "commit": "05f618b5cddc0988c8affed0b1b69782e61242ab"
     },
     "data/hpacks/manifest.json": {
       "sha": "f91e7b60ab6ae137d6170fe612d16ff86abe4a82",
@@ -304,5 +304,5 @@
       "commit": "591ae6c9d479848433cf655d819990cd3a2ca4ad"
     }
   },
-  "head": "e131d40831e0c43cc388d0f686cd0f2e32af3f2c"
+  "head": "05f618b5cddc0988c8affed0b1b69782e61242ab"
 }
