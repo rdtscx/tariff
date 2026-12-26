@@ -1,16 +1,16 @@
 # tariff stream package hash ledger (v1)
 # CURRENT: 主站点 + 四个加速仓库当前分发的流式压缩包哈希（sha256 前 12 位）
 # MESH:    四仓互认回执；HISTORY: 追加式分发历史（仅哈希变化时新增）
-# ledger_rev=dda14210382e
-CURRENT|rdtscx/tariff|mobile|site-bundle.zip|f09730ff0cab|337a4541|2026-12-26 16:20:22|primary
+# ledger_rev=ef154113ed14
+CURRENT|rdtscx/tariff|mobile|site-bundle.zip|cc318c6db401|68230317|2026-12-26 16:22:06|primary
 CURRENT|rdtscx/tariff-yidong|mobile|data/updates/day-20261227.json.gz|1621c0c7c2bf|1621c0c7c2bf|2026-12-26 19:20:07|mirror
 CURRENT|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261227.json.gz|a3a375a5b9c6|a3a375a5b9c6|2026-12-26 15:05:46|mirror
 CURRENT|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261227.json.gz|ae5525f9ca2e|ae5525f9ca2e|2026-12-26 20:40:06|mirror
 CURRENT|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261227.json.gz|d22a91ceffbf|d22a91ceffbf|2026-12-26 20:36:09|mirror
 MESH|rdtscx/tariff-yidong|315d5aaeca04|be497ca72eac|be497ca72eac
 MESH|rdtscx/tariff-liantong|3e3e213d5940|89b04c6d5eef|89b04c6d5eef
-MESH|rdtscx/tariff-dianxin|19fc6e3ceb93|028aeb218597|028aeb218597
-MESH|rdtscx/tariff-guangdian|19fc6e3ceb93|71afe842aee5|71afe842aee5
+MESH|rdtscx/tariff-dianxin|dda14210382e|ae5525f9ca2e|ae5525f9ca2e
+MESH|rdtscx/tariff-guangdian|dda14210382e|d22a91ceffbf|d22a91ceffbf
 HIST|rdtscx/tariff|mobile|site-bundle.zip|4670efb9f0a9|45046e80|2026-12-24 19:42:53|primary
 HIST|rdtscx/tariff-yidong|mobile|data/updates/day-20261224.json.gz|b53686f0d087|b53686f0d087|2026-12-24 19:42:53|mirror
 HIST|rdtscx/tariff-yidong|mobile|data/hpacks/day-20261224.json.gz|303ef5092d73|303ef509|2026-12-24 18:29:28|hpacks
@@ -196,3 +196,4 @@ HIST|rdtscx/tariff-yidong|mobile|data/updates/day-20261227.json.gz|1621c0c7c2bf|
 HIST|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261227.json.gz|a3a375a5b9c6|a3a375a5b9c6|2026-12-26 15:05:46|mirror
 HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261227.json.gz|ae5525f9ca2e|ae5525f9ca2e|2026-12-26 20:40:06|mirror
 HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261227.json.gz|d22a91ceffbf|d22a91ceffbf|2026-12-26 20:36:09|mirror
+HIST|rdtscx/tariff|mobile|site-bundle.zip|cc318c6db401|68230317|2026-12-26 16:22:06|primary
