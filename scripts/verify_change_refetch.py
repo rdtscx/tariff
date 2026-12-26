@@ -11,16 +11,17 @@
     mod  字段修改   modified_names（含字段新增 / 减少 / 值变动）
     off  下线停售   removed_names
 
-对涉及变动的**每一个板块单独发起一次真实二次抓取**（复用各站已验证的
-上游管线单板块抓取实现，与首轮抓取完全独立），然后逐业务二次验证：
+对涉及变动的**每一个业务/套餐单独发起定向二次抓取**（只抓变动业务，不抓
+整板块全量，详见 REFETCH_TARGETED / --full-scope），然后逐业务二次验证：
   * mod：modified_details 中每条 field 的 to 值是否与二次抓取真实值一致；
          字段新增（from 空 → to 非空）/ 字段减少（from 非空 → to 空）是否真实存在；
          若仍等于 from → reverted（回弹）；与 to 不符 → mismatch。
   * pre / new / back：二次抓取中是否存在该业务，且上架日期与标签关系正确。
-  * off：二次抓取中是否确实搜不到该业务；若仍存在 → false_removed（误判下架）。
+  * off：定向查询中是否确实搜不到该业务；若仍存在 → false_removed（误判下架）。
 
-仅在二次抓取「完整、非空、样本量达标」时才允许据此修正误判；上游抖动 /
-残缺一律记 incomplete，不改动任何线上数据，也不伪造验证结论。
+仅在所有定向请求「成功、无超时、无预算截断」时才允许据此判定「未检索到」并
+修正误判；上游抖动 / 残缺一律记 incomplete，不改动任何线上数据，也不伪造验证结论。
+定向结果只用于验证与误判修正，绝不用局部结果覆盖板块全量数据文件。
 
 验证通过后（--apply）：
   1) 写 <site>/data/change_verify.json（真实二次抓取证据与逐项 verdict）；
@@ -30,10 +31,11 @@
      framework.json、version-days.json、stream-hashes.txt、peer-mesh.json。
 
 用法：
-  python3 scripts/verify_change_refetch.py                 # 全站只读试算
+  python3 scripts/verify_change_refetch.py                 # 全站只读试算（定向抓变动业务）
   python3 scripts/verify_change_refetch.py --apply         # 全站核验并更新流式包
   python3 scripts/verify_change_refetch.py --site mobile --apply
   python3 scripts/verify_change_refetch.py --site gb --history-ts "2026-12-26 14:26:26" --apply
+  python3 scripts/verify_change_refetch.py --full-scope    # 回退：整板块全量二次抓取
 """
 import argparse
 import datetime
@@ -44,6 +46,8 @@ import subprocess
 import sys
 import time
 import traceback
+import uuid
+import uuid
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "pipelines"))
@@ -66,7 +70,7 @@ DATE_RE = re.compile(r"(\d{4})\D{1,2}(\d{1,2})\D{1,2}(\d{1,2})")
 # 二次抓取样本量最低门槛（相对线上板块条数）；低于此值视为上游抽样残缺
 MIN_RATIO = float(os.getenv("REFETCH_MIN_RATIO") or "0.45")
 # 每站单轮最多二次抓取的板块数（按变动事件数降序），防止单次运行超时
-DEFAULT_MAX_SCOPES = int(os.getenv("REFETCH_MAX_SCOPES") or "12")
+DEFAULT_MAX_SCOPES = int(os.getenv("REFETCH_MAX_SCOPES") or "32")
 # 单项核验最多保留多少条明细证据
 DETAIL_CAP = 12
 
@@ -216,6 +220,19 @@ def extract_targets(site, rec, blocks):
                 per.setdefault((name, "off"),
                                {"name": name, "kind": "off", "sec": sec})
         out.extend(per.values())
+    # 附带业务编号（方案编号 / reportNo），供定向抓取按精确身份定位
+    for t in out:
+        blk = blocks.get(t["sec"]) or {}
+        codes = set(t.get("codes") or [])
+        for key in ("added_details", "restored_details", "removed_details",
+                    "modified_details", "modified_before", "modified_after"):
+            det = (blk.get(key) or {}).get(t["name"])
+            if isinstance(det, dict):
+                for f in ("方案编号", "reportNo", "detail.reportNo"):
+                    c = str(det.get(f) or "").strip()
+                    if c:
+                        codes.add(c)
+        t["codes"] = sorted(codes)
     return out
 
 
@@ -293,6 +310,326 @@ def _refetch_gb(scope, budget=240):
 
 REFETCHERS = {"mobile": _refetch_mobile, "unicom": _refetch_unicom,
               "telecom": _refetch_telecom, "gb": _refetch_gb}
+
+
+# ─────────────────────── 定向抓取：只抓变动业务（默认） ───────────────────────
+# 与「整板块全量抓取」不同，这里只针对五项标签变动清单里的业务发起精确查询：
+#   移动  动态分类单轮解密查询 → 仅保留命中变动目标的条目（不做多轮重采）
+#   联通  threeLevelName 目录枚举 + operateData/<source_id> 单条详情精确查询
+#   电信  tariffSectionHome + tariffSectionQuery 并发板块查询 → 仅留命中条目
+#   广电  queryTariffAllByCond 带 productName=<业务名> 精确查询
+# 仅当所有定向请求均成功（无网络错误 / 无预算截断）才允许据此判定「未检索到」，
+# 且定向结果绝不覆盖板块全量数据文件，只用于五项标签验证与误判修正。
+
+def _target_keys(targets):
+    names, codes = set(), set()
+    for t in targets:
+        names.add(norm(t["name"]))
+        codes.update(t.get("codes") or [])
+        for src in (t.get("before"), t.get("after")):
+            if isinstance(src, dict):
+                for k in ("方案编号", "reportNo", "detail.reportNo"):
+                    c = str(src.get(k) or "").strip()
+                    if c:
+                        codes.add(c)
+    return names, codes
+
+
+def _name_hit(actual, target):
+    """规范化名称匹配，兼容广电 200 字截断（末尾 …）。"""
+    a, t = norm(actual), norm(target)
+    if not a or not t:
+        return False
+    if a == t:
+        return True
+    if t.endswith("…") and len(t) > 1 and a.startswith(t[:-1]):
+        return True
+    if a.endswith("…") and len(a) > 1 and t.startswith(a[:-1]):
+        return True
+    return False
+
+
+def _refetch_targets_mobile(scope, targets, budget=240):
+    """移动：动态分类各发一次单轮解密查询，只保留命中变动目标的条目。"""
+    os.environ.setdefault(
+        "OPENSSL_CONF", os.path.join(ROOT, "pipelines", "mobile", "openssl_legacy.cnf"))
+    os.environ["FETCH_HTTP_TIMEOUT"] = "12"
+    os.environ["FETCH_DEADLINE_SECONDS"] = str(max(30, int(budget)))
+    sys.path.insert(0, os.path.join(ROOT, "pipelines", "mobile"))
+    import fetcher
+    fetcher._DEADLINE_AT = time.time() + max(30, int(budget))
+    deadline = fetcher._DEADLINE_AT
+    code = fetcher._section_map().get(scope, ("2", "731"))[1]
+    opener = fetcher._build_opener()
+    combos = fetcher._categories(code, opener)
+    names, codes = _target_keys(targets)
+    items, seen, failed = [], set(), []
+    seen_lock = __import__("threading").Lock()
+    import concurrent.futures
+
+    def query_combo(ta, t1, t2):
+        params = {
+            "cellNum": "99999999999", "province": code, "isPublic": "1",
+            "linkScn": "1", "tariffAttr": ta, "type1": t1, "type2": t2,
+            "page": 1, "limit": 10000, "xk": str(uuid.uuid4()),
+        }
+        try:
+            plain = fetcher._post(opener, fetcher._encrypt(params), fetcher._pick_ua())
+            beans = ((json.loads(plain) or {}).get("data") or {}).get("beans") or []
+        except Exception as e:
+            return None, "分类 %s/%s/%s 定向查询失败: %s" % (ta, t1, t2, str(e)[:100])
+        rows = []
+        for b in beans:
+            for nm in (b.get("nonModuleList") or []):
+                rows.append(nm)
+            for mod in (b.get("moduleList") or []):
+                rows.extend(mod.get("tariffList") or [])
+        # 源站偶发返回空集：换 UA 重试一次，避免把变动业务误判成已下架
+        if not rows and time.time() <= deadline:
+            try:
+                params["xk"] = str(uuid.uuid4())
+                plain = fetcher._post(opener, fetcher._encrypt(params), fetcher._pick_ua())
+                beans = ((json.loads(plain) or {}).get("data") or {}).get("beans") or []
+                for b in beans:
+                    for nm in (b.get("nonModuleList") or []):
+                        rows.append(nm)
+                    for mod in (b.get("moduleList") or []):
+                        rows.extend(mod.get("tariffList") or [])
+            except Exception as e:
+                return None, "分类 %s/%s/%s 空集重试失败: %s" % (ta, t1, t2, str(e)[:100])
+        hits = []
+        for nm in rows:
+            name = fetcher._s(nm.get("name"))
+            mapped = fetcher._nm_to_fields(nm)
+            cno = fetcher._s(mapped.get("方案编号")) or name
+            if not any(_name_hit(name, t) for t in names) and cno not in codes:
+                continue
+            hits.append({"name": name,
+                         "fields": {k: (mapped.get(k) or "") for k in fetcher.FIELD_KEYS}})
+        return hits, None
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
+        futs = [ex.submit(query_combo, ta, t1, t2) for ta, t1, t2 in combos]
+        for fut in concurrent.futures.as_completed(futs):
+            hits, err = fut.result()
+            if err:
+                failed.append(err)
+            else:
+                for it in hits:
+                    key = it["fields"].get("方案编号") or it["name"]
+                    with seen_lock:
+                        if key not in seen:
+                            seen.add(key)
+                            items.append(it)
+    for msg in failed:
+        print("  [mobile/%s] %s" % (scope, msg), flush=True)
+    return {"items": items, "complete": not failed and bool(combos),
+            "failed": len(failed), "error": "", "probes": len(combos), "matched": len(items)}
+
+
+def _refetch_targets_unicom(scope, targets, budget=240):
+    """联通：目录枚举取 id + operateData/<source_id> 按单条精确抓详情。"""
+    sys.path.insert(0, os.path.join(ROOT, "pipelines"))
+    import unicom_pipeline as U
+    idx = U.load_index(site_dir("unicom"))
+    jobs = U.build_jobs(idx)
+    cats = U.build_categories(idx)
+    if scope not in jobs:
+        return {"items": [], "complete": False, "failed": 1,
+                "error": "未知板块", "probes": 0, "matched": 0}
+    pid, cid, attr = jobs[scope]
+    attrs = [1, 2] if str(attr) in ("1", "2") else [attr]
+    names, codes = _target_keys(targets)
+    deadline = time.time() + max(30, int(budget))
+    # 本地板块数据中的 source_id 可直接用于精确详情查询
+    base = unpack_obj(read_json(os.path.join(site_dir("unicom"), scope + ".json")) or {}) or {}
+    local_sid = {}
+    for it in base.get("items") or []:
+        n = norm(it.get("title") or it.get("name") or "")
+        if n and it.get("source_id"):
+            local_sid.setdefault(n, it["source_id"])
+    # 完整枚举目录（仅 id/name，不抓任何非变动业务的详情），
+    # 这样「目录里没有」才能作为下线停售的确证。
+    catalog, failed, probes = {}, 0, 0
+    for a in attrs:
+        for cat in cats:
+            if time.time() > deadline:
+                failed += 1
+                continue
+            payload = {"provinceId": pid, "cityId": cid,
+                       "tariffAttributes": int(a) if str(a) in ("1", "2") else 1,
+                       "firstLevel": cat["first"], "secondLevel": cat["second"]}
+            probes += 1
+            try:
+                d = U._post("threeLevelName", payload)
+                code, msg = str(d.get("code") or ""), str(d.get("msg") or "")
+                if code == "0001" and msg == "当前目录下暂无资费信息":
+                    continue
+                if code != "0000":
+                    raise RuntimeError("code=%s msg=%s" % (code, msg[:60]))
+                for x in ((d.get("data") or {}).get("dataList") or []):
+                    if x.get("id"):
+                        catalog.setdefault(norm(x.get("name")),
+                                           {"id": x["id"], "cat": cat})
+            except Exception as e:
+                failed += 1
+                print("  [unicom/%s] 目录 %s/%s(attr=%s) 失败: %s"
+                      % (scope, cat.get("first_name"), cat.get("second_name"), a,
+                         str(e)[:100]), flush=True)
+    sid_map = {}
+    for t in targets:
+        n = norm(t["name"])
+        sid = local_sid.get(n) or (catalog.get(n) or {}).get("id")
+        if sid:
+            sid_map[n] = sid
+    items, detail_failed = [], 0
+
+    def fetch_one(n, sid):
+        if time.time() > deadline:
+            return None, "budget"
+        try:
+            d = U._post("operateData/" + sid,
+                        {"provinceId": pid, "cityId": cid, "page": 1, "size": 10000})
+            dlist = (d.get("data") or {}).get("dataList") or []
+            if not dlist:
+                return None, None
+            item = dlist[0]
+            dl = (item.get("detailsList") or [{}])[0] or {}
+            det = U._extract(dl, item)
+            cat = (catalog.get(n) or {}).get("cat") or {}
+            return {
+                "id": "cucc_" + str(det.get("reportNo") or sid),
+                "source_id": sid,
+                "title": det.get("name") or item.get("name") or "",
+                "detail": det,
+                "fee": det.get("feesStandard", ""),
+                "firstLevel": det.get("codeType") or cat.get("first_name", ""),
+                "secondLevel": cat.get("second_name", "") or det.get("secondLevelType", ""),
+            }, None
+        except Exception as e:
+            return None, str(e)[:100]
+
+    import concurrent.futures
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        futs = {ex.submit(fetch_one, n, sid): n for n, sid in sid_map.items()}
+        for fut in concurrent.futures.as_completed(futs):
+            it, err = fut.result()
+            if err:
+                detail_failed += 1
+                if err != "budget":
+                    print("  [unicom/%s] 详情 %s 失败: %s" % (scope, futs[fut], err), flush=True)
+            elif it:
+                items.append(it)
+    return {"items": items, "complete": failed == 0 and detail_failed == 0 and bool(cats),
+            "failed": failed + detail_failed, "error": "",
+            "probes": probes + len(sid_map), "matched": len(items)}
+
+
+def _refetch_targets_telecom(scope, targets, budget=240):
+    """电信：并发查询各板块 official 列表，仅保留命中变动目标的条目。"""
+    sys.path.insert(0, os.path.join(ROOT, "pipelines"))
+    import telecom_pipeline as T
+    if scope not in T.SCOPES:
+        return {"items": [], "complete": False, "failed": 1,
+                "error": "未知板块", "probes": 0, "matched": 0}
+    prov = T.SCOPES[scope]["prov"]
+    rc = T.home(prov)
+    sess = rc.get("sessionid")
+    boards = rc.get("lableOneList") or []
+    names, codes = _target_keys(targets)
+    deadline = time.time() + max(30, int(budget))
+
+    def one(b):
+        if time.time() > deadline:
+            return [], "budget"
+        try:
+            rq = T.query(sess, prov, b["id"])
+            lst = rq.get("zoneTitleList")
+            if not isinstance(lst, list):
+                raise RuntimeError("zoneTitleList 非列表")
+            expected = rq.get("zoneTitleListCount")
+            if expected is not None and int(expected) > 0 and not lst:
+                raise RuntimeError("zoneTitleListCount>0 但列表为空")
+            out = []
+            for x in lst:
+                it = T.parse_item(x)
+                rn = str((it.get("detail") or {}).get("reportNo") or "").strip()
+                if any(_name_hit(it["title"], t) for t in names) or (rn and rn in codes):
+                    out.append(it)
+            return out, None
+        except Exception as e:
+            return [], str(e)[:100]
+
+    items, failed = [], 0
+    import concurrent.futures
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        for out, err in ex.map(one, boards):
+            if err:
+                failed += 1
+                if err != "budget":
+                    print("  [telecom/%s] 板块查询失败: %s" % (scope, err), flush=True)
+            items.extend(out)
+    return {"items": items, "complete": failed == 0 and bool(boards),
+            "failed": failed, "error": "", "probes": len(boards), "matched": len(items)}
+
+
+def _refetch_targets_gb(scope, targets, budget=240):
+    """广电：queryTariffAllByCond 带 productName 按业务名定向精确查询。"""
+    sys.path.insert(0, os.path.join(ROOT, "pipelines"))
+    import gb_pipeline as G
+    area = {sc: a for sc, a, _n in G.AREAS}.get(scope)
+    if area is None:
+        return {"items": [], "complete": False, "failed": 1,
+                "error": "未知板块", "probes": 0, "matched": 0}
+    names, codes = _target_keys(targets)
+    deadline = time.time() + max(30, int(budget))
+
+    def one(t):
+        if time.time() > deadline:
+            return [], "budget"
+        body = {
+            "channelId": G.CHANNEL, "type1": "GZ", "type2": "", "type3": "",
+            "productName": t["name"], "stateFlag": "1", "minPrice": "", "maxPrice": "",
+            "applicableArea": area, "pageNum": 1, "pageSize": 10000,
+            "timestamp": int(time.time() * 1000),
+        }
+        try:
+            d = G._post("queryTariffAllByCond", body)
+            if d.get("ok") is False:
+                raise RuntimeError(str(d.get("message") or "ok=false")[:80])
+            out = []
+            for x in (d.get("data") or []):
+                it = G.parse_item(x)
+                rn = str((it.get("detail") or {}).get("reportNo") or "").strip()
+                if _name_hit(it.get("title") or "", t["name"]) or (rn and rn in codes):
+                    out.append(it)
+            return out, None
+        except Exception as e:
+            return [], str(e)[:100]
+
+    items, failed, seen = [], 0, set()
+    import concurrent.futures
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+        for out, err in ex.map(one, targets):
+            if err:
+                failed += 1
+                if err != "budget":
+                    print("  [gb/%s] 定向查询失败: %s" % (scope, err), flush=True)
+            for it in out:
+                k = str((it.get("detail") or {}).get("reportNo") or it.get("title") or "")
+                if k not in seen:
+                    seen.add(k)
+                    items.append(it)
+    return {"items": items, "complete": failed == 0,
+            "failed": failed, "error": "", "probes": len(targets), "matched": len(items)}
+
+
+TARGETED_REFEXCHERS = {
+    "mobile": _refetch_targets_mobile,
+    "unicom": _refetch_targets_unicom,
+    "telecom": _refetch_targets_telecom,
+    "gb": _refetch_targets_gb,
+}
 
 
 def item_name(site, it):
@@ -600,10 +937,11 @@ def verify_site(site, args, budget=None):
           flush=True)
     if not targets:
         report = {"site": site, "label": SITES[site]["label"],
-                  "schema_version": 1, "history_ts": all_ts[-1],
+                  "schema_version": 2, "history_ts": all_ts[-1],
                   "verified_at": bj_str(), "status": "completed",
                   "pending_ts": pending_ts,
                   "verified_ts": sorted(verified_ts | set(pending_ts)),
+                  "refetch_mode": "full-scope" if args.full_scope else "targeted",
                   "targets": 0, "counts_by_kind": {}, "counts_by_verdict": {},
                   "scopes": [], "results": []}
         if args.apply:
@@ -615,6 +953,7 @@ def verify_site(site, args, budget=None):
         by_scope.setdefault(t["sec"], []).append(t)
     ranked = sorted(by_scope.items(), key=lambda kv: -len(kv[1]))[:args.max_scopes]
     covered_scopes = {s for s, _ in ranked}
+    targeted = os.getenv("REFETCH_TARGETED", "1") != "0" and not args.full_scope
 
     results, scope_reports, refetched = [], [], {}
     for scope, stargets in ranked:
@@ -628,24 +967,35 @@ def verify_site(site, args, budget=None):
             break
         baseline = read_json(os.path.join(d, scope + ".json")) or {}
         base_n = len(unpack_obj(baseline).get("items") or [])
-        print("  [%s/%s] 单独二次抓取（变动 %d 项，基线 %d 条）..." %
-              (site, scope, len(stargets), base_n), flush=True)
+        print("  [%s/%s] %s（变动 %d 项，基线 %d 条）..." %
+              (site, scope, "定向二次抓取变动业务" if targeted else "完整二次抓取板块",
+               len(stargets), base_n), flush=True)
         ts_fetch = time.time()
         scope_budget = min(180, max(30, int(budget - (time.time() - t0))))
         try:
-            got = REFETCHERS[site](scope, budget=scope_budget)
+            if targeted:
+                got = TARGETED_REFEXCHERS[site](scope, stargets, budget=scope_budget)
+            else:
+                got = REFETCHERS[site](scope, budget=scope_budget)
         except Exception as e:
             got = {"items": [], "complete": False, "failed": 1,
                    "error": traceback.format_exc(limit=2)[-300:]}
         items = got.get("items") or []
         ratio = (len(items) / float(base_n)) if base_n else 0.0
-        complete = bool(got.get("complete")) and (not base_n or ratio >= MIN_RATIO)
+        # 定向模式以「全部定向请求成功」为完整标准，不再要求覆盖全板块 45% 样本；
+        # 完整板块模式沿用原样本量门槛。
+        complete = bool(got.get("complete")) and (
+            targeted or not base_n or ratio >= MIN_RATIO)
         cost = round(time.time() - ts_fetch, 1)
-        print("  [%s/%s] 实抓 %d 条 / 基线 %d 条（%.0f%%），完整=%s，用时 %.1fs%s" %
-              (site, scope, len(items), base_n, ratio * 100, complete, cost,
+        print("  [%s/%s] %s %d 条 / 基线 %d 条，完整=%s，用时 %.1fs%s" %
+              (site, scope, "命中变动业务" if targeted else "实抓",
+               len(items), base_n, complete, cost,
                ("，错误=" + got["error"][:120]) if got.get("error") else ""),
               flush=True)
         scope_reports.append({"scope": scope, "targets": len(stargets),
+                              "mode": "targeted" if targeted else "full-scope",
+                              "probes": got.get("probes", 0),
+                              "matched": got.get("matched", len(items)),
                               "base_items": base_n, "refetched_items": len(items),
                               "ratio": round(ratio, 3), "complete": complete,
                               "failed_categories": got.get("failed", 0),
@@ -657,7 +1007,9 @@ def verify_site(site, args, budget=None):
                      "label": LABELS[t["kind"]], "section": scope,
                      "history_ts": t["history_ts"],
                      "verdict": "incomplete",
-                     "evidence": "二次抓取不完整（%d/%d 条），不做判定"
+                     "evidence": ("定向核验请求不完整（失败 %d 次），不做判定"
+                                  % got.get("failed", 0)) if targeted else
+                                 "二次抓取不完整（%d/%d 条），不做判定"
                                  % (len(items), base_n)}
             else:
                 r = verify_one(site, t, by_name, items)
@@ -683,10 +1035,12 @@ def verify_site(site, args, budget=None):
                           for r in results)]
     verified_ts.update(done_ts)
     report = {"site": site, "label": SITES[site]["label"],
-              "schema_version": 1, "history_ts": all_ts[-1],
+              "schema_version": 2, "history_ts": all_ts[-1],
               "verified_at": bj_str(), "status": "completed",
               "pending_ts": pending_ts, "verified_ts": sorted(verified_ts),
-              "method": "五项历史变化标签业务/套餐逐板块独立二次真实抓取核验",
+              "refetch_mode": "targeted" if targeted else "full-scope",
+              "method": ("五项标签变动业务定向二次真实抓取核验（只抓变动业务，不抓全板块）"
+                         if targeted else "五项历史变化标签业务/套餐逐板块独立二次真实抓取核验"),
               "targets": len(targets), "verified_scopes": len(scope_reports),
               "counts_by_kind": vk, "counts_by_verdict": vc,
               "scopes": scope_reports,
@@ -704,12 +1058,15 @@ def verify_site(site, args, budget=None):
                     and r.get("section") in ok_scopes]
             if safe:
                 apply_corrections(site, recs[ts][0], recs[ts][1], safe)
-                # 仅对确有证伪误判的板块，用该板块真实二次抓取结果修正数据
-                for sc in sorted({r["section"] for r in safe}):
-                    if sc in refetched:
-                        write_scope_data(site, sc, refetched[sc])
+                # 仅完整板块模式可用全量二次抓取结果覆盖板块数据；
+                # 定向模式只抓了变动业务，绝不能用局部结果覆盖全量文件。
+                if not targeted:
+                    for sc in sorted({r["section"] for r in safe}):
+                        if sc in refetched:
+                            write_scope_data(site, sc, refetched[sc])
         write_json(os.path.join(d, "change_verify.json"), report)
-    print("[%s] 核验完成：%s，耗时 %.1fs" % (site, vc, time.time() - t0), flush=True)
+    print("[%s] 核验完成（%s）：%s，耗时 %.1fs" %
+          (site, "定向" if targeted else "全板块", vc, time.time() - t0), flush=True)
     return report
 
 
@@ -720,6 +1077,8 @@ def main():
     ap.add_argument("--force", action="store_true", help="即使该轮已核验也重新抓取")
     ap.add_argument("--history-ts", default="", help="指定要核验的历史轮次 ts")
     ap.add_argument("--max-scopes", type=int, default=DEFAULT_MAX_SCOPES)
+    ap.add_argument("--full-scope", action="store_true",
+                    help="回退到整板块全量二次抓取模式（默认只定向抓取变动业务）")
     ap.add_argument("--max-rounds", type=int, default=int(os.getenv("REFETCH_MAX_ROUNDS") or "6"),
                     help="单次最多补验的历史轮次数")
     ap.add_argument("--deadline", type=int, default=int(os.getenv("REFETCH_DEADLINE") or "2700"),

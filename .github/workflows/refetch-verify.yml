@@ -1,8 +1,8 @@
 name: Change Refetch Verify
 # 五项历史变化标签（预计上架 pre / 新增上架 new / 历史补录 back / 字段修改 mod /
-# 下线停售 off）涉及的业务或套餐，逐板块单独发起一次真实二次抓取识别，
-# 完整二次验证字段改动、字段增减、上架日期与上下架标签后，
-# 再把核验后的最终数据更新到四站流式压缩包与版本台账。
+# 下线停售 off）涉及的业务或套餐，只针对变动业务发起定向二次抓取识别，
+# 不再抓取整板块全量数据，减少耗时；完整二次验证字段改动、字段增减、
+# 上架日期与上下架标签后，再把核验后的最终数据更新到四站流式压缩包与版本台账。
 #
 # 与 history-pack-sync.yml 共用 framework-bundle 并发组，避免同时写
 # site-bundle.zip / framework.json / hpacks 造成互相覆盖。
@@ -30,8 +30,9 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      REFETCH_MAX_SCOPES: "12"
-      REFETCH_MAX_ROUNDS: "2"
+      REFETCH_TARGETED: "1"
+      REFETCH_MAX_SCOPES: "32"
+      REFETCH_MAX_ROUNDS: "4"
       REFETCH_DEADLINE: "1800"
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +44,7 @@ jobs:
           python-version: '3.11'
       - run: pip install pycryptodome
 
-      - name: 四站五项标签变动逐板块独立二次抓取核验
+      - name: 四站五项标签变动业务定向二次抓取核验（只抓变动业务）
         run: |
           set -e
           python3 -u scripts/verify_change_refetch.py --apply --skip-packs
@@ -81,6 +82,7 @@ jobs:
           for sub in ['', 'lt/', 'dx/', 'gd/']:
               v = json.load(open(sub + 'data/change_verify.json', encoding='utf-8'))
               assert v.get('status') == 'completed' and v.get('site'), (sub, '核验报告异常')
+              assert v.get('refetch_mode') == 'targeted', (sub, '未启用定向二次抓取模式')
               m = json.load(open(sub + 'data/updates/manifest.json', encoding='utf-8'))
               assert m.get('packages'), (sub, '流式包清单为空')
               today = m['packages'][0]['file']
