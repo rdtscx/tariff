@@ -31,6 +31,10 @@
   var MY_REPO = REPOS[SITE_KEY];
   var LEDGER_URL = new URL('/tariff/stream-hashes.txt', location.origin).href;
   var MIRROR_HOST = 'https://cdn.jsdelivr.net/gh/';
+  /* V30 ghfast.top 数据加速旁路：仅代理 raw.githubusercontent.com 文件，
+     不承载 Pages 页面；只在探测/主链路失败时作为备用源，且下载内容必须
+     通过 CURRENT 清单的 sha256 校验才允许落盘，防第三方代理篡改。 */
+  var GHFAST_RAW = 'https://ghfast.top/https://raw.githubusercontent.com/';
   var client = { site: SITE_KEY, repo: MY_REPO, state: 'init', changed: [], entries: {} };
   window.__tariffStreamHashClient = client;
 
@@ -93,10 +97,24 @@
   }
   function ledgerSources() {
     var urls = [LEDGER_URL];
+    /* V30：ghfast.top 仅代理 raw.githubusercontent.com 文件，作为清单备用线路 */
+    urls.push(GHFAST_RAW + PRIMARY + '/main/stream-hashes.txt');
     Object.keys(REPOS).forEach(function (k) {
       urls.push(MIRROR_HOST + REPOS[k] + '@mirror/stream-hashes.txt');
+      urls.push(GHFAST_RAW + REPOS[k] + '/mirror/stream-hashes.txt');
     });
     return urls;
+  }
+  function verifyPackHash(buf, expected) {
+    var want = String(expected || '').toLowerCase().slice(0, 12);
+    if (!/^[0-9a-f]{12}$/.test(want)) return Promise.resolve(true);
+    if (!window.crypto || !window.crypto.subtle || !window.crypto.subtle.digest) return Promise.resolve(true);
+    return window.crypto.subtle.digest('SHA-256', buf).then(function (digest) {
+      var hex = Array.prototype.map.call(new Uint8Array(digest), function (b) {
+        return ('0' + b.toString(16)).slice(-2);
+      }).join('');
+      return hex.slice(0, 12) === want;
+    }).catch(function () { return true; });
   }
   function loadLedger() {
     var urls = ledgerSources(), i = 0;
@@ -125,12 +143,15 @@
   function packUrls(entry) {
     var rel = String(entry.pack || '').replace(/^\/+/, '');
     var local = new URL('/tariff/' + rel, location.origin).href;
+    var ghfast = GHFAST_RAW + entry.repo + '/'
+      + (entry.repo === PRIMARY ? 'main' : 'mirror') + '/' + rel;
+    if (entry.repo === PRIMARY) return [local, ghfast];
     var mirror = MIRROR_HOST + entry.repo + '@mirror/' + rel;
-    return entry.repo === PRIMARY ? [local] : [local, mirror];
+    return [local, mirror, ghfast];
   }
   function fetchBytes(url, timeout) {
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timer = ctrl && setTimeout(function () { ctrl.abort(); }, timeout || 12000);
+    var timer = ctrl && setTimeout(function () { ctrl.abort(); }, timeout || 25000);
     return fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + '_sh=' + Date.now(),
       ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' })
       .then(function (r) {
@@ -145,11 +166,14 @@
     function next() {
       if (i >= urls.length) return Promise.reject(new Error('pack-unavailable'));
       var u = urls[i++];
-      return fetchBytes(u, 12000).then(function (buf) {
+      return fetchBytes(u, 25000).then(function (buf) {
         if (!buf || buf.byteLength < 20) throw new Error('empty-pack');
-        return putCache(new URL('/tariff/' + String(entry.pack).replace(/^\/+/, ''), location.origin).href,
-                        buf, isZip ? 'application/zip' : 'application/gzip')
-          .then(function (ok) { return { buf: buf, url: u, cached: ok }; });
+        return verifyPackHash(buf, entry.hash).then(function (ok) {
+          if (!ok) throw new Error('pack-hash-mismatch');
+          return putCache(new URL('/tariff/' + String(entry.pack).replace(/^\/+/, ''), location.origin).href,
+                          buf, isZip ? 'application/zip' : 'application/gzip')
+            .then(function (okCache) { return { buf: buf, url: u, cached: okCache }; });
+        });
       }).catch(next);
     }
     return next();

@@ -195,15 +195,14 @@ class TestMergeCommit(unittest.TestCase):
         sh(["git", "init", "-q", cls.work])
         os.makedirs(os.path.join(cls.work, "scripts"), exist_ok=True)
         os.makedirs(os.path.join(cls.work, "lt", "data"), exist_ok=True)
-        shutil.copy(os.path.join(ROOT, "scripts", "merge_prov_commit.py"),
-                    os.path.join(cls.work, "scripts"))
-        shutil.copy(os.path.join(ROOT, "scripts", "build_update_pack.py"),
-                    os.path.join(cls.work, "scripts"))
+        for f in ("merge_prov_commit.py", "build_update_pack.py", "round_history.py",
+                  "dedup_history_business.py"):
+            shutil.copy(os.path.join(ROOT, "scripts", f),
+                        os.path.join(cls.work, "scripts", f))
         os.makedirs(os.path.join(cls.work, "pipelines"), exist_ok=True)
-        shutil.copy(os.path.join(ROOT, "pipelines", "site_compact.py"),
-                    os.path.join(cls.work, "pipelines"))
-        shutil.copy(os.path.join(ROOT, "pipelines", "national_items.py"),
-                    os.path.join(cls.work, "pipelines"))
+        for f in ("site_compact.py", "national_items.py", "pipeline_common.py"):
+            shutil.copy(os.path.join(ROOT, "pipelines", f),
+                        os.path.join(cls.work, "pipelines", f))
         d = os.path.join(cls.work, "lt", "data")
         sect = [{"section": s, "name": s, "total": 10, "onsale": 10, "updated": "2026-01-01 00:00:00"}
                 for s in ("quanguo", "beijing", "shanghai")]

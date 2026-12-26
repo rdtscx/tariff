@@ -214,10 +214,12 @@ class TestRoundCommitEndToEnd(unittest.TestCase):
         for sub in ("scripts", "pipelines"):
             os.makedirs(os.path.join(cls.work, sub), exist_ok=True)
         for f in ("merge_round_commit.py", "merge_prov_commit.py", "round_history.py",
-                  "build_update_pack.py"):
+                  "build_update_pack.py", "dedup_history_business.py"):
             shutil.copy(os.path.join(ROOT, "scripts", f), os.path.join(cls.work, "scripts", f))
-        for f in ("site_compact.py", "national_items.py"):
-            shutil.copy(os.path.join(ROOT, "pipelines", f), os.path.join(cls.work, "pipelines", f))
+        for f in ("site_compact.py", "national_items.py", "pipeline_common.py",
+                  "business_event_dedup.py"):
+            shutil.copy(os.path.join(ROOT, "pipelines", f),
+                        os.path.join(cls.work, "pipelines", f))
         cls.base_hist = [{"ts": "2026-01-01 00:00:00", "beijing": {"added": 1}}]
         # 四站基础数据（主站 data，三子站 lt/dx/gd/data）
         for rel in ("data", "lt/data", "dx/data", "gd/data"):

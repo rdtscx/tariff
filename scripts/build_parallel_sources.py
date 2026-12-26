@@ -40,6 +40,26 @@ SITES = {
 MAIN_REPO = "rdtscx/tariff"
 MAIN_BASE = "https://rdtscx.github.io/tariff/"
 
+# V30 ghfast.top 数据加速线路（兼容 v22 协议，扩展 ghfast 字段）
+# ghfast.top 是 gh-proxy 系 GitHub 文件代理，URL 规则为
+#   https://ghfast.top/<原始 GitHub URL>
+# 支持 raw.githubusercontent.com / github.com / gist 的文件与克隆；
+# **不支持** rdtscx.github.io（GitHub Pages）页面本身，因此不能作为 HTML
+# 导航线路，只能作为数据/更新包/清单线路的加速旁路：
+#   · 主仓 main：version.json / latest.json / history.json / 更新包 / 哈希清单
+#   · 四个加速仓 mirror：与 mirror-<site> 共享同一份 parallel.json files 台账
+# 第三方公益代理不保证 CORS、稳定性与内容可信，前端必须「探测准入 + JSON 结构
+# 校验 + sha256 完整性校验 + 失败自动降级」，且优先级低于 Pages/jsDelivr/raw。
+GHFAST_PREFIX = "https://ghfast.top/"
+GHFAST_UPSTREAM = "https://raw.githubusercontent.com/"
+GHFAST = {
+    "prefix": GHFAST_PREFIX,
+    "upstream": GHFAST_UPSTREAM,
+    "enabled": True,
+    "probe_ms": 3500,
+    "note": "仅代理 raw.githubusercontent.com 文件；不承载 Pages HTML；探测准入+sha256校验+失败降级",
+}
+
 # V23 主仓 ↔ 加速仓库关联口径：镜像分支实际承载的核心小文件（相对 data/）。
 # 由 sync_parallel_mirrors.py 逐轮同步，并写入镜像 parallel.json 的 files 台账；
 # line-router.js 只对「白名单 ∩ 台账」竞速，绝不向镜像发必定 404 的请求。
@@ -52,7 +72,7 @@ MIRROR_FILES = [
 MAX_MIRROR_BYTES = 512 * 1024
 
 RACE = {
-    "max": 3,
+    "max": 4,
     "probe_ms": 4000,
     # 只对这些「打开站点就要载入 / 体积大」的资源做并联竞速，
     # 其余请求沿用原有顺序降级，避免无谓的多线流量。
@@ -108,6 +128,11 @@ def build():
         {"id": "raw", "base": "https://raw.githubusercontent.com/%s/main/" % MAIN_REPO,
          "kind": "raw", "repo": MAIN_REPO, "branch": "main", "site": "*", "paths": [""]},
     ]
+    ghfast_lines = [{
+        "id": "ghfast", "repo": MAIN_REPO, "branch": "main", "site": "*",
+        "kind": "ghfast", "base": GHFAST_PREFIX + GHFAST_UPSTREAM + MAIN_REPO + "/main/",
+        "paths": [""], "probe": "version.json", "peer": "raw",
+    }]
     sites = {}
     for key, meta in SITES.items():
         repo = repos.get(key) or ""
@@ -124,9 +149,18 @@ def build():
                     "probe": d + "parallel.json"}
             lines.append(line)
             own.append(lid)
+        # ghfast 镜像线路与 mirror-<site> 共享 files 台账，避免重复维护能力集
+        gh_id = "ghfast-" + key
+        ghfast_lines.append({
+            "id": gh_id, "repo": repo, "branch": "mirror", "site": key,
+            "kind": "ghfast", "base": GHFAST_PREFIX + GHFAST_UPSTREAM + repo + "/mirror/",
+            "paths": [d + "data/"], "probe": d + "parallel.json",
+            "peer": "mirror-" + key,
+        })
         sites[key] = {
             "dir": d, "name": meta["name"], "repo": repo,
             "data_prefix": d + "data/", "lines": own,
+            "ghfast_line": gh_id,
             "manifest": d + "data/updates/manifest.json",
             "pack_dir": d + "data/updates/",
             "mirror_files": [d + x for x in MIRROR_FILES],
@@ -135,11 +169,14 @@ def build():
             "shell_cache": "tariff-site-v32",
         }
     bundle = read_json(os.path.join(ROOT, "site-bundle.json")) or {}
+    ghfast = dict(GHFAST)
+    ghfast["lines"] = ghfast_lines
     return {
         "v": VERSION,
-        "note": "四站点加速仓库并联线路；镜像分支由 parallel-mirror-sync 自动维护",
+        "note": "四站点加速仓库并联线路；镜像分支由 parallel-mirror-sync 自动维护；ghfast.top 为可选数据加速旁路",
         "main_repo": MAIN_REPO,
         "lines": lines,
+        "ghfast": ghfast,
         "sites": sites,
         "race": RACE,
         "cache": CACHE,
@@ -184,6 +221,18 @@ def check(payload):
         errs.append("缺竞速白名单")
     if not (payload.get("cache") or {}).get("long_lived"):
         errs.append("长效缓存标记缺失")
+    gh = payload.get("ghfast") or {}
+    gh_lines = gh.get("lines") or []
+    if not (gh.get("enabled") and gh.get("prefix") == GHFAST_PREFIX
+            and gh.get("upstream") == GHFAST_UPSTREAM):
+        errs.append("ghfast 加速配置缺失或前缀非法")
+    if len(gh_lines) != 1 + len(SITES):
+        errs.append("ghfast 线路数异常 (%d)" % len(gh_lines))
+    for gl in gh_lines:
+        if not str(gl.get("base", "")).startswith(GHFAST_PREFIX + GHFAST_UPSTREAM):
+            errs.append("ghfast 线路 base 非法: %s" % gl.get("id"))
+        if gl.get("kind") != "ghfast":
+            errs.append("ghfast 线路 kind 异常: %s" % gl.get("id"))
     return errs
 
 

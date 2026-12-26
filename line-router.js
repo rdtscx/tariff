@@ -15,18 +15,27 @@
    全失败时，镜像线路作为最后旁路纳入顺序降级，关联不再是单向装饰。
    HTML 导航线路仍由各页内联的跳线守卫管理：jsDelivr/raw 会把 .html 以
    text/plain 返回，不能作为整页导航线路，故这里只做「数据/更新包」级线路容灾。
-   所有备用线路均实测返回 access-control-allow-origin: *，跨域 fetch 可用。 */
+   所有备用线路均实测返回 access-control-allow-origin: *，跨域 fetch 可用。
+   V30 ghfast.top 数据加速旁路：ghfast.top 是 gh-proxy 系 GitHub 文件代理
+   （https://ghfast.top/<原始 GitHub URL>），只支持 raw.githubusercontent.com /
+   github.com 等 GitHub 文件，**不支持 rdtscx.github.io Pages 页面**，因此只
+   接入「数据/更新包/清单」层（主仓 main + 四个加速仓 mirror 共 5 条），绝不
+   用于 HTML 导航；且仅在探测确认 CORS 与 JSON 结构有效后才参与竞速/降级，
+   优先级低于 Pages/jsDelivr/raw，故障自动剔除，不改动原有主链路。 */
 (function () {
   'use strict';
   if (window.__TARIFF_LINES__) return;
 
   var GH_ORIGIN = 'https://rdtscx.github.io';
   var BASE = '/tariff/';
+  var GHFAST_PREFIX = 'https://ghfast.top/';
+  var GHFAST_UPSTREAM = 'https://raw.githubusercontent.com/';
   var LINES = {
     github: { base: '', name: 'GitHub Pages' },
     cdn: { base: 'https://cdn.jsdelivr.net/gh/rdtscx/tariff@main/', name: 'jsDelivr' },
     raw: { base: 'https://raw.githubusercontent.com/rdtscx/tariff/main/', name: 'raw.githubusercontent' }
   };
+  var GHFAST_CFG = null;
   var TIMEOUT = 8000;
   /* 变化历史类大文件「不按累计时间判定失败」：
      之前的 60/45/30s 超时一到就掐断请求并切备用线路，备用线路返回未压缩
@@ -42,6 +51,7 @@
     return TIMEOUT;
   }
   var MIRRORS = Object.create(null);   /* V22：id -> {base, probe, paths, site} */
+  var GHFAST_MIRRORS = Object.create(null); /* V30：ghfast.top 代理的四仓镜像旁路 */
   var RACE_CFG = { max: 3, probe_ms: 4000, whitelist: [
     /\.json\.gz$/, /(^|\/)latest\.json$/, /(^|\/)history\.json$/,
     /(^|\/)hist_full\.json$/, /(^|\/)qindex\.json$/, /(^|\/)announce\.json$/,
@@ -50,7 +60,9 @@
   var state = {
     line: 'github', failures: 0, degradedUntil: 0, switched: 0,
     probes: {}, lastError: '', best: 'github', startedAt: Date.now(),
-    mirrors: MIRRORS, mirrorReady: false, mirrorBest: '', parallelBest: '',
+    mirrors: MIRRORS, ghfastMirrors: GHFAST_MIRRORS,
+    mirrorReady: false, mirrorBest: '', parallelBest: '',
+    ghfastReady: false, ghfastBest: '',
     races: 0, raceWins: 0
   };
   window.__TARIFF_LINES__ = state;
@@ -76,7 +88,7 @@
     return rel;
   }
 
-  function lineOf(id) { return LINES[id] || MIRRORS[id] || null; }
+  function lineOf(id) { return LINES[id] || MIRRORS[id] || GHFAST_MIRRORS[id] || null; }
   function altUrl(line, rel) {
     var l = lineOf(line);
     return l ? l.base + rel : '';
@@ -98,8 +110,8 @@
   }
   function matchMirrors(rel) {
     var out = [];
-    Object.keys(MIRRORS).forEach(function (id) {
-      var m = MIRRORS[id];
+    Object.keys(MIRRORS).concat(Object.keys(GHFAST_MIRRORS)).forEach(function (id) {
+      var m = MIRRORS[id] || GHFAST_MIRRORS[id];
       if (m.ok === false) return;                 // 探测失败线路直接排除
       if (!mirrorHas(m, rel)) return;            // 台账未声明的文件绝不发往镜像
       var paths = m.paths || [];
@@ -108,6 +120,10 @@
       }
     });
     out.sort(function (a, b) {
+      /* V30：ghfast.top 为第三方公益代理，优先级低于 Pages/jsDelivr/raw 镜像 */
+      var ga = (GHFAST_MIRRORS[a] && GHFAST_MIRRORS[a].kind === 'ghfast') ? 1 : 0;
+      var gb = (GHFAST_MIRRORS[b] && GHFAST_MIRRORS[b].kind === 'ghfast') ? 1 : 0;
+      if (ga !== gb) return ga - gb;
       var pa = state.probes[a], pb = state.probes[b];
       return (pa && pa.ms || 99999) - (pb && pb.ms || 99999);
     });
@@ -274,6 +290,10 @@
     var prefer = Date.now() < state.degradedUntil ? state.best : 'github';
     var order = prefer === 'github' ? ['github', 'cdn', 'raw']
       : [prefer, 'github', prefer === 'cdn' ? 'raw' : 'cdn'];
+    /* V30：ghfast.top 主仓数据旁路排在 Pages/jsDelivr/raw 之后，
+       只有前面线路全部失败时才使用第三方代理，避免默认流量外泄。 */
+    if (state.ghfastReady && state.probes.ghfast && state.probes.ghfast.ok
+        && order.indexOf('ghfast') < 0) order.push('ghfast');
     /* V23：主仓三条线路全失败时，用「台账确实拥有该文件」的镜像线路兜底，
        让四个加速仓库真正成为关联旁路（Pages 构建排队/失败时尤其有用）。 */
     if (state.mirrorReady) {
@@ -409,6 +429,7 @@
         }
       });
       state.mirrorReady = true;
+      loadGhfast(cfg);
       var ids = Object.keys(MIRRORS);
       var mpKey = PROBE_KEY + ':mirrors';
       var mp = null;
@@ -470,6 +491,84 @@
         try { window.dispatchEvent(new CustomEvent('tariff-mirrors-ready', {
           detail: { lines: ids, best: state.mirrorBest } })); } catch (e) {}
       });
+    });
+  }
+  /* V30：ghfast.top 数据加速旁路。仅在清单声明、代理前缀合法、且探测确认
+     CORS 与 JSON 结构有效后启用；探测结果缓存 10 分钟，失败自动剔除。 */
+  function loadGhfast(cfg) {
+    var g = cfg.ghfast;
+    if (!g || !g.enabled || g.prefix !== GHFAST_PREFIX || g.upstream !== GHFAST_UPSTREAM
+        || !Array.isArray(g.lines)) return;
+    GHFAST_CFG = g;
+    var gfLines = g.lines.filter(function (l) {
+      return l && l.id && l.base && l.base.indexOf(GHFAST_PREFIX + GHFAST_UPSTREAM) === 0;
+    });
+    var key = PROBE_KEY + ':ghfast';
+    var cached = null;
+    try {
+      var o = JSON.parse(localStorage.getItem(key) || 'null');
+      if (o && o.states && Date.now() - o.at < 10 * 60 * 1000) cached = o.states;
+    } catch (e) {}
+    function applyStates(states) {
+      gfLines.forEach(function (l) {
+        var s = states[l.id] || { ok: false, files: null, fingerprint: '', ms: 99999 };
+        if (l.site === '*') {
+          LINES[l.id] = { base: l.base, name: 'ghfast.top', kind: 'ghfast' };
+        } else {
+          GHFAST_MIRRORS[l.id] = {
+            base: l.base, probe: l.probe, paths: l.paths || [], site: l.site,
+            kind: 'ghfast', ok: !!s.ok, files: s.files || null,
+            fingerprint: s.fingerprint || ''
+          };
+        }
+        state.probes[l.id] = s.probe || { line: l.id, ms: s.ms || 99999,
+          ok: !!s.ok, ghfast: true, mirror: l.site !== '*' };
+      });
+      state.ghfastReady = true;
+      var ok = Object.keys(state.probes).filter(function (id) {
+        return state.probes[id] && state.probes[id].ghfast && state.probes[id].ok;
+      }).map(function (id) { return state.probes[id]; })
+        .sort(function (a, b) { return (a.ms || 99999) - (b.ms || 99999); });
+      state.ghfastBest = ok.length ? ok[0].line : '';
+      try { window.dispatchEvent(new CustomEvent('tariff-ghfast-ready', {
+        detail: { lines: gfLines.map(function (l) { return l.id; }), best: state.ghfastBest }
+      })); } catch (e) {}
+    }
+    if (cached) { applyStates(cached); return; }
+    Promise.all(gfLines.map(function (l) {
+      var target = l.base + (l.probe || 'version.json');
+      var t0 = Date.now();
+      return timed(target + (target.indexOf('?') < 0 ? '?' : '&') + '_gf=' + t0,
+        { cache: 'no-store' }, Number(g.probe_ms) || 3500
+      ).then(function (r) {
+        if (!r || !r.ok) throw new Error('HTTP ' + (r && r.status));
+        return r.text();
+      }).then(function (txt) {
+        var j = {};
+        try { j = JSON.parse(txt || '{}'); } catch (e) { throw new Error('ghfast 非 JSON 响应'); }
+        if (l.site === '*') {
+          if (!j || (!j.hash && !j.bundle_hash)) throw new Error('version.json 内容异常');
+        } else if (!j || (!j.files && !j.fingerprint)) {
+          throw new Error('parallel.json 内容异常');
+        }
+        var ms = Date.now() - t0;
+        return { id: l.id, ok: true, files: j.files || null,
+                 fingerprint: String(j.fingerprint || ''), ms: ms,
+                 probe: { line: l.id, ms: ms, ok: true, ghfast: true,
+                          mirror: l.site !== '*',
+                          files: j.files ? Object.keys(j.files).length : 0 } };
+      }).catch(function (e) {
+        var ms = Date.now() - t0;
+        return { id: l.id, ok: false, files: null, fingerprint: '', ms: ms,
+                 probe: { line: l.id, ms: ms, ok: false, ghfast: true,
+                          mirror: l.site !== '*',
+                          err: String((e && e.message) || e) } };
+      });
+    })).then(function (rs) {
+      var states = {};
+      rs.forEach(function (r) { states[r.id] = r; });
+      try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), states: states })); } catch (e) {}
+      applyStates(states);
     });
   }
   loadMirrors();

@@ -136,7 +136,7 @@ def expected(site_key, meta, cfg):
     return state, m, pack_path, paths
 
 
-def remote_state(line, probe):
+def remote_state(line, probe, lines=None):
     """读镜像分支上的 parallel.json（只读，无需克隆）。
 
     V23 关联修复：raw.githubusercontent 对已存在文件有分钟级 CDN 缓存，
@@ -159,8 +159,13 @@ def remote_state(line, probe):
         except Exception:
             pass
     try:
-        raw = url_get(line["base"].replace("cdn.jsdelivr.net/gh/", "raw.githubusercontent.com/")
-                      .replace("@mirror/", "/mirror/") + probe + "?_t=" + str(int(time.time())))
+        raw_line = next((x for x in lines if x.get("kind") == "raw"
+                         and x.get("repo") == repo), None)
+        raw_base = (raw_line["base"].replace("@mirror/", "/mirror/")
+                    if raw_line else
+                    line["base"].replace("cdn.jsdelivr.net/gh/", "raw.githubusercontent.com/")
+                                 .replace("@mirror/", "/mirror/"))
+        raw = url_get(raw_base + probe + "?_t=" + str(int(time.time())))
         return json.loads(raw.decode("utf-8", "replace"))
     except Exception:
         return None
@@ -175,7 +180,7 @@ def sync_site(site_key, meta, cfg, lines, apply_mode):
     line = next((x for x in lines if x.get("id") == meta["lines"][0]), None)
     if not line:
         return False, "线路配置缺失"
-    cur = remote_state(line, line.get("probe") or "parallel.json")
+    cur = remote_state(line, line.get("probe") or "parallel.json", lines)
     # V24 防回退保护：若镜像上的数据版本新于本工作副本（本地尚未对齐最新运营提交），
     # 拒绝用旧包覆盖加速仓，避免全量抓取期间把线上新数据回退。
     def _vnum(x):
@@ -183,7 +188,10 @@ def sync_site(site_key, meta, cfg, lines, apply_mode):
     if cur and _vnum(cur.get("version")) > _vnum(manifest.get("version")):
         print("[parallel-mirror] %s 镜像数据新于主仓工作副本（镜像 %s > 本地 %s），拒绝回退"
               % (site_key, cur.get("version"), manifest.get("version")))
-        return False, "本地主仓工作副本落后，拒绝回退镜像"
+        # 只读校验时「本地基线落后」不是镜像故障：返回成功，避免 watchdog 误判
+        # 落后而重复派发自愈（与 stream-mesh-sync.yml 的红灯根因一致）。
+        return (True, "本地主仓工作副本落后，跳过本轮镜像校验") if not apply_mode \
+            else (False, "本地主仓工作副本落后，拒绝回退镜像")
     # V23：整体指纹一致才算同步完成；旧台账没有 fingerprint，必然触发一次升级推送
     if cur and cur.get("fingerprint") == state["fingerprint"]:
         print("[parallel-mirror] %s 镜像已是 %s/%s（%d 文件），跳过"
@@ -288,7 +296,7 @@ def main():
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     cfg = read_json(SOURCES)
-    if not isinstance(cfg, dict) or cfg.get("v") != 22:
+    if not isinstance(cfg, dict) or int(cfg.get("v") or 0) < 22:
         print("[parallel-mirror] parallel-sources.json 不可读")
         return 1
     lines, sites = cfg.get("lines") or [], cfg.get("sites") or {}
