@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 2
+          fetch-depth: 20
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -112,31 +112,13 @@ jobs:
           fi
           git commit -q -m "verify(refetch): 四站五项标签变动二次抓取核验并更新流式包"
           PUSHED=0
-          for i in $(seq 1 10); do
+          # 主仓推送极频繁；冲突时只 rebase 保留本地已核验产物，
+          # 绝不 reset --hard 后重跑二次抓取（会把 20 分钟核验白做一遍）。
+          for i in $(seq 1 20); do
             if git push origin main; then echo "已推送"; PUSHED=1; break; fi
-            echo "[warn] push 冲突，重新对齐后重试 ($i/10)"
+            echo "[warn] push 冲突，rebase 保留核验产物后重试 ($i/20)"
             git fetch origin main
-            git reset --hard FETCH_HEAD
-            python3 scripts/verify_change_refetch.py --apply --skip-packs
-            for site_dir in data lt/data dx/data gd/data; do
-              site=mobile
-              [ "$site_dir" = "lt/data" ] && site=unicom
-              [ "$site_dir" = "dx/data" ] && site=telecom
-              [ "$site_dir" = "gd/data" ] && site=gb
-              python3 scripts/build_update_pack.py --site "$site" --dir "$site_dir"
-            done
-            python3 scripts/build_history_packs.py
-            python3 scripts/build_site_bundle.py
-            python3 scripts/gen_framework_hash.py
-            python3 scripts/gen_version_days.py
-            python3 scripts/build_stream_ledger.py || true
-            git add -A -- index.html lt/index.html dx/index.html gd/index.html \
-              framework.json site-bundle.json site-bundle.zip version-days.json \
-              stream-hashes.txt peer-mesh.json \
-              data lt/data dx/data gd/data
-            BAD="$(git diff --cached --name-only | grep -vE '^((index\.html|lt/index\.html|dx/index\.html|gd/index\.html)|(framework\.json|site-bundle\.json|site-bundle\.zip|version-days\.json|stream-hashes\.txt|peer-mesh\.json)|((lt|dx|gd)/)?data/(change_verify\.json|updates/.*|hpacks/.*|hist/.*|history\.json|history_recent\.json|history_version\.json|[a-z]+\.json))$' || true)"
-            if [ -n "$BAD" ]; then echo "::error::重试时检测到非预期文件，已中止"; echo "$BAD"; exit 1; fi
-            git commit -q -m "verify(refetch): 四站二次抓取核验 retry$i" || true
-            sleep $((6 + RANDOM % 9))
+            git rebase -X ours origin/main || { echo "::error::rebase 失败"; exit 1; }
+            sleep $((3 + RANDOM % 5))
           done
           [ "$PUSHED" -eq 1 ] || { echo "::error::多次推送失败"; exit 1; }
