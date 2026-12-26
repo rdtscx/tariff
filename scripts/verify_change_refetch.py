@@ -67,8 +67,8 @@ LABELS = {"pre": "预计上架", "new": "新增上架", "back": "历史补录",
 TYPES = ("added", "removed", "modified", "restored")
 DATE_RE = re.compile(r"(\d{4})\D{1,2}(\d{1,2})\D{1,2}(\d{1,2})")
 
-# 二次抓取样本量最低门槛（相对线上板块条数）；低于此值视为上游抽样残缺
-MIN_RATIO = float(os.getenv("REFETCH_MIN_RATIO") or "0.45")
+# 全量板块二次抓取样本量最低门槛（相对线上板块条数）；低于此值视为上游抽样残缺
+MIN_RATIO = float(os.getenv("REFETCH_MIN_RATIO") or "0.85")
 # 每站单轮最多二次抓取的板块数（按变动事件数降序），防止单次运行超时
 DEFAULT_MAX_SCOPES = int(os.getenv("REFETCH_MAX_SCOPES") or "32")
 # 单项核验最多保留多少条明细证据
@@ -878,22 +878,6 @@ def apply_corrections(site, rec, blocks, results):
     return changed
 
 
-def write_scope_data(site, scope, items):
-    """用二次抓取的真实条目更新板块数据文件（保持 v3 紧凑编码）。"""
-    d = site_dir(site)
-    p = os.path.join(d, scope + ".json")
-    old = read_json(p)
-    if not isinstance(old, dict):
-        return False
-    plain = unpack_obj(old)
-    plain["items"] = items
-    if site == "mobile":
-        plain["error"] = None
-        plain["failed_categories"] = []
-    packed = pack_obj(plain)
-    return write_json(p, packed)
-
-
 # ───────────────────────── 流式压缩包刷新 ─────────────────────────
 
 def refresh_stream_packs(sites):
@@ -936,6 +920,9 @@ def verify_site(site, args, budget=None):
     verified_ts = set(prev.get("verified_ts") or [])
     if args.history_ts:
         pending_raw = [args.history_ts]
+    elif args.force:
+        # --force 强制重验最近轮次，但不抹掉历史轮次的 verified_ts 台账
+        pending_raw = all_ts[-args.max_rounds:]
     else:
         pool = all_ts[-args.max_rounds * 4:]
         pending_raw = [t for t in pool if t not in verified_ts][-args.max_rounds:]
@@ -985,7 +972,7 @@ def verify_site(site, args, budget=None):
     covered_scopes = {s for s, _ in ranked}
     targeted = os.getenv("REFETCH_TARGETED", "1") != "0" and not args.full_scope
 
-    results, scope_reports, refetched = [], [], {}
+    results, scope_reports = [], []
     for scope, stargets in ranked:
         if budget and time.time() - t0 > budget:
             print("  [%s] 达到核验时间预算，剩余板块留待下轮" % site, flush=True)
@@ -1012,8 +999,8 @@ def verify_site(site, args, budget=None):
                    "error": traceback.format_exc(limit=2)[-300:]}
         items = got.get("items") or []
         ratio = (len(items) / float(base_n)) if base_n else 0.0
-        # 定向模式以「全部定向请求成功」为完整标准，不再要求覆盖全板块 45% 样本；
-        # 完整板块模式沿用原样本量门槛。
+        # 定向模式以「全部定向请求成功」为完整标准；
+        # 完整板块模式要求样本量达到 MIN_RATIO，避免上游子集波动被当成完整抓取。
         complete = bool(got.get("complete")) and (
             targeted or not base_n or ratio >= MIN_RATIO)
         cost = round(time.time() - ts_fetch, 1)
@@ -1030,7 +1017,6 @@ def verify_site(site, args, budget=None):
                               "ratio": round(ratio, 3), "complete": complete,
                               "failed_categories": got.get("failed", 0),
                               "cost_s": cost, "fetched_at": bj_str()})
-        by_name = build_index(site, items)
         for t in stargets:
             if not complete:
                 r = {"name": t["name"], "kind": t["kind"],
@@ -1042,18 +1028,13 @@ def verify_site(site, args, budget=None):
                                  "二次抓取不完整（%d/%d 条），不做判定"
                                  % (len(items), base_n)}
             else:
-                if targeted:
-                    # 定向模式逐个目标按业务编号精确指认，杜绝同名不同编号串号
-                    hit = match_target_item(site, t, items)
-                    r = verify_one(site, t,
-                                   {norm(t["name"]): hit} if hit else {},
-                                   [hit] if hit else [])
-                else:
-                    r = verify_one(site, t, by_name, items)
+                # 统一按业务编号精确指认同一业务，杜绝同名不同编号串号
+                hit = match_target_item(site, t, items)
+                r = verify_one(site, t,
+                               {norm(t["name"]): hit} if hit else {},
+                               [hit] if hit else [])
                 r["history_ts"] = t["history_ts"]
             results.append(r)
-        if complete:
-            refetched[scope] = items
 
     # 超出板块预算的轮次目标记 incomplete，该轮不推进 verified_ts
     for t in targets:
@@ -1087,20 +1068,17 @@ def verify_site(site, args, budget=None):
             sub = [r for r in results if r.get("history_ts") == ts]
             if not sub or ts not in recs:
                 continue
-            if any(r.get("verdict") == "incomplete" for r in sub):
-                continue
+            # 按板块粒度修正：只需二次抓取完整的板块才能据此证伪误判，
+            # 不再因同轮其它板块 incomplete 而阻断已确证误判的修正。
             # 板块二次抓取完整才允许按真实结果修正该轮误判
             ok_scopes = {s["scope"] for s in scope_reports if s.get("complete")}
             safe = [r for r in sub if r.get("verdict") in BAD_VERDICTS
                     and r.get("section") in ok_scopes]
             if safe:
                 apply_corrections(site, recs[ts][0], recs[ts][1], safe)
-                # 仅完整板块模式可用全量二次抓取结果覆盖板块数据；
-                # 定向模式只抓了变动业务，绝不能用局部结果覆盖全量文件。
-                if not targeted:
-                    for sc in sorted({r["section"] for r in safe}):
-                        if sc in refetched:
-                            write_scope_data(site, sc, refetched[sc])
+                # 二次核验只修正历史误判，绝不用二次抓取结果覆盖板块全量数据：
+                # 上游按子集返回时，局部/残缺结果会误删正常业务（详见第1轮全量测试）。
+                # 板块在架清单由每 2 小时一次的正式抓取管线维护。
         write_json(os.path.join(d, "change_verify.json"), report)
     print("[%s] 核验完成（%s）：%s，耗时 %.1fs" %
           (site, "定向" if targeted else "全板块", vc, time.time() - t0), flush=True)
