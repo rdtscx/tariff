@@ -29,7 +29,10 @@ MAIN = os.environ.get("GITHUB_REPOSITORY") or "rdtscx/tariff"
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
 UA = "pages-deploy-guard"
 MANIFESTS = ("data/hpacks/manifest.json", "lt/data/hpacks/manifest.json",
-             "dx/data/hpacks/manifest.json", "gd/data/hpacks/manifest.json")
+             "dx/data/hpacks/manifest.json", "gd/data/hpacks/manifest.json",
+             # __V31_PROGRESS_FIX：框架/前端修复只改 HTML 与脚本，四站日包清单不变；
+             # 只用日包清单判定会导致这类发布永久落后线上，故一并比对框架版本哈希。
+             "framework.json")
 BUSY = ("queued", "building")
 
 
@@ -46,14 +49,16 @@ def http(url, method="GET", body=None, api=False):
         return json.loads(b) if b else {}
 
 
-def signature(obj):
+def signature(obj, path=""):
     if not isinstance(obj, dict):
         return None
+    if path == "framework.json":
+        return obj.get("hash")
     return (obj.get("count"), obj.get("version"))
 
 
 def stale():
-    """返回线上与 main 签名不一致的清单路径。"""
+    """返回线上与 main 签名不一致的清单 / 框架版本。"""
     out = []
     for p in MANIFESTS:
         try:
@@ -62,9 +67,9 @@ def stale():
         except Exception as e:
             print("  [warn] %s 读取失败：%s" % (p, str(e)[:120]))
             continue
-        if signature(live) != signature(head):
+        if signature(live, p) != signature(head, p):
             out.append(p)
-            print("  %s 线上=%s main=%s 落后" % (p, signature(live), signature(head)))
+            print("  %s 线上=%s main=%s 落后" % (p, signature(live, p), signature(head, p)))
     return out
 
 
@@ -74,7 +79,7 @@ def main():
         return 0
     bad = stale()
     if not bad:
-        print("[Pages保底] 四站日包清单与 main 一致，无需重建")
+        print("[Pages保底] 四站日包清单与框架版本均与 main 一致，无需重建")
         return 0
     try:
         b = http(API + "/repos/" + MAIN + "/pages/builds/latest", api=True)
