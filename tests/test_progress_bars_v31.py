@@ -168,6 +168,11 @@ def main():
     check("openStatus()" in html and "closeStatus()" in html,
           "弹窗开关绑定轮询生命周期")
 
+    # 5) Pages 保底部署：框架版本哈希变化也必须触发重建，避免前端修复长期落后线上
+    guard = (ROOT / "scripts/pages_deploy_guard.py").read_text("utf-8")
+    check('"framework.json"' in guard and 'if path == "framework.json":' in guard,
+          "Pages 保底比对框架版本哈希")
+
     print("RESULT %d/%d" % (ok, ok + fail))
     return 0 if not fail else 1
 
