@@ -631,7 +631,7 @@ def verify_site(site, args, budget=None):
         print("  [%s/%s] 单独二次抓取（变动 %d 项，基线 %d 条）..." %
               (site, scope, len(stargets), base_n), flush=True)
         ts_fetch = time.time()
-        scope_budget = min(240, max(30, int(budget - (time.time() - t0))))
+        scope_budget = min(180, max(30, int(budget - (time.time() - t0))))
         try:
             got = REFETCHERS[site](scope, budget=scope_budget)
         except Exception as e:
@@ -734,12 +734,10 @@ def main():
     import concurrent.futures
 
     def run_site(site):
-        remain = max(0, int(args.deadline - (time.time() - started)))
-        if remain < 60:
-            print("[%s] 总预算已用尽，留待下轮核验" % site, flush=True)
-            return site, None
+        # 四站并发执行且上游完全独立：每站使用等量独立预算，
+        # 避免慢站（联通/移动）吃掉全部时间导致电信/广电被跳过。
         try:
-            return site, verify_site(site, args, budget=remain)
+            return site, verify_site(site, args, budget=args.deadline)
         except Exception as e:
             print("[%s] 核验异常：%s" % (site, e), file=sys.stderr)
             traceback.print_exc()

@@ -26,13 +26,13 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      REFETCH_MAX_SCOPES: "8"
-      REFETCH_MAX_ROUNDS: "6"
-      REFETCH_DEADLINE: "1500"
+      REFETCH_MAX_SCOPES: "12"
+      REFETCH_MAX_ROUNDS: "2"
+      REFETCH_DEADLINE: "1800"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -113,12 +113,15 @@ jobs:
           git commit -q -m "verify(refetch): 四站五项标签变动二次抓取核验并更新流式包"
           PUSHED=0
           # 主仓推送极频繁；冲突时只 rebase 保留本地已核验产物，
-          # 绝不 reset --hard 后重跑二次抓取（会把 20 分钟核验白做一遍）。
-          for i in $(seq 1 20); do
+          # 绝不 reset --hard 后重跑二次抓取（会把长时间核验白做一遍）。
+          # 打包脚本可能留下白名单外的未暂存改动，rebase 前先清理工作区；
+          # 已核验产物均已提交，--autostash 仅作双保险。
+          for i in $(seq 1 40); do
             if git push origin main; then echo "已推送"; PUSHED=1; break; fi
-            echo "[warn] push 冲突，rebase 保留核验产物后重试 ($i/20)"
+            echo "[warn] push 冲突，rebase 保留核验产物后重试 ($i/40)"
             git fetch origin main
-            git rebase -X ours origin/main || { echo "::error::rebase 失败"; exit 1; }
-            sleep $((3 + RANDOM % 5))
+            git checkout -- .
+            git rebase --autostash -X ours origin/main || { echo "::error::rebase 失败"; exit 1; }
+            sleep $((2 + RANDOM % 4))
           done
           [ "$PUSHED" -eq 1 ] || { echo "::error::多次推送失败"; exit 1; }
