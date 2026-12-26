@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-26 18:46:53 UTC",
+  "generated": "2026-12-26 23:33:53 UTC",
   "cadence": {
     "cron": "0 */2 * * *",
     "utc_hours": [
@@ -71,7 +71,7 @@
         "telecom_data",
         "telecom_catalog"
       ],
-      "chosen": "telecom_catalog",
+      "chosen": "telecom_data",
       "data_dir": "dx/data/"
     },
     "gd": {
@@ -151,14 +151,12 @@
       "probe": {
         "ok": true,
         "status": 200,
-        "ms": 1315,
+        "ms": 1651,
         "bytes": 1293,
         "updated": "",
         "items": 0,
-        "err": "",
-        "stale": true
+        "err": ""
       },
-      "note": "本轮探测失败，沿用上版结论",
       "chosen": false
     },
     {
@@ -175,7 +173,7 @@
       "probe": {
         "ok": true,
         "status": 200,
-        "ms": 356,
+        "ms": 518,
         "bytes": 1741,
         "updated": "",
         "items": 0,
@@ -197,13 +195,13 @@
       "probe": {
         "ok": true,
         "status": 200,
-        "ms": 1308,
+        "ms": 1764,
         "bytes": 216,
         "updated": "",
         "items": 0,
         "err": ""
       },
-      "chosen": false
+      "chosen": true
     },
     {
       "id": "telecom_catalog",
@@ -219,13 +217,13 @@
       "probe": {
         "ok": true,
         "status": 200,
-        "ms": 1286,
+        "ms": 1767,
         "bytes": 1838,
         "updated": "",
         "items": 0,
         "err": ""
       },
-      "chosen": true
+      "chosen": false
     },
     {
       "id": "gb_data",
@@ -293,12 +291,12 @@
       "probe": {
         "ok": true,
         "status": 200,
-        "ms": 85,
+        "ms": 144,
         "bytes": 13825,
         "updated": "2026-12-26 18:21:21",
         "items": 1511,
         "err": "",
-        "url": "https://woshiyigemanhuajia.github.io/hunan-tariff-site/data/latest.json?_probe=1798310717"
+        "url": "https://woshiyigemanhuajia.github.io/hunan-tariff-site/data/latest.json?_probe=1798327936"
       },
       "chosen": true,
       "note": "参考线路，仅用于同运营商同省份新鲜度对照"
@@ -320,12 +318,12 @@
       "probe": {
         "ok": true,
         "status": 200,
-        "ms": 100,
-        "bytes": 13769,
-        "updated": "2026-12-26 07:11:53",
+        "ms": 91,
+        "bytes": 13825,
+        "updated": "2026-12-26 18:21:21",
         "items": 1511,
         "err": "",
-        "url": "https://hnvip.pages.dev/data/latest.json?_probe=1798310717"
+        "url": "https://hnvip.pages.dev/data/latest.json?_probe=1798327936"
       },
       "chosen": false,
       "note": "参考线路，仅用于同运营商同省份新鲜度对照"
@@ -338,14 +336,14 @@
       "probe": {
         "ok": true,
         "status": 200,
-        "ms": 29,
+        "ms": 118,
         "bytes": 16187,
-        "updated": "2026-12-26 18:25:44",
+        "updated": "2026-12-26 22:25:18",
         "items": 2907,
         "err": "",
-        "url": "https://rdtscx.github.io/tariff/data/latest.json?_probe=1798310717"
+        "url": "https://rdtscx.github.io/tariff/data/latest.json?_probe=1798327936"
       },
-      "age_hours": 0.35
+      "age_hours": 1.14
     },
     {
       "line": "cdn",
@@ -353,14 +351,14 @@
       "probe": {
         "ok": true,
         "status": 200,
-        "ms": 126,
+        "ms": 392,
         "bytes": 16187,
-        "updated": "2026-12-26 18:25:44",
+        "updated": "2026-12-26 22:25:18",
         "items": 2907,
         "err": "",
-        "url": "https://cdn.jsdelivr.net/gh/rdtscx/tariff@main/data/latest.json?_probe=1798310717"
+        "url": "https://cdn.jsdelivr.net/gh/rdtscx/tariff@main/data/latest.json?_probe=1798327936"
       },
-      "age_hours": 0.35
+      "age_hours": 1.14
     },
     {
       "line": "raw",
@@ -368,14 +366,14 @@
       "probe": {
         "ok": true,
         "status": 200,
-        "ms": 11,
+        "ms": 59,
         "bytes": 16187,
-        "updated": "2026-12-26 18:25:44",
+        "updated": "2026-12-26 22:25:18",
         "items": 2907,
         "err": "",
-        "url": "https://raw.githubusercontent.com/rdtscx/tariff/main/data/latest.json?_probe=1798310717"
+        "url": "https://raw.githubusercontent.com/rdtscx/tariff/main/data/latest.json?_probe=1798327937"
       },
-      "age_hours": 0.35
+      "age_hours": 1.14
     }
   ],
   "best_data_line": "raw",
@@ -385,7 +383,7 @@
     "chosen": {
       "mobile|全网/31省": "mobile_catalog",
       "unicom|全网/31省": "unicom_catalog",
-      "telecom|全网/31省": "telecom_catalog",
+      "telecom|全网/31省": "telecom_data",
       "gb|全网/31省": "gb_catalog"
     },
     "peer_note": "对标站两段站点链接只作新鲜度对照，不接管用户站数据请求（不串数据）",
@@ -393,7 +391,7 @@
       "operator": "多运营商（主站移动 + 联通/电信/广电）",
       "province": "湖南（对标站口径）/ 全网31省含湖南（用户站口径）",
       "peer_updated": "2026-12-26 18:21:21",
-      "user_updated": "2026-12-26 18:25:44",
+      "user_updated": "2026-12-26 22:25:18",
       "verdict": "用户站同运营商同省份线路更新鲜，采纳为用户站主线路；对标站两段链接同时部署为参考/容灾线路，不接管用户站数据请求"
     },
     "cadence_note": "每日 0 时起每两小时 0/2/4/.../22 触发，映射主站与三个子站"
