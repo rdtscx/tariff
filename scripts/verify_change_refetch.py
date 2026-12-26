@@ -349,6 +349,33 @@ def _name_hit(actual, target):
     return False
 
 
+def match_target_item(site, target, items):
+    """定向结果按业务编号优先匹配，避免同名不同编号互相串号。
+
+    四站上游均存在「同名不同方案编号 / reportNo 是不同资费」的情况；
+    若历史目标带编号，则只有编号一致才算同一业务，否则宁可判 missing
+    也不拿另一档资费的字段去证伪真实变动。
+    """
+    codes = set(target.get("codes") or [])
+    for src in (target.get("before"), target.get("after")):
+        if isinstance(src, dict):
+            for k in ("方案编号", "reportNo", "detail.reportNo"):
+                c = str(src.get(k) or "").strip()
+                if c:
+                    codes.add(c)
+    if codes:
+        for it in items or []:
+            f = item_fields_of(site, it)
+            for k in ("方案编号", "reportNo", "detail.reportNo"):
+                if str(f.get(k) or "").strip() in codes:
+                    return it
+        return None
+    for it in items or []:
+        if _name_hit(item_name(site, it), target["name"]):
+            return it
+    return None
+
+
 def _refetch_targets_mobile(scope, targets, budget=240):
     """移动：动态分类各发一次单轮解密查询，只保留命中变动目标的条目。"""
     os.environ.setdefault(
@@ -645,7 +672,10 @@ def item_fields_of(site, it):
     if site == "mobile":
         f = dict(it.get("fields") or {})
         if it.get("name"):
+            # 历史 modified_details 用「业务名称」键记录 name 变化，
+            # 与 FIELD_KEYS 口径对齐，避免把业务名变更误判为字段不一致。
             f["name"] = it["name"]
+            f["业务名称"] = it["name"]
         return f
     return item_fields(it)
 
@@ -1012,7 +1042,14 @@ def verify_site(site, args, budget=None):
                                  "二次抓取不完整（%d/%d 条），不做判定"
                                  % (len(items), base_n)}
             else:
-                r = verify_one(site, t, by_name, items)
+                if targeted:
+                    # 定向模式逐个目标按业务编号精确指认，杜绝同名不同编号串号
+                    hit = match_target_item(site, t, items)
+                    r = verify_one(site, t,
+                                   {norm(t["name"]): hit} if hit else {},
+                                   [hit] if hit else [])
+                else:
+                    r = verify_one(site, t, by_name, items)
                 r["history_ts"] = t["history_ts"]
             results.append(r)
         if complete:
