@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-27T20:41:59Z",
+  "updated": "2026-12-27T21:14:03Z",
   "files": {
     "data/latest.json": {
       "sha": "f398a8bcaaa6b39173c92de62789897485fd1ece",
@@ -132,23 +132,23 @@
       "commit": "5c090d4824e0871baa5d15c017438a57b70478e2"
     },
     "data/updates/manifest.json": {
-      "sha": "b6b62610cc9b7f74de02f22da3d93c25da6e073e",
-      "size": 575750,
+      "sha": "95dd63d9cbbd1470e875b2978256b8669dfa48b4",
+      "size": 575691,
       "metrics": {
-        "size": 575750,
+        "size": 575691,
         "packages": 5
       },
-      "at": "2026-12-27T20:41:59Z",
-      "commit": "648dd1b96aea2040eb5ef28964c8bbef90eb36df"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     "framework.json": {
-      "sha": "7d2f89112eb174d7eeb3c00b4b41b27a6a544409",
+      "sha": "f668765c61b77c81eea93949060fde838450c18c",
       "size": 357,
       "metrics": {
         "size": 357
       },
-      "at": "2026-12-27T20:25:07Z",
-      "commit": "4ef1c33b45a32c536b46e853dbe83f66e8847577"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     "version.json": {
       "sha": "90db797bb3344f1327850e17e9f34eb22f126da6",
@@ -156,44 +156,44 @@
       "metrics": {
         "size": 86
       },
-      "at": "2026-12-27T15:08:01Z",
-      "commit": "f7f948d61454d8a4e4c77d1bbdef8ddbb042cca7"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     "index.html": {
-      "sha": "8e8663ceb850306ba327e82ce1e2b487fb2a1822",
+      "sha": "5f12506b49be06bb35fba6b69d745602b1b84b96",
       "size": 445788,
       "metrics": {
         "size": 445788
       },
-      "at": "2026-12-27T20:25:07Z",
-      "commit": "4ef1c33b45a32c536b46e853dbe83f66e8847577"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     "lt/index.html": {
-      "sha": "537ef03154c8f77883f656f07da14486d9d54718",
+      "sha": "a292b8e14345e5409c844f2f4104c912b60b331d",
       "size": 333826,
       "metrics": {
         "size": 333826
       },
-      "at": "2026-12-27T20:25:07Z",
-      "commit": "4ef1c33b45a32c536b46e853dbe83f66e8847577"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     "dx/index.html": {
-      "sha": "9892241ad3c55ef14ec3b1ef8099238002b0114c",
+      "sha": "3a73634f34ccc93ea23d7dae73eb9c2aae2ca836",
       "size": 333746,
       "metrics": {
         "size": 333746
       },
-      "at": "2026-12-27T20:25:07Z",
-      "commit": "4ef1c33b45a32c536b46e853dbe83f66e8847577"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     "gd/index.html": {
-      "sha": "957f3a5af3cb5212e46aa6ac4426d8c3687a2535",
+      "sha": "b82d99e4a7366f58604d672eb7a0059224a75b28",
       "size": 333733,
       "metrics": {
         "size": 333733
       },
-      "at": "2026-12-27T20:25:07Z",
-      "commit": "4ef1c33b45a32c536b46e853dbe83f66e8847577"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     "sw.js": {
       "sha": "7640688aaf457b9edc026b9f1e8b60731931fbfa",
@@ -237,8 +237,8 @@
       "metrics": {
         "size": 4004
       },
-      "at": "2026-12-27T15:08:01Z",
-      "commit": "f7f948d61454d8a4e4c77d1bbdef8ddbb042cca7"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     ".github/workflows/build-watchdog.yml": {
       "sha": "5db037727c775b28e1e4d0bc7b38d20c8e8283e0",
@@ -246,8 +246,8 @@
       "metrics": {
         "size": 17969
       },
-      "at": "2026-12-27T15:08:01Z",
-      "commit": "f7f948d61454d8a4e4c77d1bbdef8ddbb042cca7"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     ".github/workflows/prov-commit-worker.yml": {
       "sha": "4c44a6ccec721469b973838dc7934a46eb29c2b0",
@@ -264,8 +264,8 @@
       "metrics": {
         "size": 28295
       },
-      "at": "2026-12-27T15:08:01Z",
-      "commit": "f7f948d61454d8a4e4c77d1bbdef8ddbb042cca7"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     ".github/workflows/unicom-build.yml": {
       "sha": "177a7366e0247d49153892ac1c715f7af3fe0b1e",
@@ -273,8 +273,8 @@
       "metrics": {
         "size": 12547
       },
-      "at": "2026-12-27T15:08:01Z",
-      "commit": "f7f948d61454d8a4e4c77d1bbdef8ddbb042cca7"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     ".github/workflows/telecom-build.yml": {
       "sha": "e3e245eb4c132a2f4123823951fb75cf31be963f",
@@ -282,8 +282,8 @@
       "metrics": {
         "size": 8926
       },
-      "at": "2026-12-27T15:08:01Z",
-      "commit": "f7f948d61454d8a4e4c77d1bbdef8ddbb042cca7"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     ".github/workflows/gb-build.yml": {
       "sha": "4001856307758934a9d665a89e6d7b3181acacb2",
@@ -291,8 +291,8 @@
       "metrics": {
         "size": 8357
       },
-      "at": "2026-12-27T15:08:01Z",
-      "commit": "f7f948d61454d8a4e4c77d1bbdef8ddbb042cca7"
+      "at": "2026-12-27T21:14:03Z",
+      "commit": "91020639aa518d294e1b48ef7d8304b3126f6d82"
     },
     ".github/workflows/hist-full-watchdog.yml": {
       "sha": "06da1a7634475f8bbf710952b58f098b6201fef1",
@@ -304,5 +304,5 @@
       "commit": "6f746131ffde28e83011af2c2a9ead81f612de56"
     }
   },
-  "head": "648dd1b96aea2040eb5ef28964c8bbef90eb36df"
+  "head": "91020639aa518d294e1b48ef7d8304b3126f6d82"
 }
