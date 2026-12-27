@@ -24,27 +24,29 @@
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2026-12-27 16:36:17",
-   "utc": 1798389377,
-   "show": "2026-12-28 00:36:17",
-   "done_hms": "00:36:17",
+   "fetch": "2026-12-27 17:47:33",
+   "utc": 1798393653,
+   "show": "2026-12-28 01:47:33",
+   "done_hms": "01:47:33",
    "today": "2026-12-28",
-   "today_rounds": 0,
+   "today_rounds": 1,
    "scope": "today",
-   "changed": false,
+   "changed": true,
    "add": 0,
    "del": 0,
-   "mod": 0,
+   "mod": 10,
    "rst": 0,
-   "samples": []
+   "samples": [
+    "安徽：沃派5G升级包0元（次月生效）"
+   ]
   },
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-27 17:44:49",
-   "utc": 1798393489,
-   "show": "2026-12-28 01:44:49",
-   "done_hms": "01:44:49",
+   "fetch": "2026-12-27 17:47:36",
+   "utc": 1798393656,
+   "show": "2026-12-28 01:47:36",
+   "done_hms": "01:47:36",
    "today": "2026-12-28",
    "today_rounds": 1,
    "scope": "today",
@@ -80,8 +82,8 @@
    ]
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 12,
+ "hist_pending": false,
+ "hist_pending_count": 0,
  "henan_verify": false,
  "henan_sites": []
 }
