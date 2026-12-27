@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "scope": "henan",
+  "note": "河南管线偶发大面积伪下架/伪上架；单轮触及任一边界即冻结该站河南入库并触发定向二次真实抓取验证，不恢复全局二次核验",
+  "thresholds": {
+    "off_min": 100,
+    "on_min": 100,
+    "total_min": 150,
+    "ratio_min": 0.06,
+    "ratio_base_min": 50
+  },
+  "verify": {
+    "min_completeness": 0.85,
+    "match_confirm": 0.8,
+    "match_reject": 0.2,
+    "max_inconclusive_rounds": 3,
+    "boost": true,
+    "force": true
+  },
+  "evidence": {
+    "normal_max_single_round": 74,
+    "observed_spikes": [
+      "2026-12-03 23:22:37 removed=1639",
+      "2026-12-04 07:00:33 restored=1585",
+      "2026-12-27 10:52:10 removed=1564"
+    ]
+  }
+}

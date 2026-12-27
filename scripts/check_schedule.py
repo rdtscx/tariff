@@ -50,7 +50,7 @@ CATEGORIES = [
      ["fetch-status.yml", "fetch-eta.yml", "history-pack-sync.yml", "bundle-sync.yml",
       "zip-sync.yml", "announce-sync.yml", "dingtalk-summary.yml",
       "line-sync.yml", "new-online-sync.yml", "prov-pack-sync.yml",
-      "parallel-mirror-sync.yml", "stream-mesh-sync.yml"]),
+      "parallel-mirror-sync.yml", "stream-mesh-sync.yml", "henan-change-verify.yml"]),
     ("D 监控报告与手动工具", "一次性/手动，不属于抓取节拍",
      ["log-report.yml", "deploy-lines.yml", "backfill-removed-details.yml",
       "backfill_removed.yml", "verify-backfill.yml"]),

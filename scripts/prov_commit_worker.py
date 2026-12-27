@@ -368,9 +368,20 @@ def main():
 
 def _output(total):
     go = os.environ.get("GITHUB_OUTPUT")
+    henan_pending = {}
+    try:
+        with open(os.path.join(ROOT, "data", "henan_guard.json"), encoding="utf-8") as f:
+            henan_pending = (json.load(f) or {}).get("pending") or {}
+    except Exception:
+        pass
+    if henan_pending:
+        print("[河南界限] 待二次验证站点：%s；将派发 henan-change-verify.yml"
+              % ",".join(sorted(henan_pending)))
     if go:
         with open(go, "a", encoding="utf-8") as f:
             f.write("merged=%d\n" % total)
+            f.write("henan_verify=%d\n" % (1 if henan_pending else 0))
+            f.write("henan_sites=%s\n" % ",".join(sorted(henan_pending)))
 
 
 if __name__ == "__main__":

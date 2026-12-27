@@ -45,6 +45,33 @@ jobs:
         run: |
           python3 scripts/site_round_dispatch.py
 
+      - name: 河南大量上下线定向二次验证（触及界限才派发）
+        # V34：仅河南板块在单轮出现大量上下线时冻结可疑变动并独立重抓验证；
+        # 不恢复已取消的全局二次抓取核验。
+        if: success() && steps.drain.outputs.henan_verify == '1'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HENAN_SITES: ${{ steps.drain.outputs.henan_sites }}
+        run: |
+          WF=henan-change-verify.yml
+          PENDING=$(curl -fsSL --max-time 20 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/${WF}/runs?per_page=5" \
+            | jq '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued" or .status == "waiting")] | length' 2>/dev/null || echo 1)
+          if [ "${PENDING:-1}" = "0" ]; then
+            curl -fsS --max-time 20 -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "Content-Type: application/json" \
+              -d "{\"ref\":\"main\",\"inputs\":{\"sites\":\"${HENAN_SITES}\"}}" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/${WF}/dispatches" >/dev/null \
+              && echo "已触发 Henan Change Verify（${HENAN_SITES}）" || echo "河南验证派发失败，由下次汇聚重试"
+          else
+            echo "河南二次验证已有 ${PENDING} 个运行，跳过本次派发"
+          fi
+
       - name: 派生省份包同步（本轮有入库才派发）
         if: success() && steps.drain.outputs.merged != '0'
         continue-on-error: true

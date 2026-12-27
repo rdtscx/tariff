@@ -33,6 +33,7 @@ from merge_prov_commit import (  # noqa: E402
     _national_baseline, _route_fresh, hist_sig, now_str, read_json, write_json,
     run, git_show, build_update_pack,
 )
+import henan_guard  # noqa: E402
 
 NAME_RE = re.compile(r"^prov-(mobile|unicom|telecom|gb)-([a-z]+)$")
 HISTORY_LIMIT = 240
@@ -151,7 +152,20 @@ def fresh_records(parts, base):
     return out
 
 
-def merge_histories(site, data_dir, parts, base, online, nat_base):
+def _strip_henan_records(recs):
+    """冻结河南时从本轮历史记录中剔除 henan 块，避免伪上下线写进变化历史。"""
+    out = []
+    for rec in recs:
+        if not isinstance(rec, dict):
+            continue
+        rec.pop("henan", None)
+        # 只含 ts/recovered/note 的空记录不再入库
+        if any(k not in ("ts", "recovered", "note") for k in rec):
+            out.append(rec)
+    return out
+
+
+def merge_histories(site, data_dir, parts, base, online, nat_base, henan_freeze=False):
     """把本轮各省的多条历史记录收敛成一条并合并详情分片。
 
     返回 (新增记录数, 变更文件路径列表)。
@@ -166,6 +180,8 @@ def merge_histories(site, data_dir, parts, base, online, nat_base):
                 routed.append(rr)
         fresh = routed
     new_recs, _ = collapse_history(fresh)
+    if henan_freeze:
+        new_recs = _strip_henan_records(new_recs)
     # __V27_ROUND_RESTORED：汇总入库口兜底改判。分省产物可能因排队检出旧版
     # 管线而仍把历史补录写成 added；无论上游口径如何，最终落库前统一按上架
     # 日期把补录归入 restored，保证四站抓取状态永远不把补录显示成「新增」。
@@ -246,6 +262,10 @@ def merge_histories(site, data_dir, parts, base, online, nat_base):
     for tp, shards in targets.items():
         cur = unpack_shard(read_json(tp, {}) or {}) or {}
         merged = merge_shards([cur] + shards)
+        if henan_freeze:
+            merged.pop("henan", None)
+        if not merged:
+            continue
         # 分片与已改判摘要保持同口径，避免旧产物把补录详情仍标成新增
         migrate_restored_shard(merged, fn_to_rec.get(os.path.basename(tp), {}))
         packed = pack_shard(merged)
@@ -255,12 +275,107 @@ def merge_histories(site, data_dir, parts, base, online, nat_base):
     return added, paths, len(fresh), len(new_recs)
 
 
+def henan_gate(site, parts, data_dir, online_hist, root=ROOT):
+    """河南大量上下线界限 + 定向二次验证裁决。
+
+    返回 (henan_freeze: bool, info: dict, paths: list[str])。
+      - 无待验证且触及界限：冻结本轮河南入库，写 pending 状态与可疑名单，
+        由 prov-commit-worker 派发 henan-change-verify.yml 触发独立二次抓取；
+      - 有待验证且收到新的河南产物：按完整度与名单吻合率裁决
+        confirmed / rejected / inconclusive；
+      - 其余：正常入库。
+    """
+    cfg = henan_guard.load_config(
+        os.path.join(root, ".github", "autorecover", "henan-guard.json"))
+    state = henan_guard.load_state(root)
+    hpart = next((p for p in parts if p["scope"] == "henan"), None)
+    hp = os.path.join(data_dir, "henan.json")
+    hdata = read_json(hp) or {}
+    hitems = hdata.get("items") if isinstance(hdata, dict) else hdata
+    baseline_count = len(hitems or [])
+    paths = []
+
+    pending = state.get("pending") or {}
+    if pending.get(site) in henan_guard.STATE_ACTIVE:
+        detail = henan_guard.load_pending(site, root)
+        if hpart is None:
+            return True, {"reason": "等待 %s 河南独立二次抓取产物" % site}, paths
+        fresh = (read_json(os.path.join(hpart["dir"], "henan.json")) or {}).get("items") or []
+        new_names = henan_guard.item_names(fresh)
+        dec = henan_guard.verify_decision(
+            detail.get("suspect") if isinstance(detail, dict) else {},
+            new_names,
+            (detail or {}).get("baseline_count", baseline_count),
+            len(fresh), cfg)
+        ev = dict(((detail or {}).get("event") or {}))
+        ev.update({"status": dec["status"], "reason": dec["reason"],
+                   "checked_at": henan_guard.now_str(), "verify_items": len(fresh),
+                   "completeness": dec["completeness"], "off_match": dec["off_match"],
+                   "on_match": dec["on_match"]})
+        henan_guard.record_event(state, ev)
+        if dec["status"] == "inconclusive":
+            pending[site] = "verifying"
+            henan_guard.save_state(state, root)
+            print("[河南界限] %s 二次验证未定论：%s（继续冻结，等待下一轮）" % (site, dec["reason"]))
+            return True, {"verdict": "inconclusive", "verify": dec, "event": ev}, paths
+        state["pending"].pop(site, None)
+        paths.append(henan_guard.save_state(state, root))
+        henan_guard.clear_pending(site, root)
+        print("[河南界限] %s 二次验证裁决 %s：%s" % (site, dec["status"], dec["reason"]))
+        return False, {"verdict": dec["status"], "verify": dec, "event": ev}, paths
+
+    # 无待验证：检查本轮河南产物声称的变动是否越过界限
+    if hpart is None:
+        return False, {}, paths
+    fresh_recs = fresh_records([hpart], online_hist)
+    hblk = {}
+    rec = None
+    for r in fresh_recs:
+        b = henan_guard.block_of(r)
+        if b:
+            hblk, rec = b, r
+    if not hblk:
+        return False, {}, paths
+    ev = henan_guard.evaluate(hblk, baseline_count, cfg)
+    if not ev["triggered"]:
+        return False, {"eval": ev}, paths
+
+    suspect = henan_guard.suspect_names(hblk)
+    state["pending"][site] = "pending"
+    last = {"site": site, "status": "pending", "detected_at": henan_guard.now_str(),
+            "ts": rec.get("ts") if isinstance(rec, dict) else "",
+            "round": round_key(rec.get("ts")) if isinstance(rec, dict) else "",
+            "eval": ev, "baseline_count": baseline_count,
+            "suspect_counts": {"removed": len(suspect["removed"]),
+                               "added": len(suspect["added"])},
+            "suspect_digest": {"removed": henan_guard.digest(suspect["removed"]),
+                               "added": henan_guard.digest(suspect["added"])}}
+    henan_guard.record_event(state, last)
+    paths.append(henan_guard.save_state(state, root))
+    paths.append(henan_guard.save_pending(site, {
+        "site": site, "ts": last["ts"], "round": last["round"],
+        "baseline_count": baseline_count, "suspect": suspect, "event": last}, root))
+    print("[河南界限] %s 触及界限 %s：off=%d on=%d baseline=%d；"
+          "已冻结本轮河南入库，等待定向二次抓取验证"
+          % (site, ev["reasons"], ev["off"], ev["on"], baseline_count))
+    return True, {"triggered": True, "eval": ev, "event": last}, paths
+
+
 def merge_site(site, parts):
     rel_dir, _shift = SITES[site]
     data_dir = os.path.join(ROOT, rel_dir)
     os.makedirs(data_dir, exist_ok=True)
     paths = []
+    online_hist = read_json(os.path.join(data_dir, "history.json")) or []
+    if not isinstance(online_hist, list):
+        online_hist = []
+    henan_freeze, henan_info, guard_paths = henan_gate(site, parts, data_dir, online_hist)
+    paths += guard_paths
     for part in parts:
+        if henan_freeze and part["scope"] == "henan":
+            # 触及大量上下线界限或二次抓取未定论：保留线上河南基线，
+            # 不覆盖板块数据 / latest / _miss / 移动快照，等待验证结论。
+            continue
         scope = part["scope"]
         dst = os.path.join(data_dir, scope + ".json")
         shutil.copyfile(os.path.join(part["dir"], scope + ".json"), dst)
@@ -286,7 +401,7 @@ def merge_site(site, parts):
         online = []
     nat_base = _national_baseline(data_dir, online + base)
     added, hpaths, nfresh, nnew = merge_histories(
-        site, data_dir, parts, base, online, nat_base)
+        site, data_dir, parts, base, online, nat_base, henan_freeze=henan_freeze)
     paths += hpaths
 
     # __V19_HIST_DEDUP_24H：合并入库后按 24 小时滚动窗口统一去重，并同步

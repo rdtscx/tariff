@@ -237,8 +237,17 @@ jobs:
               with open(go, "a", encoding="utf-8") as f:
                   f.write("hist_pending=%d\n" % (1 if hist_pending else 0))
 
+          # V34：河南大量上下线界限触发的定向二次验证状态，随抓取状态一并下发前端
+          try:
+              with open("data/henan_guard.json", encoding="utf-8") as f:
+                  henan_pending = sorted((json.load(f) or {}).get("pending") or {})
+          except Exception:
+              henan_pending = []
+
           payload = json.dumps({"sites": sites, "hist_pending": hist_pending,
-                                "hist_pending_count": pending}, ensure_ascii=False, indent=1)
+                                "hist_pending_count": pending,
+                                "henan_verify": bool(henan_pending),
+                                "henan_sites": henan_pending}, ensure_ascii=False, indent=1)
           print(payload)
 
           path = "data/fetch_status.json"

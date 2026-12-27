@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-fw-hash="7d8821c5" data-bundle-hash="92cbe5cb" data-theme="light" data-op="mobile">
+<html lang="zh-CN" data-fw-hash="4daf5406" data-bundle-hash="92cbe5cb" data-theme="light" data-op="mobile">
 <head>
 <script src="url-lock.js"></script>
 <script>
@@ -1775,7 +1775,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
             <li><b>更新方式：</b>自动定时抓取比对，有变化即刷新本页</li>
             <li><b>数据口径：</b>以官网「适用地区」「适用范围」字段为准</li>
             <li><b>免责声明：</b>办理业务请以营业厅 / 官方客服信息为准</li>
-            <li><b>版本号：</b><span id="fwHash">7d8821c5</span></li>
+            <li><b>版本号：</b><span id="fwHash">4daf5406</span></li>
           </ul>
         </div>
       </div>
@@ -6571,7 +6571,11 @@ function stRender(){
      hist_pending 归零，prefetchStatus 会重新拉取四站历史自动追平。 */
   var syncNote = (ST.last && ST.last.hist_pending)
     ? '<div class="st-note">变化历史正在汇总入库，稍后刷新即可看到本轮记录</div>' : '';
-  box.innerHTML = syncNote + list.map(function(s){
+  /* __V34_HENAN_GUARD：河南单轮上下线触及界限时暂缓入库并独立二次抓取验证，
+     明确告知用户以免误判为「突然大量下架/上架」。 */
+  var henanNote = (ST.last && ST.last.henan_verify)
+    ? '<div class="st-note">河南单轮上下线触及界限，正在进行独立二次抓取验证，暂缓写入该批变动</div>' : '';
+  box.innerHTML = syncNote + henanNote + list.map(function(s){
     /* __V23_STATUS_TZ：utc 为归一化 UTC epoch 秒，避免口径漂移导致 age 失真 */
     var t = (s && typeof s.utc === "number") ? s.utc * 1000 : stParse(s.fetch), age = now - t;
     var p = (ST.progress && ST.progress.sites && ST.progress.sites[s.key]) || null;
@@ -6870,7 +6874,8 @@ function prefetchStatus(force){
         /* 抓取时间变了就说明有新的一轮：后台把四站当日变动与详情重新取一遍，
            数据没变则跳过，避免每 5 分钟白下载几 MB。 */
         var sig = j.sites.map(function(x){ return (x.key || "") + ":" + (x.fetch || ""); }).join("|")
-          + "|hist:" + (j.hist_pending ? "1" : "0");
+          + "|hist:" + (j.hist_pending ? "1" : "0")
+          + "|hv:" + (j.henan_verify ? "1" : "0");
         if(sig && sig !== ST_SIG){
           ST_SIG = sig;
           try{ localStorage.setItem("stSig.v1", sig); }catch(e){}

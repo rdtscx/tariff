@@ -1,0 +1,132 @@
+name: Henan Change Verify
+# V34 河南大量上下线定向二次验证。
+# 仅当汇聚器检测到河南单轮上下线越过界限（off>=100 / on>=100 /
+# total>=150 且 >=6%）时由 Province Commit Worker 派发；不恢复已取消的
+# 全局二次抓取核验。
+# 本工作流跨仓触发对应站点河南板块的独立强制抓取（force=true, boost=true），
+# 新产物由唯一串行汇聚器结合 data/henan_guard.json 中的可疑名单做完整度
+# 与吻合率裁决（confirmed / rejected / inconclusive），避免单轮管线抖动
+# 把上千条业务误写成下架/上架。
+on:
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: "待验证站点（逗号分隔；留空则按 data/henan_guard.json 的 pending 自动派发）"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: tariff-henan-verify
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 跨仓派发河南独立二次抓取
+        env:
+          GH_TOKEN: ${{ secrets.TARIFF_CROSS_TOKEN || secrets.GITHUB_TOKEN }}
+          SITES_INPUT: ${{ github.event.inputs.sites }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, time, urllib.request, urllib.error
+
+          TOKEN = os.environ.get("GH_TOKEN") or ""
+          if not TOKEN:
+            print("::error::缺少跨仓令牌 TARIFF_CROSS_TOKEN")
+            sys.exit(2)
+
+          REPOS = {
+              "mobile": "rdtscx/tariff-yidong",
+              "unicom": "rdtscx/tariff-liantong",
+              "telecom": "rdtscx/tariff-dianxin",
+              "gb": "rdtscx/tariff-guangdian",
+          }
+          API = "https://api.github.com"
+          HDR = {"Authorization": "Bearer " + TOKEN,
+                 "Accept": "application/vnd.github+json",
+                 "Content-Type": "application/json",
+                 "User-Agent": "tariff-henan-verify"}
+
+          def api(method, path, body=None):
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(API + path, data=data, method=method, headers=HDR)
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return r.status, (json.loads(r.read().decode()) if r.status != 204 else {})
+
+          try:
+              state = json.load(open("data/henan_guard.json", encoding="utf-8"))
+          except Exception:
+              state = {}
+          pending = sorted((state.get("pending") or {}).keys())
+          inp = (os.environ.get("SITES_INPUT") or "").strip()
+          sites = [s.strip() for s in inp.split(",") if s.strip() in REPOS] if inp else pending
+          if not sites:
+              print("[河南界限] 当前无待验证站点，跳过")
+              sys.exit(0)
+
+          now = time.time()
+          failed = 0
+          for site in sites:
+              repo = REPOS[site]
+              wf = "prov-%s-henan.yml" % site
+              # 幂等：10 分钟内已派发过同一站点的强制二次抓取则不重复触发
+              try:
+                  _, d = api("GET", "/repos/%s/actions/workflows/%s/runs?per_page=10&event=workflow_dispatch"
+                             % (repo, wf))
+                  recent = [r for r in (d.get("workflow_runs") or [])
+                            if r.get("status") in ("queued", "in_progress", "waiting", "requested")
+                            and now - time.mktime(time.strptime(r["created_at"][:19], "%Y-%m-%dT%H:%M:%S")) < 600]
+              except Exception as e:
+                  print("[warn] %s 活跃运行查询失败：%s（仍尝试派发）" % (site, str(e)[:120]))
+                  recent = []
+              if recent:
+                  print("[河南界限] %s 已有活跃二次抓取 run %s，跳过重复派发"
+                        % (site, recent[0]["id"]))
+                  continue
+              try:
+                  code, _ = api("POST", "/repos/%s/actions/workflows/%s/dispatches" % (repo, wf),
+                                {"ref": "main", "inputs": {"force": "true", "boost": "true"}})
+                  print("[河南界限] %s 独立二次抓取已派发 HTTP %s（%s）" % (site, code, wf))
+              except urllib.error.HTTPError as e:
+                  failed += 1
+                  print("::error::%s 二次抓取派发失败 HTTP %s：%s"
+                        % (site, e.code, e.read().decode()[:240]))
+              except Exception as e:
+                  failed += 1
+                  print("::error::%s 二次抓取派发异常：%s" % (site, str(e)[:200]))
+          if failed:
+              sys.exit(1)
+          print("[河南界限] 已派发 %d 个站点；产物将由 Province Commit Worker 裁决后入库" % len(sites))
+          PY
+
+      - name: 刷新抓取状态提示
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          WF=fetch-status.yml
+          PENDING=$(curl -fsSL --max-time 20 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/${WF}/runs?per_page=5" \
+            | jq '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued" or .status == "waiting")] | length' 2>/dev/null || echo 1)
+          if [ "${PENDING:-1}" = "0" ]; then
+            curl -fsS --max-time 20 -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "Content-Type: application/json" \
+              -d '{"ref":"main"}' \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/${WF}/dispatches" >/dev/null \
+              && echo "已触发 Fetch Status 刷新河南验证提示" || echo "状态刷新派发失败，由定时兜底"
+          else
+            echo "抓取状态汇总已有 ${PENDING} 个运行，跳过本次派发"
+          fi
