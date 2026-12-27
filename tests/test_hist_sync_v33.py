@@ -69,9 +69,11 @@ def fake_call(method, path, repo, token, body=None):
     if method == "GET" and "/actions/runs?" in path:
         return {"workflow_runs": [
             {"path": ".github/workflows/prov-mobile-beijing.yml",
-             "created_at": "2026-12-27T02:01:00Z"},
+             "event": "workflow_dispatch", "created_at": "2026-12-27T02:01:00Z"},
             {"path": ".github/workflows/prov-mobile-shanghai.yml",
-             "created_at": "2026-12-26T00:01:00Z"},
+             "event": "push", "created_at": "2026-12-27T02:27:00Z"},
+            {"path": ".github/workflows/prov-mobile-xizang.yml",
+             "event": "schedule", "created_at": "2026-12-26T00:01:00Z"},
         ]}
     if method == "GET" and "/actions/workflows?" in path:
         return {"workflows": [

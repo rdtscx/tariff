@@ -86,7 +86,9 @@ def runs_since(repo, since):
         if len(b) < 100:
             break
     return {os.path.basename(r.get("path") or "")
-            for r in out if PROV.search(os.path.basename(r.get("path") or ""))}
+            for r in out
+            if PROV.search(os.path.basename(r.get("path") or ""))
+            and r.get("event") != "push"}
 
 
 def main():

@@ -92,6 +92,12 @@ def runs_since(repo, start, token):
             return None
         runs = d.get("workflow_runs") or []
         for r in runs:
+            # 推送工作流文件时 GitHub 会为每个改动的 .yml 生成一条 event=push
+            # 的校验运行；它不是分省抓取，绝不能计入本轮幂等集合，否则
+            # 整轮 32~33 个任务会被误判为「已启动」而全部跳过。
+            if r.get("event") not in ("schedule", "workflow_dispatch",
+                                      "workflow_run", "repository_dispatch"):
+                continue
             if r.get("created_at") and iso(r["created_at"]) >= start:
                 names.add(os.path.basename(r.get("path") or ""))
         if len(runs) < 100:
