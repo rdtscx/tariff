@@ -74,9 +74,12 @@ class TestProvWorkflows(unittest.TestCase):
             self.assertEqual(list(d["jobs"]), ["fetch"], fn)
             self.assertNotIn("outputs", d["jobs"]["fetch"], fn)
             self.assertNotIn("concurrency", d, fn)
-            # V32：常规 35 分钟，boost 分工加速时表达式取 45 分钟
+            # V33：timeout-minutes 必须是字面数字（条件表达式会让 GitHub 判
+            # 工作流无效并丢失 workflow_dispatch 触发器），统一 45 分钟
             tm = d["jobs"]["fetch"]["timeout-minutes"]
-            self.assertTrue(tm == 35 or "45' || '35'" in str(tm), (fn, tm))
+            self.assertEqual(tm, 45, (fn, tm))
+            on = d.get("on", d.get(True)) or {}
+            self.assertIn("workflow_dispatch", on, (fn, "缺手动派发触发器"))
         if minutes:
             self.assertEqual(set(minutes.values()), set(range(0, 33)))
             # 同一运营商内部分钟不重复（错峰）

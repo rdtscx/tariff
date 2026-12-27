@@ -182,7 +182,16 @@ def main():
                 repo, wf, avg_of(wf)))
         except urllib.error.HTTPError as e:
             failed += 1
-            print("[error] %s 派发失败 HTTP %s" % (wf, e.code))
+            detail = ""
+            try:
+                detail = e.read().decode("utf-8", "ignore").strip()[:300]
+            except Exception:
+                pass
+            print("[error] %s 派发失败 HTTP %s %s" % (wf, e.code, detail))
+            # 422 说明加速仓工作流本身无效/缺触发器，继续循环毫无意义
+            if e.code in (401, 403, 404, 422):
+                print("[V33 编排] 触发层不可派发，立即返回 2 走整站兜底")
+                return 2
         except Exception as e:
             failed += 1
             print("[error] %s 派发失败 %s" % (wf, str(e)[:120]))

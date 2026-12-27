@@ -53,6 +53,7 @@ jobs:
             GH_TOKEN="${{ secrets.TARIFF_CROSS_TOKEN }}" \
               python3 scripts/heavy_dispatch.py --site gb || HD_RC=$?
             if [ "$HD_RC" -eq 2 ]; then
+              HD_FAIL=1
               echo "::warning::V33 跨仓分工派发失败，整站链路兜底执行全量抓取"
             else
               echo "V33 全站点分省编排已下发（跨仓幂等），整站全量抓取本轮跳过"
@@ -70,7 +71,7 @@ jobs:
           if [ "$SINCE" -gt 5400 ]; then
             echo "skip=1" >> "$GITHUB_OUTPUT"
             echo "非十二回节拍窗口，本轮跳过"
-          elif [ "$AGE" -lt 7200 ]; then
+          elif [ "$AGE" -lt 7200 ] && [ "${HD_FAIL:-0}" != "1" ]; then
             echo "skip=1" >> "$GITHUB_OUTPUT"
             echo "数据仍新鲜（<3 小时），本轮跳过"
           fi

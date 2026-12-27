@@ -96,7 +96,11 @@ jobs:
   # ── 抓取 + 产物上传：完全并行，各任务互不等待，不写仓库 ──
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{{{ github.event.inputs.boost == 'true' && '45' || '35' }}}}
+    # timeout-minutes 必须是字面数字：GitHub Actions 对条件表达式返回的字符串
+    # 会判为无效工作流，进而使整份文件丢失 workflow_dispatch 触发器
+    #（V32 实测加速仓 129 个任务全部派发 HTTP 422）。统一取 boost 的 45 分钟，
+    # 非 boost 由管线内部预算（1200s）控制，不会把任务拖长。
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
