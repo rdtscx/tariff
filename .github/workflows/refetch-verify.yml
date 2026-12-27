@@ -26,14 +26,14 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 70
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REFETCH_TARGETED: "1"
       REFETCH_MAX_SCOPES: "32"
-      REFETCH_MAX_ROUNDS: "4"
-      REFETCH_DEADLINE: "1800"
+      REFETCH_MAX_ROUNDS: "3"
+      REFETCH_DEADLINE: "2700"
     steps:
       - uses: actions/checkout@v4
         with:

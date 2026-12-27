@@ -238,6 +238,7 @@ def main():
                            ("framework-bundle", "与派生打包串行分组"),
                            ("REFETCH_TARGETED", "定向抓变动业务模式"),
                            ("verify_change_refetch.py", "五项标签二次抓取核验脚本"),
+                           ('REFETCH_DEADLINE: "2700"', "覆盖移动多轮积压的核验预算"),
                            ("-X theirs", "rebase 冲突保留本地已核验产物")):
             if token not in rsrc:
                 errors.append("refetch-verify.yml 缺 %s（%s）" % (token, why))

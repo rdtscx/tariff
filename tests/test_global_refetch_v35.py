@@ -66,6 +66,8 @@ check("不恢复已取消的全局二次抓取核验" not in worker,
 # 3) rebase 冲突策略
 check("-X theirs" in wf and "-X ours" not in wf,
       "rebase 冲突优先保留本地已核验产物")
+check('REFETCH_DEADLINE: "2700"' in wf and "timeout-minutes: 70" in wf,
+      "预算覆盖移动多轮积压且工作流超时留有余量")
 
 # 4) 河南裁决窗口保护
 import henan_guard as hg  # noqa: E402
