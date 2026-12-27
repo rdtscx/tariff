@@ -14,6 +14,7 @@
   python3 scripts/check_schedule.py --markdown # 仅输出 Markdown 归类表
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -35,9 +36,9 @@ EXPECTED_CRON = "0 */2 * * *"
 
 # 归类：类别 → (说明, 文件名列表/匹配)
 CATEGORIES = [
-    ("A 四站整站兜底节拍", "每日 12 回，北京 0/2/4/.../22 整点；分散链路停摆时才全量抓取",
+    ("A 四站整站兜底节拍 + V32 繁重分工编排", "每日 12 回，北京 0/2/4/.../22 整点；整点按 lane 并行派发繁重板块（boost），分散链路停摆时才全量抓取",
      list(FETCH_WORKFLOWS)),
-    ("A2 分省分散抓取", "129 个独立任务；四站点加速仓库各自定时启动并按耗时降序错峰，主仓库仅保留手动兜底",
+    ("A2 分省分散抓取", "129 个独立任务；轻板块由四站点加速仓库错峰定时，繁重板块移交四站启动脚本整点并行派发，主仓库仅保留手动兜底",
      PROV_FILES),
     ("A3 分省产物汇聚提交", "每 8 分钟探测，唯一串行消费者；等齐一轮并行任务后一次总结提交并派发省份包同步",
      ["prov-commit-worker.yml"]),
@@ -165,6 +166,35 @@ def main():
             errors.append("%s 不应直接提交（写入仓库只允许汇聚提交器）" % f)
     if prov_minutes and set(prov_minutes) != set(range(0, 33)):
         errors.append("分省 cron 错峰分钟应覆盖 0~32，实为 %s" % sorted(set(prov_minutes)))
+
+    # V32 繁重板块自动分工：四站启动脚本必须接入分工派发器，分工表与台账一致
+    plan_path = os.path.join(ROOT, ".github", "autorecover", "heavy-scopes.json")
+    if not os.path.isfile(plan_path):
+        errors.append("缺 V32 繁重分工表 heavy-scopes.json")
+    else:
+        with open(plan_path, encoding="utf-8") as f:
+            hplan = json.load(f)
+        if hplan.get("version") != "v32":
+            errors.append("繁重分工表版本应为 v32")
+        for f in FETCH_WORKFLOWS:
+            src = open(os.path.join(WF_DIR, f), encoding="utf-8").read()
+            site = f.split("-")[0]
+            if "heavy_dispatch.py --site %s" % site not in src:
+                errors.append("%s 未接入 V32 繁重分工派发器" % f)
+        for site in ("mobile", "unicom", "telecom", "gb"):
+            s = (hplan.get("sites") or {}).get(site) or {}
+            heavy = s.get("heavy") or []
+            flat = [sc for row in (s.get("lanes") or []) for sc in row]
+            if sorted(flat) != sorted(x.get("scope") for x in heavy):
+                errors.append("V32 分工表 %s lanes 与 heavy 清单不一致" % site)
+            for x in heavy:
+                if x.get("boost") is not True:
+                    errors.append("V32 分工表 %s-%s 缺 boost=true" % (site, x.get("scope")))
+                wf = os.path.join(WF_DIR, "prov-%s-%s.yml" % (site, x.get("scope")))
+                if os.path.isfile(wf):
+                    txt = open(wf, encoding="utf-8").read()
+                    if "github.event.inputs.boost" not in txt:
+                        errors.append("%s 缺 boost 加速参数" % os.path.basename(wf))
 
     # 汇聚提交器：唯一串行写入者，节拍与串行组必须固定
     wp = os.path.join(WF_DIR, "prov-commit-worker.yml")

@@ -74,7 +74,9 @@ class TestProvWorkflows(unittest.TestCase):
             self.assertEqual(list(d["jobs"]), ["fetch"], fn)
             self.assertNotIn("outputs", d["jobs"]["fetch"], fn)
             self.assertNotIn("concurrency", d, fn)
-            self.assertEqual(d["jobs"]["fetch"]["timeout-minutes"], 35)
+            # V32：常规 35 分钟，boost 分工加速时表达式取 45 分钟
+            tm = d["jobs"]["fetch"]["timeout-minutes"]
+            self.assertTrue(tm == 35 or "45' || '35'" in str(tm), (fn, tm))
         if minutes:
             self.assertEqual(set(minutes.values()), set(range(0, 33)))
             # 同一运营商内部分钟不重复（错峰）

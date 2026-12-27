@@ -32,6 +32,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WF_DIR = os.path.join(ROOT, ".github", "workflows")
 # 五次全量抓取实测的 (站点,板块) 平均耗时台账；决定「耗时越长越先启动」的错峰顺序
 DURATION_LEDGER = os.path.join(ROOT, ".github", "autorecover", "prov-durations.json")
+# V32 繁重板块分工表：繁重板块的自动 cron 移交四站启动脚本整点并行派发（boost=true）
+HEAVY_PLAN = os.path.join(ROOT, ".github", "autorecover", "heavy-scopes.json")
 PER_MINUTE = 4  # 与四站并行度一致：同一分钟最多 4 个任务，129 个占 0~32 分钟
 
 # 与 pipelines/mobile/province_table.py 一致
@@ -82,6 +84,10 @@ on:
         description: "忽略十二回节拍窗口，强制立即抓取本板块"
         type: boolean
         default: false
+      boost:
+        description: "繁重板块分工加速：放宽预算/超时并提高分类并发（由四站启动脚本自动传入）"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -90,7 +96,7 @@ jobs:
   # ── 抓取 + 产物上传：完全并行，各任务互不等待，不写仓库 ──
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: ${{{{ github.event.inputs.boost == 'true' && '45' || '35' }}}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -126,6 +132,10 @@ jobs:
           # （2026-12-22 10:01 北京 10 个联通任务集中失败）。按 run_id 做
           # 0~40 秒确定性抖动打散请求，不改变十二回节拍、不减少抓取流程。
           J=$(( $GITHUB_RUN_ID % 41 ))
+          if [ "${{{{ github.event.inputs.boost }}}}" = "true" ]; then
+            # 繁重板块由四站启动脚本整点并行派发，缩短抖动以减少整轮等待
+            J=$(( $GITHUB_RUN_ID % 11 ))
+          fi
           echo "本轮错峰抖动 ${{J}}s"
           sleep "$J"
 '''
@@ -144,8 +154,16 @@ SCRAPE = {
           FETCH_HTTP_TIMEOUT: "30"
           SECTION_INTERVAL: "1.0"
           SELF_NOTIFY: "0"
+          BOOST: "${{{{ github.event.inputs.boost }}}}"
         run: |
           set -eo pipefail
+          if [ "$BOOST" = "true" ]; then
+            # V32 繁重板块分工加速：分类并发 5→8、截止 1200→1800s、HTTP 超时 30→40s
+            export FETCH_WORKERS="8"
+            export FETCH_DEADLINE_SECONDS="1800"
+            export FETCH_HTTP_TIMEOUT="40"
+            echo "[V32 分工加速] 分类并发 5→8，截止 1200→1800s，HTTP 超时 30→40s"
+          fi
           cd pipelines/mobile
           python3 -u main.py --once 2>&1 | tail -200
 
@@ -206,8 +224,14 @@ SCRAPE = {
         env:
           UNICOM_SCOPE_WORKERS: "1"
           UNICOM_TOTAL_BUDGET: "1200"
+          BOOST: "${{{{ github.event.inputs.boost }}}}"
         run: |
           set -eo pipefail
+          if [ "$BOOST" = "true" ]; then
+            # V32 繁重板块分工加速：单板块预算 1200→1800s，避免截断
+            export UNICOM_TOTAL_BUDGET="1800"
+            echo "[V32 分工加速] 单板块预算 1200→1800s"
+          fi
           cd "$GITHUB_WORKSPACE/pipelines"
           python3 -u unicom_pipeline.py --prev-dir ../lt/data --out-dir ../lt/data --scopes {scope} 2>&1
 
@@ -234,8 +258,14 @@ SCRAPE = {
         env:
           TELECOM_SCOPE_WORKERS: "1"
           TELECOM_TOTAL_BUDGET: "1200"
+          BOOST: "${{{{ github.event.inputs.boost }}}}"
         run: |
           set -eo pipefail
+          if [ "$BOOST" = "true" ]; then
+            # V32 繁重板块分工加速：单板块预算 1200→1800s，避免截断
+            export TELECOM_TOTAL_BUDGET="1800"
+            echo "[V32 分工加速] 单板块预算 1200→1800s"
+          fi
           cd "$GITHUB_WORKSPACE/pipelines"
           python3 -u telecom_pipeline.py --prev-dir ../dx/data --out-dir ../dx/data --scopes {scope} 2>&1
 ''',
@@ -244,8 +274,14 @@ SCRAPE = {
         env:
           GB_SCOPE_WORKERS: "1"
           GB_TOTAL_BUDGET: "1200"
+          BOOST: "${{{{ github.event.inputs.boost }}}}"
         run: |
           set -eo pipefail
+          if [ "$BOOST" = "true" ]; then
+            # V32 繁重板块分工加速：单板块预算 1200→1800s，避免截断
+            export GB_TOTAL_BUDGET="1800"
+            echo "[V32 分工加速] 单板块预算 1200→1800s"
+          fi
           cd "$GITHUB_WORKSPACE/pipelines"
           python3 -u gb_pipeline.py --prev-dir ../gd/data --out-dir ../gd/data --scopes {scope} 2>&1
 ''',
@@ -302,14 +338,32 @@ def four_repo_mode():
     return os.path.isfile(os.path.join(ROOT, ".github", "autorecover", "prov-sources.json"))
 
 
-def render(site, op, data_dir, scope, cname, minute, schedule=True):
+def heavy_scopes(site):
+    """读取 V32 繁重分工表：该站需要移交自动 cron 的板块集合。"""
+    try:
+        with open(HEAVY_PLAN, encoding="utf-8") as f:
+            d = json.load(f)
+        return {x["scope"] for x in ((d.get("sites") or {}).get(site) or {}).get("heavy") or []}
+    except Exception:
+        return set()
+
+
+def render(site, op, data_dir, scope, cname, minute, schedule=True, heavy_shift=False):
     built = "_site/data" if site == "mobile" else data_dir
     s = HEAD.format(op=op, cname=cname, scope=scope, minute=minute, site=site)
     s += SCRAPE[site].format(cname=cname, scope=scope)
     s += TAIL.format(site=site, scope=scope, built=built)
-    if not schedule:
-        # 主仓库手动兜底形态：去掉自动定时，保留 workflow_dispatch(force)
+    shifted = bool(heavy_shift and scope in heavy_scopes(site))
+    if not (schedule and not shifted):
+        # 主仓库手动兜底形态 / 加速仓繁重板块移交形态：去掉自动定时，
+        # 保留 workflow_dispatch(force/boost) 手动兜底。
         s = re.sub(r"  schedule:\n    - cron: \"[^\"]+\"\n", "", s, count=1)
+        if shifted:
+            s = s.replace(
+                "本任务只上传产物 artifact，写入仓库由 Province Commit Worker 串行完成。",
+                "V32 繁重板块：自动 cron 由四站启动脚本整点按 lane 并行派发（boost=true）；"
+                "本任务只上传产物 artifact，写入仓库由 Province Commit Worker 串行完成。",
+                1)
     return s
 
 
@@ -344,11 +398,13 @@ def minute_plan():
     return {wf_name(it[0], it[3]): i // PER_MINUTE for i, it in enumerate(items)}
 
 
-def expected(schedule=None, site=None):
+def expected(schedule=None, site=None, heavy_shift=False):
     """生成分省工作流内容表。
 
     schedule=None 时按四仓库模式自动决定（主仓库无 schedule、站点仓库有）；
     指定 site 只返回该站点的工作流，用于分发到对应加速仓库。
+    heavy_shift=True 时，V32 繁重板块的自动 cron 移交四站启动脚本整点派发，
+    加速仓保留 workflow_dispatch(force/boost) 手动兜底，避免同轮重复抓取。
     """
     if schedule is None:
         schedule = not four_repo_mode()
@@ -359,7 +415,8 @@ def expected(schedule=None, site=None):
             continue
         for scope, cname in scope_list(s):
             fn = wf_name(s, scope)
-            out[fn] = render(s, op, data_dir, scope, cname, plan[fn], schedule=schedule)
+            out[fn] = render(s, op, data_dir, scope, cname, plan[fn],
+                             schedule=schedule, heavy_shift=heavy_shift)
     return out
 
 
@@ -371,11 +428,14 @@ def main():
     ap.add_argument("--out", help="生成到指定目录而非主仓库 .github/workflows")
     ap.add_argument("--no-schedule", action="store_true",
                     help="生成手动兜底形态（无自动定时）")
+    ap.add_argument("--no-heavy-shift", action="store_true",
+                    help="生成加速仓工作流时不移交繁重板块自动 cron")
     args = ap.parse_args()
     schedule = False if args.no_schedule else None
+    heavy_shift = bool(args.out) and not args.no_heavy_shift
     if args.out:
         schedule = not args.no_schedule
-    exp = expected(schedule=schedule, site=args.site)
+    exp = expected(schedule=schedule, site=args.site, heavy_shift=heavy_shift)
     errors = []
     target = args.out or WF_DIR
     for fn, text in exp.items():

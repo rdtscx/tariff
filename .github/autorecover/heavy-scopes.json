@@ -1,0 +1,389 @@
+{
+ "version": "v32",
+ "generated_at": "2026-12-27T00:00:48Z",
+ "policy": {
+  "threshold_seconds": 600.0,
+  "max_per_site": 8,
+  "lanes": 4,
+  "spike_seconds": 1500.0,
+  "cron_shift": "繁重板块自动 cron 由四站启动脚本在整点派发，加速仓保留手动兜底"
+ },
+ "sites": {
+  "mobile": {
+   "repo": "rdtscx/tariff-yidong",
+   "threshold_seconds": 400.2,
+   "heavy": [
+    {
+     "scope": "xizang",
+     "avg_seconds": 686.8,
+     "max_seconds": 1918.0,
+     "minute": 0,
+     "lane": 0,
+     "boost": true
+    },
+    {
+     "scope": "xinjiang",
+     "avg_seconds": 487.8,
+     "max_seconds": 1469.0,
+     "minute": 0,
+     "lane": 0,
+     "boost": true
+    },
+    {
+     "scope": "ningxia",
+     "avg_seconds": 604.5,
+     "max_seconds": 1668.0,
+     "minute": 0,
+     "lane": 1,
+     "boost": true
+    },
+    {
+     "scope": "guangxi",
+     "avg_seconds": 491.8,
+     "max_seconds": 1633.0,
+     "minute": 0,
+     "lane": 1,
+     "boost": true
+    },
+    {
+     "scope": "shanxi",
+     "avg_seconds": 592.5,
+     "max_seconds": 1643.0,
+     "minute": 0,
+     "lane": 2,
+     "boost": true
+    },
+    {
+     "scope": "guizhou",
+     "avg_seconds": 509.5,
+     "max_seconds": 1786.0,
+     "minute": 0,
+     "lane": 2,
+     "boost": true
+    },
+    {
+     "scope": "shanghai",
+     "avg_seconds": 576.0,
+     "max_seconds": 1796.0,
+     "minute": 0,
+     "lane": 3,
+     "boost": true
+    },
+    {
+     "scope": "qinghai",
+     "avg_seconds": 539.5,
+     "max_seconds": 1697.0,
+     "minute": 0,
+     "lane": 3,
+     "boost": true
+    }
+   ],
+   "lanes": [
+    [
+     "xizang",
+     "xinjiang"
+    ],
+    [
+     "ningxia",
+     "guangxi"
+    ],
+    [
+     "shanxi",
+     "guizhou"
+    ],
+    [
+     "shanghai",
+     "qinghai"
+    ]
+   ],
+   "lane_cost_seconds": [
+    1174.6,
+    1096.3,
+    1102.0,
+    1115.5
+   ]
+  },
+  "unicom": {
+   "repo": "rdtscx/tariff-liantong",
+   "threshold_seconds": 600.0,
+   "heavy": [
+    {
+     "scope": "neimenggu",
+     "avg_seconds": 925.5,
+     "max_seconds": 1999.0,
+     "minute": 0,
+     "lane": 0,
+     "boost": true
+    },
+    {
+     "scope": "zhejiang",
+     "avg_seconds": 687.7,
+     "max_seconds": 1046.0,
+     "minute": 0,
+     "lane": 0,
+     "boost": true
+    },
+    {
+     "scope": "jiangxi",
+     "avg_seconds": 910.5,
+     "max_seconds": 2024.0,
+     "minute": 0,
+     "lane": 1,
+     "boost": true
+    },
+    {
+     "scope": "anhui",
+     "avg_seconds": 690.0,
+     "max_seconds": 928.0,
+     "minute": 0,
+     "lane": 1,
+     "boost": true
+    },
+    {
+     "scope": "shanxi",
+     "avg_seconds": 857.2,
+     "max_seconds": 1706.0,
+     "minute": 0,
+     "lane": 2,
+     "boost": true
+    },
+    {
+     "scope": "hubei",
+     "avg_seconds": 720.0,
+     "max_seconds": 957.0,
+     "minute": 0,
+     "lane": 2,
+     "boost": true
+    },
+    {
+     "scope": "xinjiang",
+     "avg_seconds": 854.5,
+     "max_seconds": 1800.0,
+     "minute": 0,
+     "lane": 3,
+     "boost": true
+    },
+    {
+     "scope": "shanghai",
+     "avg_seconds": 838.0,
+     "max_seconds": 1200.0,
+     "minute": 0,
+     "lane": 3,
+     "boost": true
+    }
+   ],
+   "lanes": [
+    [
+     "neimenggu",
+     "zhejiang"
+    ],
+    [
+     "jiangxi",
+     "anhui"
+    ],
+    [
+     "shanxi",
+     "hubei"
+    ],
+    [
+     "xinjiang",
+     "shanghai"
+    ]
+   ],
+   "lane_cost_seconds": [
+    1613.2,
+    1600.5,
+    1577.2,
+    1692.5
+   ]
+  },
+  "telecom": {
+   "repo": "rdtscx/tariff-dianxin",
+   "threshold_seconds": 487.3,
+   "heavy": [
+    {
+     "scope": "neimenggu",
+     "avg_seconds": 759.8,
+     "max_seconds": 1185.0,
+     "minute": 0,
+     "lane": 0,
+     "boost": true
+    },
+    {
+     "scope": "xinjiang",
+     "avg_seconds": 555.0,
+     "max_seconds": 872.0,
+     "minute": 0,
+     "lane": 0,
+     "boost": true
+    },
+    {
+     "scope": "quanguo",
+     "avg_seconds": 658.3,
+     "max_seconds": 982.0,
+     "minute": 0,
+     "lane": 1,
+     "boost": true
+    },
+    {
+     "scope": "jiangxi",
+     "avg_seconds": 575.3,
+     "max_seconds": 876.0,
+     "minute": 0,
+     "lane": 1,
+     "boost": true
+    },
+    {
+     "scope": "tianjin",
+     "avg_seconds": 658.2,
+     "max_seconds": 1652.0,
+     "minute": 0,
+     "lane": 2,
+     "boost": true
+    },
+    {
+     "scope": "gansu",
+     "avg_seconds": 576.0,
+     "max_seconds": 1469.0,
+     "minute": 0,
+     "lane": 2,
+     "boost": true
+    },
+    {
+     "scope": "liaoning",
+     "avg_seconds": 645.3,
+     "max_seconds": 968.0,
+     "minute": 0,
+     "lane": 3,
+     "boost": true
+    },
+    {
+     "scope": "guangdong",
+     "avg_seconds": 641.2,
+     "max_seconds": 1782.0,
+     "minute": 0,
+     "lane": 3,
+     "boost": true
+    }
+   ],
+   "lanes": [
+    [
+     "neimenggu",
+     "xinjiang"
+    ],
+    [
+     "quanguo",
+     "jiangxi"
+    ],
+    [
+     "tianjin",
+     "gansu"
+    ],
+    [
+     "liaoning",
+     "guangdong"
+    ]
+   ],
+   "lane_cost_seconds": [
+    1314.8,
+    1233.6,
+    1234.2,
+    1286.5
+   ]
+  },
+  "gb": {
+   "repo": "rdtscx/tariff-guangdian",
+   "threshold_seconds": 600.0,
+   "heavy": [
+    {
+     "scope": "jiangsu",
+     "avg_seconds": 1111.3,
+     "max_seconds": 2071.0,
+     "minute": 0,
+     "lane": 0,
+     "boost": true
+    },
+    {
+     "scope": "shaanxi",
+     "avg_seconds": 977.3,
+     "max_seconds": 1838.0,
+     "minute": 0,
+     "lane": 0,
+     "boost": true
+    },
+    {
+     "scope": "hubei",
+     "avg_seconds": 1076.3,
+     "max_seconds": 2316.0,
+     "minute": 0,
+     "lane": 1,
+     "boost": true
+    },
+    {
+     "scope": "quanguo",
+     "avg_seconds": 996.0,
+     "max_seconds": 1761.0,
+     "minute": 0,
+     "lane": 1,
+     "boost": true
+    },
+    {
+     "scope": "liaoning",
+     "avg_seconds": 1071.3,
+     "max_seconds": 2055.0,
+     "minute": 0,
+     "lane": 2,
+     "boost": true
+    },
+    {
+     "scope": "hebei",
+     "avg_seconds": 1016.0,
+     "max_seconds": 2151.0,
+     "minute": 0,
+     "lane": 2,
+     "boost": true
+    },
+    {
+     "scope": "jilin",
+     "avg_seconds": 1060.3,
+     "max_seconds": 2178.0,
+     "minute": 0,
+     "lane": 3,
+     "boost": true
+    },
+    {
+     "scope": "yunnan",
+     "avg_seconds": 1042.7,
+     "max_seconds": 1824.0,
+     "minute": 0,
+     "lane": 3,
+     "boost": true
+    }
+   ],
+   "lanes": [
+    [
+     "jiangsu",
+     "shaanxi"
+    ],
+    [
+     "hubei",
+     "quanguo"
+    ],
+    [
+     "liaoning",
+     "hebei"
+    ],
+    [
+     "jilin",
+     "yunnan"
+    ]
+   ],
+   "lane_cost_seconds": [
+    2088.6,
+    2072.3,
+    2087.3,
+    2103.0
+   ]
+  }
+ }
+}

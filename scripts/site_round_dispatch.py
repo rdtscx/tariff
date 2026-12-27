@@ -25,6 +25,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, ".github", "autorecover", "prov-sources.json")
+HEAVY_PLAN = os.path.join(ROOT, ".github", "autorecover", "heavy-scopes.json")
 API = "https://api.github.com"
 ROUND_SECONDS = 7200
 WINDOW_SECONDS = 5400  # 十二回节拍窗口 90 分钟
@@ -52,10 +53,27 @@ def configs():
         return []
 
 
-def workflows(repo):
+def heavy_workflows():
+    """V32：繁重板块由四站启动脚本整点按 lane 派发（boost=true），
+    保底器不得抢先以无 boost 参数补发，否则会破坏分工加速并造成竞争。"""
+    try:
+        with open(HEAVY_PLAN, encoding="utf-8") as f:
+            plan = json.load(f) or {}
+    except Exception:
+        return set()
+    out = set()
+    for site, s in (plan.get("sites") or {}).items():
+        for x in (s.get("heavy") or []):
+            out.add("prov-%s-%s.yml" % (site, x.get("scope")))
+    return out
+
+
+def workflows(repo, exclude=None):
     d = call("GET", "/actions/workflows?per_page=100", repo)
+    exclude = exclude or set()
     return [os.path.basename(w["path"]) for w in (d.get("workflows") or [])
-            if PROV.search(os.path.basename(w["path"]))]
+            if PROV.search(os.path.basename(w["path"]))
+            and os.path.basename(w["path"]) not in exclude]
 
 
 def runs_since(repo, since):
@@ -87,9 +105,12 @@ def main():
         .strftime("%Y-%m-%dT%H:%M:%SZ")
     print("[四仓库保底] 轮次 %s，窗口内 %.1f 分钟" % (since, elapsed / 60))
     total = 0
+    heavy = heavy_workflows()
+    if heavy:
+        print("[四仓库保底] V32 繁重板块 %d 个由四站启动脚本整点派发，保底器不抢跑" % len(heavy))
     for repo in repos:
         try:
-            want = workflows(repo)
+            want = workflows(repo, heavy)
             have = runs_since(repo, since)
             missing = [w for w in want if w not in have]
             if not missing:

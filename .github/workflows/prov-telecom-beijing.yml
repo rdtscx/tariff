@@ -1,6 +1,6 @@
 name: 分省抓取 · 电信 北京（beijing）
 # 分散抓取：本板块一个独立定时任务，沿用现有 电信 抓取管线，只抓 beijing。
-# 十二回节拍：UTC 每 2 小时第 19 分钟 = 北京 0/2/.../22 整点后 19 分钟，
+# 十二回节拍：UTC 每 2 小时第 15 分钟 = 北京 0/2/.../22 整点后 15 分钟，
 # 落在 90 分钟节拍窗口内；129 个任务错峰启动，单板块抓取互不等待。
 # 本任务只上传产物 artifact，写入仓库由 Province Commit Worker 串行完成。
 on:
@@ -8,6 +8,10 @@ on:
     inputs:
       force:
         description: "忽略十二回节拍窗口，强制立即抓取本板块"
+        type: boolean
+        default: false
+      boost:
+        description: "繁重板块分工加速：放宽预算/超时并提高分类并发（由四站启动脚本自动传入）"
         type: boolean
         default: false
 
@@ -18,7 +22,7 @@ jobs:
   # ── 抓取 + 产物上传：完全并行，各任务互不等待，不写仓库 ──
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: ${{ github.event.inputs.boost == 'true' && '45' || '35' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -54,6 +58,10 @@ jobs:
           # （2026-12-22 10:01 北京 10 个联通任务集中失败）。按 run_id 做
           # 0~40 秒确定性抖动打散请求，不改变十二回节拍、不减少抓取流程。
           J=$(( $GITHUB_RUN_ID % 41 ))
+          if [ "${{ github.event.inputs.boost }}" = "true" ]; then
+            # 繁重板块由四站启动脚本整点并行派发，缩短抖动以减少整轮等待
+            J=$(( $GITHUB_RUN_ID % 11 ))
+          fi
           echo "本轮错峰抖动 ${J}s"
           sleep "$J"
       - run: pip install pycryptodome
@@ -64,8 +72,14 @@ jobs:
         env:
           TELECOM_SCOPE_WORKERS: "1"
           TELECOM_TOTAL_BUDGET: "1200"
+          BOOST: "${{ github.event.inputs.boost }}"
         run: |
           set -eo pipefail
+          if [ "$BOOST" = "true" ]; then
+            # V32 繁重板块分工加速：单板块预算 1200→1800s，避免截断
+            export TELECOM_TOTAL_BUDGET="1800"
+            echo "[V32 分工加速] 单板块预算 1200→1800s"
+          fi
           cd "$GITHUB_WORKSPACE/pipelines"
           python3 -u telecom_pipeline.py --prev-dir ../dx/data --out-dir ../dx/data --scopes beijing 2>&1
       - name: 上游降级探测

@@ -105,8 +105,21 @@ jobs:
               "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs?per_page=100" \
               | jq '[.workflow_runs[] | select(.name | startswith("分省抓取 · 移动"))] | length' 2>/dev/null || echo 0)
             if [ "${PROV_OK:-0}" -ge 8 ]; then
-              echo "分省分散抓取链路正常（近 100 次运行中移动分省任务 ${PROV_OK} 个），整站全量抓取本轮跳过"
-              exit 0
+              echo "分省分散抓取链路正常（近 100 次运行中移动分省任务 ${PROV_OK} 个），进入 V32 繁重板块自动分工编排"
+              # ── V32 繁重板块自动分工编排 ──
+              # 按实测耗时动态识别繁重板块，整点即刻按 lane 并行派发到对应
+              # 加速仓（boost=true：分类并发 5→8、截止 1200→1800s），不再
+              # 等待 0~32 分钟错峰；轻板块仍由加速仓 cron 错峰执行。
+              # 退出码 2 表示跨仓派发失败，退回整站全量兜底，防止停更。
+              HD_RC=0
+              GH_TOKEN="${{ secrets.TARIFF_CROSS_TOKEN }}" \
+                python3 scripts/heavy_dispatch.py --site mobile || HD_RC=$?
+              if [ "$HD_RC" -eq 2 ]; then
+                echo "::warning::V32 分工派发失败，整站链路兜底执行全量抓取"
+              else
+                echo "V32 繁重板块分工已编排，整站全量抓取本轮跳过"
+                exit 0
+              fi
             fi
             echo "分省任务近 100 次运行中仅 ${PROV_OK:-0} 个，整站链路兜底执行全量抓取"
           fi

@@ -44,20 +44,33 @@ jobs:
             echo "force=true：忽略节拍窗口与新鲜度闸门，本轮强制执行全量抓取"
             exit 0
           fi
-          # 分省分散抓取接管检测：prov-telecom-*.yml 已按 0~32 分钟错峰接管全部板块，
-          # 整站全量抓取降级为「分散链路停摆时的兜底」。两者并行时整站提交会用
-          # 启动时 checkout 的旧副本整目录覆盖，抹掉分省任务刚抓到的数据。
+          # 分省分散抓取接管检测 + V32 繁重板块自动分工编排：
+          # prov-telecom-*.yml 错峰接管轻板块；繁重板块由本脚本整点按 lane
+          # 并行派发到加速仓（boost=true），不再等待错峰窗口。两者并行时
+          # 整站提交会整目录覆盖分省数据，故编排成功时本轮跳过全量抓取。
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            echo "force=true：跳过分工编排，强制执行全量抓取"
+          else
           PROV_OK=$(curl -fsSL --max-time 30 \
             -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs?per_page=100" \
             | jq '[.workflow_runs[] | select(.name | startswith("分省抓取 · 电信"))] | length' 2>/dev/null || echo 0)
           if [ "${PROV_OK:-0}" -ge 8 ]; then
-            echo "分省分散抓取链路正常（近 100 次运行中电信分省任务 ${PROV_OK} 个），整站全量抓取本轮跳过"
-            echo "skip=1" >> "$GITHUB_OUTPUT"
-            exit 0
+            echo "分省分散抓取链路正常（近 100 次运行中电信分省任务 ${PROV_OK} 个），进入 V32 繁重板块自动分工编排"
+            HD_RC=0
+            GH_TOKEN="${{ secrets.TARIFF_CROSS_TOKEN }}" \
+              python3 scripts/heavy_dispatch.py --site telecom || HD_RC=$?
+            if [ "$HD_RC" -eq 2 ]; then
+              echo "::warning::V32 分工派发失败，整站链路兜底执行全量抓取"
+            else
+              echo "V32 繁重板块分工已编排，整站全量抓取本轮跳过"
+              echo "skip=1" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
           echo "分省任务近 100 次运行中仅 ${PROV_OK:-0} 个，整站链路兜底执行全量抓取"
+          fi
           U=$(curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/dx/data/latest.json" 2>/dev/null \
               | python3 -c "import json,sys;print(json.load(sys.stdin).get('updated',''))" 2>/dev/null || true)
           AGE=99999
