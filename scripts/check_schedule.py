@@ -253,6 +253,20 @@ def main():
                 if token not in vtxt:
                     errors.append("verify_change_refetch.py 缺 %s（%s）" % (token, why))
 
+    # V36 变化历史「当前全量字段」防旧值覆盖守门
+    hf = os.path.join(ROOT, "scripts", "build_history_full.py")
+    if not os.path.isfile(hf):
+        errors.append("缺 scripts/build_history_full.py")
+    else:
+        hsrc = open(hf, encoding="utf-8").read()
+        snap_block = hsrc.split("SNAP_KEYS = ", 1)[-1].split("\n", 1)[0]
+        if "modified_before" in snap_block:
+            errors.append("build_history_full.py SNAP_KEYS 混入 modified_before（变动前旧值会覆盖当前字段）")
+        if "n in cur or n not in names" not in hsrc:
+            errors.append("build_history_full.py 缺在架数据优先守卫")
+    if not os.path.isfile(os.path.join(ROOT, "tests", "test_hist_cur_v36.py")):
+        errors.append("缺 V36 当前字段修复回归测试")
+
     if args.markdown:
         print("| 工作流 | 类别 | cron(UTC) | 其它触发 |")
         print("|---|---|---|---|")

@@ -49,8 +49,11 @@ SITES = {
     "gd/": ("gb", 8),
 }
 TYPES = ("added", "removed", "modified", "restored")
+# 只取「变动后 / 新增 / 补录 / 下架时」的真实字段快照，绝不包含 modified_before：
+# modified_before 是「变动前的旧值」（例如 2026年12月31日下线日期），一旦进入
+# cur 就会把在架最新值（2027年1月31日）覆盖成旧值，导致变化历史弹窗显示过期字段。
 SNAP_KEYS = ("modified_after", "added_details", "restored_details",
-             "removed_details", "modified_before")
+             "removed_details")
 SKIP_FILES = re.compile(r"^(history|history_recent|history_full|hist_full|latest|qindex|announce|fetch_status|history_version|manifest)\b")
 
 
@@ -164,7 +167,9 @@ def collect_cur(data_dir, names, det):
             if isinstance(n, str) and n in names and f:
                 cur.setdefault(n, f)
 
-    # ③ 已不在架的业务：按时间升序取历史里最后一次实际抓取到的完整快照
+    # ③ 仅回填已不在架的业务：按时间升序取历史里最后一次实际抓取到的完整快照。
+    #    在架数据（①②）永远优先，绝不能被历史快照反向覆盖；否则一次旧轮次的
+    #    removed_details / modified_after 会把最新在架字段打回旧版本。
     for ts in sorted(det):
         # prov 顺序固定，保证与写出后的 JSON（sort_keys）回读结果完全一致
         for prov, blk in sorted((det[ts] or {}).items()):
@@ -175,11 +180,11 @@ def collect_cur(data_dir, names, det):
                 if not isinstance(m, dict):
                     continue
                 for n, snap in m.items():
-                    if not isinstance(n, str) or n not in names:
+                    if not isinstance(n, str) or n in cur or n not in names:
                         continue
                     f = snap.get("fields") if isinstance(snap, dict) and "fields" in snap else snap
                     if isinstance(f, dict) and f:
-                        cur[n] = f   # 时间升序覆盖，最终为最近快照
+                        cur[n] = f   # 时间升序覆盖，最终为最近一次真实快照
     return cur
 
 
