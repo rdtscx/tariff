@@ -635,6 +635,25 @@ def _refetch_targets_gb(scope, targets, budget=240):
     names, codes = _target_keys(targets)
     deadline = time.time() + max(30, int(budget))
 
+    def _query(body):
+        """定向核验使用短超时独立请求：正式管线 G._post 的 40s×4 重试
+        会把单个板块拖到 600s+，远超核验 180s 板块预算。"""
+        import urllib.request
+        payload = json.dumps(body).encode("utf-8")
+        last = None
+        for a in range(3):
+            if time.time() > deadline:
+                break
+            req = urllib.request.Request(G.API + "queryTariffAllByCond", data=payload,
+                                         headers=G.HDRS, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=15, context=G._ctx) as r:
+                    return json.loads(r.read().decode("utf-8"))
+            except Exception as e:
+                last = e
+                time.sleep(1)
+        raise last if last is not None else RuntimeError("budget")
+
     def one(t):
         if time.time() > deadline:
             return [], "budget"
@@ -645,9 +664,14 @@ def _refetch_targets_gb(scope, targets, budget=240):
             "timestamp": int(time.time() * 1000),
         }
         try:
-            d = G._post("queryTariffAllByCond", body)
+            d = _query(body)
             if d.get("ok") is False:
-                raise RuntimeError(str(d.get("message") or "ok=false")[:80])
+                msg = str(d.get("message") or "")
+                # 接口对「确实查不到该业务」返回 ok=false + 查询无数据，
+                # 这是正常的空集（off 标签的确证），不是请求失败。
+                if any(k in msg for k in ("查询无数据", "无数据", "暂无", "没有查询")):
+                    return [], None
+                raise RuntimeError(msg[:80] or "ok=false")
             out = []
             for x in (d.get("data") or []):
                 it = G.parse_item(x)
@@ -660,8 +684,10 @@ def _refetch_targets_gb(scope, targets, budget=240):
 
     items, failed, seen = [], 0, set()
     import concurrent.futures
-    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
-        for out, err in ex.map(one, targets):
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        futs = [ex.submit(one, t) for t in targets]
+        for fut in concurrent.futures.as_completed(futs):
+            out, err = fut.result()
             if err:
                 failed += 1
                 if err != "budget":
