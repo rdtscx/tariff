@@ -50,26 +50,26 @@
    "show": "2026-12-27 20:39:26",
    "done_hms": "20:39:26",
    "today": "2026-12-27",
-   "today_rounds": 8,
+   "today_rounds": 7,
    "scope": "today",
    "changed": true,
    "add": 46,
-   "del": 99,
+   "del": 96,
    "mod": 35,
-   "rst": 472,
+   "rst": 457,
    "samples": [
-    "山西：翼智企尊享包（60元/月）",
-    "西藏：天翼云游戏10小时包月 （7折）",
-    "新疆：10元千兆升级包（不更换终端）合约"
+    "新疆：10元千兆升级包（不更换终端）合约",
+    "湖南：校园特惠100分钟语音包",
+    "吉林：客流统计"
    ]
   },
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-27 12:39:33",
-   "utc": 1798375173,
-   "show": "2026-12-27 20:39:33",
-   "done_hms": "20:39:33",
+   "fetch": "2026-12-27 13:15:56",
+   "utc": 1798377356,
+   "show": "2026-12-27 21:15:56",
+   "done_hms": "21:15:56",
    "today": "2026-12-27",
    "today_rounds": 9,
    "scope": "today",
@@ -85,8 +85,8 @@
    ]
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 4,
+ "hist_pending": false,
+ "hist_pending_count": 0,
  "henan_verify": false,
  "henan_sites": []
 }
