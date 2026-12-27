@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-fw-hash="2ddf1d85" data-bundle-hash="92cbe5cb" data-theme="light" data-op="mobile">
+<html lang="zh-CN" data-fw-hash="44eb4dc1" data-bundle-hash="92cbe5cb" data-theme="light" data-op="mobile">
 <head>
 <script src="url-lock.js"></script>
 <script>
@@ -1775,7 +1775,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
             <li><b>更新方式：</b>自动定时抓取比对，有变化即刷新本页</li>
             <li><b>数据口径：</b>以官网「适用地区」「适用范围」字段为准</li>
             <li><b>免责声明：</b>办理业务请以营业厅 / 官方客服信息为准</li>
-            <li><b>版本号：</b><span id="fwHash">2ddf1d85</span></li>
+            <li><b>版本号：</b><span id="fwHash">44eb4dc1</span></li>
           </ul>
         </div>
       </div>
@@ -5055,7 +5055,7 @@ function openDetail(idx, scope){
   /* __V20_FULL_LOAD：全国索引行已带完整字段，缺字段时直接取全量 cur，
      不再按需拉 data/qd/<编号>.json 分片，无加载等待态 */
   var curF = HIST_CUR[it.name] || null;
-  var merged = Object.assign({}, it.fields || {}, curF || {});
+  var merged = Object.assign({}, curF || {}, it.fields || {}); /* __V37_CURRENT_FIRST：在架索引字段优先 */
   body.innerHTML = dvHtml({ name: it.name, fields: merged });
 }
 var DV_L = ["国内通话","国内通用流量","定向流量","宽带","移动高清","权益"];
@@ -5697,21 +5697,22 @@ function loadHistFull(){
   });
   return HIST_FULL_P;
 }
-/* 当前完整信息：修改后快照 → 全量 cur → 在架 D.items → 空（不编造） */
+/* __V37_CURRENT_FIRST：当前完整信息：在架 D.items → 全量 HIST_CUR → 修改后快照 → 空（不编造）
+   历史快照（af / modified_after）只代表该轮变动当时的值，绝不能覆盖在架最新字段。 */
 function histCurrentFull(name, c, af){
   var f = null;
-  if(af && Object.keys(af).length){ f = af; }
-  if(!f && c){
-    var m = (c.modified_after || {})[name];
-    if(m && Object.keys(m).length){ f = m; }
-  }
-  if(!f && HIST_CUR && HIST_CUR[name] && Object.keys(HIST_CUR[name]).length){ f = HIST_CUR[name]; }
-  if(!f && D && D.items){
+  if(D && D.items){
     for(var i = 0; i < D.items.length; i++){
       if(D.items[i] && D.items[i].name === name && D.items[i].fields){
         f = D.items[i].fields; break;
       }
     }
+  }
+  if(!f && HIST_CUR && HIST_CUR[name] && Object.keys(HIST_CUR[name]).length){ f = HIST_CUR[name]; }
+  if(!f && af && Object.keys(af).length){ f = af; }
+  if(!f && c){
+    var m = (c.modified_after || {})[name];
+    if(m && Object.keys(m).length){ f = m; }
   }
   return f || {};
 }
@@ -6749,7 +6750,7 @@ function stdOpen(ri, ci, type, name){
       var bf = (c.modified_before || {})[name] || null;
       var af = (c.modified_after || {})[name] || null;
       box.innerHTML = '<div class="dfnote">' + esc(HIST_NOTE.mod) + '</div>' + histDiffRows(rows, bf, af) +
-        '<div class="dfsub">完整内容（修改后）</div>' + histSnapRows(af || {});
+        '<div class="dfsub">完整内容（当前全量）</div>' + histSnapRows(cuCurrentFull(STD.key, name, c, af));
     }else{
       var det = type === "off" ? (c.removed_details || {})
         : ((c.added_details || {})[name] ? c.added_details : (c.restored_details || {}));
@@ -6767,7 +6768,7 @@ function stdOpen(ri, ci, type, name){
       if(blk){ Object.keys(blk).forEach(function(k){ c[k] = blk[k]; }); }
     });
   }
-  paint();
+  if(!CU_CUR[STD.key] && CU_FULL_P){ CU_FULL_P.then(paint).catch(paint); } else { paint(); }
 }
 
 /* 抓取状态不做懒加载：页面打开后就在后台把四站「当日变动」和详情分片取好，
@@ -6922,18 +6923,26 @@ CU_OPS.forEach(function(o){ CU_MAP[o.key] = o; });
 /* ══════════ __V20_FULL_LOAD：跨站全量详情包（抓取状态 / 自定义）══════════
    四站 hist_full.json 在启动即并发加载进 CU_FULL，点任意运营商的业务详情
    都直接从内存合并，不再有「加载详情…」态，也不再按 ts 拉分片。 */
-var CU_FULL = {}, CU_FULL_P = null;
+var CU_FULL = {}, CU_CUR = {}, CU_FULL_P = null;
 function loadCrossFull(){
   if(CU_FULL_P){ return CU_FULL_P; }
   CU_FULL_P = Promise.all(CU_OPS.map(function(o){
     if(o.key === "mobile"){
-      return loadHistFull().then(function(){ CU_FULL.mobile = HIST_FULL || {}; });
+      return loadHistFull().then(function(){ CU_FULL.mobile = HIST_FULL || {}; CU_CUR.mobile = HIST_CUR || {}; });
     }
     return __j(o.base + "hist_full.json").then(function(j){
       CU_FULL[o.key] = (j && j.det) || {};
-    }).catch(function(){ CU_FULL[o.key] = {}; });
+      CU_CUR[o.key] = (j && j.cur) || {};
+    }).catch(function(){ CU_FULL[o.key] = {}; CU_CUR[o.key] = {}; });
   }));
   return CU_FULL_P;
+}
+/* __V37_CURRENT_FIRST：跨站弹窗取「该运营商当前全量字段」，历史快照只作兜底 */
+function cuCurrentFull(op, name, c, af){
+  var map = CU_CUR[op] || (op === "mobile" ? HIST_CUR : null);
+  if(map && map[name] && Object.keys(map[name]).length){ return map[name]; }
+  if(op === "mobile"){ return histCurrentFull(name, c, af); }
+  return (af && Object.keys(af).length) ? af : {};
 }
 function cuFullBlock(op, ts, prov){
   var det = CU_FULL[op] || {}, blk = null, t = String(ts || "");
@@ -7350,7 +7359,7 @@ function cuOpenChip(op, ts, prov, type, bi){
       var bf = (c.modified_before || {})[name] || null;
       var af = (c.modified_after || {})[name] || null;
       box.innerHTML = '<div class="dfnote">' + esc(note) + '</div>' + histDiffRows(rows, bf, af) +
-        '<div class="dfsub">完整内容（修改后）</div>' + histSnapRows(af || {});
+        '<div class="dfsub">完整内容（当前全量）</div>' + histSnapRows(cuCurrentFull(op, name, c, af));
     }else{
       var det = type === "off" ? (c.removed_details || {}) : (c.added_details || {});
       var snap = det[name] || null;
@@ -7363,7 +7372,7 @@ function cuOpenChip(op, ts, prov, type, bi){
   var hasDet = c.modified_details || c.added_details || c.removed_details || c.modified_before;
   var fullBlk = (HIST_FULL && HIST_FULL[h.ts] && HIST_FULL[h.ts][c.prov]) || null;
   if(fullBlk && !hasDet){ Object.keys(fullBlk).forEach(function(k){ c[k] = fullBlk[k]; }); }
-  paint();
+  if(!CU_CUR[op] && CU_FULL_P){ CU_FULL_P.then(paint).catch(paint); } else { paint(); }
 }
 function cuSetOp(key){
   if(!CU_MAP[key] || !(CU.sel[key] || []).length){ return; }

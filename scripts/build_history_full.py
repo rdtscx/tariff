@@ -40,6 +40,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "pipelines"))
 from site_compact import unpack_obj, unpack_shard  # noqa: E402
+from pipeline_common import item_fields  # noqa: E402
 
 # 站点相对目录 -> (展示时区偏移小时, 站点标识)，与 build_history_packs.py 一致
 SITES = {
@@ -126,11 +127,37 @@ def collect_det(data_dir, hist, tz):
     return det
 
 
-def collect_cur(data_dir, names, det):
-    """当前完整信息：优先在架数据，回落最近一次真实快照。"""
-    cur = {}
+def live_fields_from_items(items):
+    """从省份在架板块提取 {业务名: 当前完整 fields}。
 
-    # ① 省份在架板块（v3 紧凑，unpack_obj 还原 {name, fields}）
+    V37：主站条目为 {name, fields}；联通/电信/广电子站条目为
+    {id, title, detail, ...}。此前只识别主站结构，导致三子站 cur 100%
+    由历史快照回填，出现「下线日期/资费标准」等旧值覆盖在架最新字段
+    （以及长文本被历史快照 600 字截断）的同类缺陷。统一用
+    pipeline_common.item_fields 展平顶层 + detail，与历史快照字段口径一致。
+    """
+    out = {}
+    for it in items or []:
+        if not isinstance(it, dict):
+            continue
+        det = it.get("detail")
+        if isinstance(det, dict) and det:
+            n = det.get("name") or it.get("title") or ""
+            f = item_fields(it)
+        else:
+            n = it.get("name")
+            f = it.get("fields")
+        if isinstance(n, str) and n and isinstance(f, dict) and f:
+            out.setdefault(n, f)
+    return out
+
+
+def live_current(data_dir, names):
+    """从省份在架板块（①②）提取当前在架完整字段，绝不掺入历史快照。"""
+    live = {}
+
+    # ① 省份在架板块（v3 紧凑，unpack_obj 还原；兼容主站 name/fields 与
+    #    三子站 title/detail 两种结构）
     for fn in sorted(os.listdir(data_dir)):
         if not fn.endswith(".json") or SKIP_FILES.match(fn):
             continue
@@ -144,13 +171,9 @@ def collect_cur(data_dir, names, det):
         items = j.get("items") if isinstance(j, dict) else None
         if not isinstance(items, list):
             continue
-        for it in items:
-            if not isinstance(it, dict):
-                continue
-            n = it.get("name")
-            f = it.get("fields")
-            if isinstance(n, str) and n in names and isinstance(f, dict) and f:
-                cur.setdefault(n, f)
+        for n, f in live_fields_from_items(items).items():
+            if n in names:
+                live.setdefault(n, f)
 
     # ② 全国资费索引（行内第 7 列为完整字段快照）
     q = read_json(os.path.join(data_dir, "qindex.json"))
@@ -165,7 +188,13 @@ def collect_cur(data_dir, names, det):
                 if idx < len(row) and row[idx] and not f.get(k):
                     f[k] = row[idx]
             if isinstance(n, str) and n in names and f:
-                cur.setdefault(n, f)
+                live.setdefault(n, f)
+    return live
+
+
+def collect_cur(data_dir, names, det):
+    """当前完整信息：优先在架数据，回落最近一次真实快照。"""
+    cur = live_current(data_dir, names)
 
     # ③ 仅回填已不在架的业务：按时间升序取历史里最后一次实际抓取到的完整快照。
     #    在架数据（①②）永远优先，绝不能被历史快照反向覆盖；否则一次旧轮次的

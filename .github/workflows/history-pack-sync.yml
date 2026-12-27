@@ -29,9 +29,11 @@ on:
       - 'scripts/build_history_full.py'
       - 'scripts/sync_history_full.py'
       - 'scripts/watchdog_hist_full.py'
+      - 'scripts/fix_current_fields.py'
       - 'scripts/gen_version_days.py'
       - '.github/workflows/history-pack-sync.yml'
       - '.github/workflows/hist-full-watchdog.yml'
+      - '.github/workflows/current-field-guard.yml'
   # 四个 build 工作流用 GITHUB_TOKEN 推送，不会触发 push 型工作流；
   # 用 workflow_run 在其完成后自动重打当天小包与版本号台账，保证
   # 「主站和三个子站点只要有更新内容小压缩包就执行一次」。
@@ -120,6 +122,7 @@ jobs:
           python3 scripts/build_history_packs.py --check
           python3 scripts/build_history_full.py --check
           python3 scripts/sync_history_full.py --check
+          python3 scripts/fix_current_fields.py --check
           python3 scripts/gen_framework_hash.py --check
           python3 - <<'PY'
           import json, re, zipfile, pathlib

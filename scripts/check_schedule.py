@@ -44,8 +44,8 @@ CATEGORIES = [
      ["prov-commit-worker.yml"]),
     ("B 自续心跳与兜底", "无独立 cron；只在节拍窗口内补触发，不产生额外抓取轮次",
      ["mobile-heartbeat.yml", "ops-heartbeat.yml", "build-watchdog.yml"]),
-    ("B2 自动恢复与自愈守护", "每 10/20 分钟巡检；关键文件损坏/工作流停摆/产物滞留/全量包漏压自行恢复，不产生抓取轮次",
-     ["auto-recover.yml", "hist-full-watchdog.yml"]),
+    ("B2 自动恢复与自愈守护", "每 10/20/30 分钟巡检；关键文件损坏/工作流停摆/产物滞留/全量包漏压/当前字段被旧快照覆盖自行恢复，不产生抓取轮次",
+     ["auto-recover.yml", "hist-full-watchdog.yml", "current-field-guard.yml"]),
     ("C 派生同步", "跟随抓取产物 / 事件触发，不决定抓取开始时间",
      ["fetch-status.yml", "fetch-eta.yml", "history-pack-sync.yml", "bundle-sync.yml",
       "zip-sync.yml", "announce-sync.yml", "dingtalk-summary.yml",
@@ -266,6 +266,29 @@ def main():
             errors.append("build_history_full.py 缺在架数据优先守卫")
     if not os.path.isfile(os.path.join(ROOT, "tests", "test_hist_cur_v36.py")):
         errors.append("缺 V36 当前字段修复回归测试")
+
+    # V37 主站与三子站「旧快照覆盖在架当前字段」全链路防复发守门
+    fx = os.path.join(ROOT, "scripts", "fix_current_fields.py")
+    if not os.path.isfile(fx):
+        errors.append("缺自动修正脚本 scripts/fix_current_fields.py")
+    else:
+        fsrc = open(fx, encoding="utf-8").read()
+        for token, why in (("live_current", "在架字段提取"),
+                           ("FRONTEND_PATCHES", "前端优先级补丁"),
+                           ("--apply", "幂等自愈入口")):
+            if token not in fsrc:
+                errors.append("fix_current_fields.py 缺 %s（%s）" % (token, why))
+    if not os.path.isfile(os.path.join(WF_DIR, "current-field-guard.yml")):
+        errors.append("缺当前字段自动修正工作流 current-field-guard.yml")
+    hsrc_now = open(hf, encoding="utf-8").read()
+    if "item_fields" not in hsrc_now or "live_fields_from_items" not in hsrc_now:
+        errors.append("build_history_full.py 未识别三子站 title/detail 在架结构")
+    for page in ("index.html", "lt/index.html", "dx/index.html", "gd/index.html"):
+        ptxt = open(os.path.join(ROOT, page), encoding="utf-8").read()
+        if "__V37_CURRENT_FIRST" not in ptxt:
+            errors.append("%s 缺 V37 当前字段优先补丁" % page)
+    if not os.path.isfile(os.path.join(ROOT, "tests", "test_current_fields_v37.py")):
+        errors.append("缺 V37 当前字段防复发回归测试")
 
     if args.markdown:
         print("| 工作流 | 类别 | cron(UTC) | 其它触发 |")

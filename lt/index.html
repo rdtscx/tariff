@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-fw-hash="2ddf1d85" data-bundle-hash="92cbe5cb" data-theme="light" data-op="unicom">
+<html lang="zh-CN" data-fw-hash="44eb4dc1" data-bundle-hash="92cbe5cb" data-theme="light" data-op="unicom">
 <head>
 <script src="../url-lock.js"></script>
 <script>
@@ -4749,21 +4749,22 @@ function loadHistFull(){
   });
   return HIST_FULL_P;
 }
-/* 当前完整信息：修改后快照 → 全量 cur → 在架 D.items → 空（不编造） */
+/* __V37_CURRENT_FIRST：当前完整信息：在架 D.items → 全量 HIST_CUR → 修改后快照 → 空（不编造）
+   历史快照（af / modified_after）只代表该轮变动当时的值，绝不能覆盖在架最新字段。 */
 function histCurrentFull(name, c, af){
   var f = null;
-  if(af && Object.keys(af).length){ f = af; }
-  if(!f && c){
-    var m = (c.modified_after || {})[name];
-    if(m && Object.keys(m).length){ f = m; }
-  }
-  if(!f && HIST_CUR && HIST_CUR[name] && Object.keys(HIST_CUR[name]).length){ f = HIST_CUR[name]; }
-  if(!f && D && D.items){
+  if(D && D.items){
     for(var i = 0; i < D.items.length; i++){
       if(D.items[i] && D.items[i].name === name && D.items[i].fields){
         f = D.items[i].fields; break;
       }
     }
+  }
+  if(!f && HIST_CUR && HIST_CUR[name] && Object.keys(HIST_CUR[name]).length){ f = HIST_CUR[name]; }
+  if(!f && af && Object.keys(af).length){ f = af; }
+  if(!f && c){
+    var m = (c.modified_after || {})[name];
+    if(m && Object.keys(m).length){ f = m; }
   }
   return f || {};
 }

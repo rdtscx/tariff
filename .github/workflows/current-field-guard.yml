@@ -1,0 +1,112 @@
+name: Current Field Guard
+# V37「当前字段」自动修正守卫：防止「变化历史弹窗显示旧字段」复发。
+#   1. 每 30 分钟巡检 + 汇聚器 / 历史小包 / 全量包看门狗完成后唤醒；
+#   2. 逐站校验四站 hist_full.json 的 cur 是否等于当前在架字段（兼容主站
+#      name/fields 与三子站 title/detail），并校验四站 index.html 的
+#      「当前字段优先于历史快照」前端补丁是否就位；
+#   3. 发现旧值覆盖 / 包落后 / 页面回退 → 本地幂等自愈
+#      （scripts/fix_current_fields.py --apply），刷新灯塔台账与并联清单；
+#   4. 只提交白名单产物（四站全量包、页面、台账、并联清单），内容不变不提交。
+#   本工作流不改动任何四站抓取启动脚本与 0 */2 * * * 节拍。
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_run:
+    workflows:
+      - "Province Commit Worker"
+      - "History Day Packs & Version Days"
+      - "History Full Watchdog"
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tariff-current-field-guard
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 语法自检
+        run: python3 -m py_compile scripts/build_history_full.py scripts/sync_history_full.py scripts/fix_current_fields.py
+
+      - name: 当前字段审计与幂等自愈
+        run: |
+          set -eo pipefail
+          python3 scripts/fix_current_fields.py --apply \
+            --json /tmp/current-field-guard.json
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open('/tmp/current-field-guard.json', encoding='utf-8'))
+          print('V37 当前字段守卫：问题 %d 项，自愈 %s，前端补丁 %d 项' %
+                (len(d['issues']), d['actions']['backend'] or '无变化', len(d['patches'])))
+          lines = ['## V37 当前字段自动修正', '',
+                   '| 站点 | 在架命中 | cur 总数 | 在架冲突 | 截断快照 | 包一致 |',
+                   '| --- | --- | --- | --- | --- | --- |']
+          for site, r in d['sites'].items():
+              lines.append('| %s | %d | %d | %d | %d | %s |' %
+                           (site, r['live'], r['cur'], r['conflict'], r['truncated'],
+                            '✅' if r['ok'] else '❌'))
+          lines += ['', '自愈动作：后端重建 `%s`，台账 `%s`，并联清单 `%s`，前端补丁 `%s`，框架哈希 `%s`' %
+                    (d['actions']['backend'] or '无变化',
+                     '刷新' if d['actions']['status'] else '一致',
+                     '刷新' if d['actions']['parallel'] else '一致',
+                     d['actions']['frontend'] or '已全部就位',
+                     '刷新' if d['actions'].get('framework') else '无需')]
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write('\n'.join(lines) + '\n')
+          PY
+
+      - name: 提交自愈产物（只放行白名单文件）
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          git config user.name "tariff-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ALLOW='^(data/hist_full\.json|lt/data/hist_full\.json|dx/data/hist_full\.json|gd/data/hist_full\.json|data/hist_full_status\.json|parallel-sources\.json|framework\.json|version-days\.json|bundle-version\.json|site-bundle\.json|site-bundle\.zip|stream-hashes\.txt|index\.html|lt/index\.html|dx/index\.html|gd/index\.html)$'
+          commit_and_push() {
+            git add data/hist_full.json lt/data/hist_full.json dx/data/hist_full.json \
+                    gd/data/hist_full.json data/hist_full_status.json parallel-sources.json \
+                    framework.json version-days.json bundle-version.json \
+                    site-bundle.json site-bundle.zip stream-hashes.txt \
+                    index.html lt/index.html dx/index.html gd/index.html
+            BAD="$(git diff --cached --name-only | grep -vE "$ALLOW" || true)"
+            if [ -n "$BAD" ]; then echo "::error::检测到非预期文件被暂存，已中止"; echo "$BAD"; exit 1; fi
+            if git diff --cached --quiet; then
+              echo "四站当前字段与前端补丁均为最新，无需提交"
+              return 0
+            fi
+            git commit -q -m "fix(current-fields): 自动修正主站与三子站当前全量字段与前端优先级"
+            git push origin main
+          }
+          PUSHED=0
+          for i in $(seq 1 8); do
+            if commit_and_push; then PUSHED=1; break; fi
+            echo "[warn] 推送失败，按远端最新产物重新修正后重试 ($i/8)"
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            python3 scripts/fix_current_fields.py --apply
+            sleep $((5 + RANDOM % 8))
+          done
+          [ "$PUSHED" -eq 1 ] || { echo "::error::多次推送失败"; exit 1; }
+
+      - name: 二次校验（全链路幂等通过）
+        run: |
+          set -e
+          python3 scripts/fix_current_fields.py --check
+          python3 scripts/sync_history_full.py --check
+          python3 scripts/build_parallel_sources.py --check
+          python3 scripts/gen_framework_hash.py --check
