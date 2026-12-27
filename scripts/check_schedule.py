@@ -50,7 +50,8 @@ CATEGORIES = [
      ["fetch-status.yml", "fetch-eta.yml", "history-pack-sync.yml", "bundle-sync.yml",
       "zip-sync.yml", "announce-sync.yml", "dingtalk-summary.yml",
       "line-sync.yml", "new-online-sync.yml", "prov-pack-sync.yml",
-      "parallel-mirror-sync.yml", "stream-mesh-sync.yml", "henan-change-verify.yml"]),
+      "parallel-mirror-sync.yml", "stream-mesh-sync.yml", "henan-change-verify.yml",
+      "refetch-verify.yml"]),
     ("D 监控报告与手动工具", "一次性/手动，不属于抓取节拍",
      ["log-report.yml", "deploy-lines.yml", "backfill-removed-details.yml",
       "backfill_removed.yml", "verify-backfill.yml"]),
@@ -221,9 +222,35 @@ def main():
         for token, why in (("tariff-prov-commit", "全局串行并发组"),
                            ("prov_commit_worker.py", "串行汇聚脚本"),
                            ("actions: write", "删除 artifact 权限"),
-                           ("prov-pack-sync.yml", "派生省份包同步")):
+                           ("prov-pack-sync.yml", "派生省份包同步"),
+                           ("refetch-verify.yml", "V35 恢复全局五项标签二次抓取核验")):
             if token not in wsrc:
                 errors.append("prov-commit-worker.yml 缺 %s（%s）" % (token, why))
+
+    # V35 全局二次抓取核验恢复：与河南界限并存，派生同步前完成核验
+    rv = os.path.join(WF_DIR, "refetch-verify.yml")
+    if not os.path.isfile(rv):
+        errors.append("缺全局二次抓取核验 refetch-verify.yml")
+    else:
+        rsrc = open(rv, encoding="utf-8").read()
+        for token, why in (("workflow_dispatch", "手动兜底触发"),
+                           ("Province Commit Worker", "汇聚后自动触发"),
+                           ("framework-bundle", "与派生打包串行分组"),
+                           ("REFETCH_TARGETED", "定向抓变动业务模式"),
+                           ("verify_change_refetch.py", "五项标签二次抓取核验脚本"),
+                           ("-X theirs", "rebase 冲突保留本地已核验产物")):
+            if token not in rsrc:
+                errors.append("refetch-verify.yml 缺 %s（%s）" % (token, why))
+        vs = os.path.join(ROOT, "scripts", "verify_change_refetch.py")
+        if not os.path.isfile(vs):
+            errors.append("缺五项标签核验脚本 scripts/verify_change_refetch.py")
+        else:
+            vtxt = open(vs, encoding="utf-8").read()
+            for token, why in (("TARGETED_REFEXCHERS", "四站定向二次抓取器"),
+                               ("apply_corrections", "误判修正"),
+                               ("henan_guard", "河南界限裁决窗口保护")):
+                if token not in vtxt:
+                    errors.append("verify_change_refetch.py 缺 %s（%s）" % (token, why))
 
     if args.markdown:
         print("| 工作流 | 类别 | cron(UTC) | 其它触发 |")

@@ -308,6 +308,14 @@ def _build_opener():
         ctx.options |= ssl.OP_LEGACY_SERVER_CONNECT
     except AttributeError:
         pass
+    try:
+        # OpenSSL 3 默认拒绝客户端接受服务端发起的旧版 TLS 重协商，
+        # 移动网关部分节点仍会触发 UNSAFE_LEGACY_RENEGOTIATION_DISABLED。
+        # SSL_OP_ALLOW_UNSAFE_LEGACY_RENEGOTIATION (0x40000) 未暴露到 Python ssl，
+        # 需在 context 上直接置位，否则重试再多次也只会反复握手失败。
+        ctx.options |= 0x40000
+    except (AttributeError, ValueError):
+        pass
     opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))
     return opener
 

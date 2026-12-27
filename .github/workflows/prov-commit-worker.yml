@@ -45,9 +45,38 @@ jobs:
         run: |
           python3 scripts/site_round_dispatch.py
 
+      - name: 五项标签变动全局二次抓取核验（本轮有入库才派发）
+        # 恢复全局核验：对四站变化历史五项标签涉及的业务/套餐逐板块定向二次抓取，
+        # 验证字段改动/增减与上架、上下架标签后更新四站流式压缩包。
+        # 放在所有派生同步之前，保证省份包/历史小包/全量包使用核验后的最终数据；
+        # workflow_run 也会自动触发一次，这里检查近期已有运行则跳过，避免重复排队。
+        if: success() && steps.drain.outputs.merged != '0'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          WF=refetch-verify.yml
+          API="https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/${WF}/runs?per_page=10"
+          RUNS=$(curl -fsSL --max-time 20 -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" "$API" 2>/dev/null || echo '{}')
+          PENDING=$(echo "$RUNS" | jq '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued" or .status == "waiting")] | length' 2>/dev/null || echo 1)
+          RECENT=$(echo "$RUNS" | jq --arg since "$(date -u -d '6 minutes ago' +%Y-%m-%dT%H:%M:%SZ)" \
+            '[.workflow_runs[] | select(.created_at >= $since)] | length' 2>/dev/null || echo 0)
+          if [ "${PENDING:-1}" = "0" ] && [ "${RECENT:-0}" = "0" ]; then
+            curl -fsS --max-time 20 -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "Content-Type: application/json" \
+              -d '{"ref":"main"}' \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/${WF}/dispatches" >/dev/null \
+              && echo "已触发 Change Refetch Verify" || echo "二次抓取核验派发失败，由 workflow_run 与定时兜底"
+          else
+            echo "二次抓取核验已有 ${PENDING:-1} 个运行/近期 ${RECENT:-0} 个，跳过本次派发"
+          fi
+
       - name: 河南大量上下线定向二次验证（触及界限才派发）
         # V34：仅河南板块在单轮出现大量上下线时冻结可疑变动并独立重抓验证；
-        # 不恢复已取消的全局二次抓取核验。
+        # 与全局五项标签核验并存，互不替代。
         if: success() && steps.drain.outputs.henan_verify == '1'
         continue-on-error: true
         env:

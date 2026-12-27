@@ -138,20 +138,20 @@ for fn, txt in [("fetch-status.yml", fs), ("prov-commit-worker.yml", pcw)]:
                 subprocess.run(["bash", "-n"], input=s["run"], text=True, check=True)
     ok += 1
 
-# 5. 二次抓取核验彻底取消
-check(not (ROOT / ".github/workflows/refetch-verify.yml").exists(), "核验工作流已删除")
-check(not (ROOT / "scripts/verify_change_refetch.py").exists(), "核验脚本已删除")
+# 5. V35 恢复全局二次抓取核验（历史同步守门保持不变）
+check((ROOT / ".github/workflows/refetch-verify.yml").exists(), "核验工作流已恢复")
+check((ROOT / "scripts/verify_change_refetch.py").exists(), "核验脚本已恢复")
 all_wf = "\n".join(p.read_text(encoding="utf-8", errors="ignore")
                    for p in (ROOT / ".github/workflows").glob("*.yml"))
-check("refetch-verify" not in all_wf and "REFETCH_" not in all_wf,
-      "工作流中无二次核验残留")
+check("refetch-verify" in all_wf and "REFETCH_" in all_wf,
+      "全局五项标签核验已接回工作流")
 cs = (ROOT / "scripts/check_schedule.py").read_text(encoding="utf-8")
-check("refetch-verify.yml" not in cs, "调度清单已移除二次核验")
+check("refetch-verify.yml" in cs, "调度清单已纳入二次核验")
 
 # 6. 调度严格校验
 r = subprocess.run([sys.executable, str(ROOT / "scripts/check_schedule.py"), "--strict"],
                    capture_output=True, text=True)
 check(r.returncode == 0, "check_schedule.py --strict 通过")
 
-print("V33 历史同步与核验取消回归：%d 通过，%d 失败" % (ok, fail))
+print("V33 历史同步守门 + V35 核验恢复回归：%d 通过，%d 失败" % (ok, fail))
 sys.exit(1 if fail else 0)

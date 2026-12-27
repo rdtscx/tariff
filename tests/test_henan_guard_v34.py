@@ -5,7 +5,7 @@
   1) 绝对 + 比例双界限，正常波动不误触、异常尖峰必触发；
   2) 触发时冻结河南板块/历史，写 pending 与可疑名单；
   3) 独立二次抓取按完整度与名单吻合率裁决 rejected / confirmed / inconclusive；
-  4) 仅河南生效，不恢复已取消的全局二次抓取核验。
+  4) 仅河南生效；V35 已恢复全局五项标签核验，两套机制并存且互斥写回。
 """
 import json
 import os
@@ -173,7 +173,7 @@ check("henan_verify" in status_wf and "__V34_HENAN_GUARD" in index,
 check("henan_gate(" in merge_src and "henan_freeze" in merge_src,
       "合并入库口接入河南冻结与裁决")
 for p in (".github/workflows/refetch-verify.yml", "scripts/verify_change_refetch.py"):
-    check(not (ROOT / p).exists(), "全局二次核验仍保持移除：%s" % p)
+    check((ROOT / p).exists(), "V35 全局二次核验已恢复：%s" % p)
 r = subprocess.run([sys.executable, str(ROOT / "scripts/check_schedule.py"), "--strict"],
                    cwd=str(ROOT), capture_output=True, text=True)
 check(r.returncode == 0, "调度严格检查通过")
