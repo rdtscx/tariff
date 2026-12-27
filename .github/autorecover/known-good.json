@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-27T08:09:18Z",
+  "updated": "2026-12-27T08:27:55Z",
   "files": {
     "data/latest.json": {
       "sha": "f5035c084bef2ce747ce204dcaaad65884eca2ff",
@@ -110,15 +110,15 @@
       "commit": "6509f81e1755b207f44732d431b43b0a0e6dc5fd"
     },
     "data/ppacks/manifest.json": {
-      "sha": "e1e50ea7cc3efa05271d1806a65f9e4b1fd62455",
-      "size": 3283,
+      "sha": "5eea180424c491ca11ac78c7942afac12b74ec7d",
+      "size": 3290,
       "metrics": {
-        "size": 3283,
+        "size": 3290,
         "packs": 32,
         "total": 48139.0
       },
-      "at": "2026-12-27T08:09:18Z",
-      "commit": "4dd675fcc3b086a5185a43daae2b2c1d15855e7e"
+      "at": "2026-12-27T08:27:55Z",
+      "commit": "27a20330d584610ba6d02fbd5ecb0271ca16ae82"
     },
     "data/hpacks/manifest.json": {
       "sha": "bf06d786bcef2d4a5f25b3e9e301a3b337993237",
@@ -264,8 +264,8 @@
       "metrics": {
         "size": 28295
       },
-      "at": "2026-12-27T02:24:13Z",
-      "commit": "593851395598a7a3cba5bb441597fce7d4299732"
+      "at": "2026-12-27T08:27:55Z",
+      "commit": "27a20330d584610ba6d02fbd5ecb0271ca16ae82"
     },
     ".github/workflows/unicom-build.yml": {
       "sha": "177a7366e0247d49153892ac1c715f7af3fe0b1e",
@@ -304,5 +304,5 @@
       "commit": "484c57827a454645ca2d315a8d8fc0db9ac4a0bb"
     }
   },
-  "head": "4dd675fcc3b086a5185a43daae2b2c1d15855e7e"
+  "head": "27a20330d584610ba6d02fbd5ecb0271ca16ae82"
 }
