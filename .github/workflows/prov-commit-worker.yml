@@ -93,32 +93,6 @@ jobs:
             echo "历史小包同步已有 ${PENDING} 个运行，跳过本次派发"
           fi
 
-      - name: 五项标签变动二次抓取核验（本轮有入库才派发）
-        # 对变化历史五项标签涉及的业务/套餐逐板块单独二次真实抓取，
-        # 验证字段改动/增减与上架、上下架标签后更新四站流式压缩包。
-        if: success() && steps.drain.outputs.merged != '0'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          WF=refetch-verify.yml
-          PENDING=$(curl -fsSL --max-time 20 \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/${WF}/runs?per_page=5" \
-            | jq '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued" or .status == "waiting")] | length' 2>/dev/null || echo 1)
-          if [ "${PENDING:-1}" = "0" ]; then
-            curl -fsS --max-time 20 -X POST \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              -H "Content-Type: application/json" \
-              -d '{"ref":"main"}' \
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/${WF}/dispatches" >/dev/null \
-              && echo "已触发 Change Refetch Verify" || echo "二次抓取核验派发失败，由定时兜底"
-          else
-            echo "二次抓取核验已有 ${PENDING} 个运行，跳过本次派发"
-          fi
-
       - name: 全量详情包看门狗（本轮有入库才派发）
         # V21：抓取轮次汇总一提交就唤醒看门狗，逐字节校验四站 hist_full.json
         # 是否已把本轮产物压缩入包；落后即自愈重建，不必等 30 分钟定时兜底。
