@@ -1,9 +1,9 @@
 {
   "file": "site-bundle.zip",
-  "hash": "601b1993",
-  "size": 1185440,
+  "hash": "11d5af80",
+  "size": 1185404,
   "files": 58,
-  "generated_at": "2026-12-27 21:45:58",
+  "generated_at": "2026-12-27 21:50:02",
   "sites": {
     "mobile": {
       "updated": "2026-12-28 04:38:51",
@@ -241,12 +241,12 @@
     {
       "path": "data/fetch_progress.json",
       "size": 615,
-      "hash": "7b17e997"
+      "hash": "db5e1a0f"
     },
     {
       "path": "data/fetch_status.json",
-      "size": 2006,
-      "hash": "2f346bd5"
+      "size": 1945,
+      "hash": "fdcaefb1"
     },
     {
       "path": "data/fujian.json",
@@ -3630,13 +3630,13 @@
     },
     {
       "path": "data/hist_full.json",
-      "size": 43567077,
-      "hash": "ac4542e4"
+      "size": 43563422,
+      "hash": "61a91700"
     },
     {
       "path": "data/hist_full_status.json",
       "size": 928,
-      "hash": "98d7250d"
+      "hash": "8504b36c"
     },
     {
       "path": "data/history.json",
@@ -3970,8 +3970,8 @@
     },
     {
       "path": "data/ppacks/manifest.json",
-      "size": 3283,
-      "hash": "fbbafe3c"
+      "size": 3290,
+      "hash": "5c09b5d4"
     },
     {
       "path": "data/ppacks/neimenggu.json.gz",
@@ -55160,8 +55160,8 @@
     },
     {
       "path": "dx/data/hist_full.json",
-      "size": 25299139,
-      "hash": "1f8662a8"
+      "size": 25052326,
+      "hash": "3619517f"
     },
     {
       "path": "dx/data/history.json",
@@ -55460,8 +55460,8 @@
     },
     {
       "path": "dx/data/ppacks/manifest.json",
-      "size": 3249,
-      "hash": "5e4d7557"
+      "size": 3112,
+      "hash": "89c75a31"
     },
     {
       "path": "dx/data/ppacks/neimenggu.json.gz",
@@ -56705,8 +56705,8 @@
     },
     {
       "path": "gd/data/ppacks/manifest.json",
-      "size": 3212,
-      "hash": "32511878"
+      "size": 3219,
+      "hash": "41b1f8ac"
     },
     {
       "path": "gd/data/ppacks/neimenggu.json.gz",
@@ -57936,7 +57936,7 @@
     {
       "path": "lt/data/ppacks/manifest.json",
       "size": 3293,
-      "hash": "03405ade"
+      "hash": "4e13b6f8"
     },
     {
       "path": "lt/data/ppacks/neimenggu.json.gz",
