@@ -213,17 +213,25 @@ jobs:
           # 输出 hist_pending 并立即补派发汇聚器，杜绝「状态已更新、历史停在旧版」。
           cross = os.environ.get("TARIFF_CROSS_TOKEN") or TOKEN
           pending = 0
+          detect_ok = False
           try:
               pr = subprocess.run(
                   [sys.executable, "scripts/prov_commit_worker.py", "--check-pending"],
                   env={**os.environ, "GH_TOKEN": cross},
                   capture_output=True, text=True, timeout=90, check=True)
+              # 子进程里的 [warn] 曾因 capture_output 被吞掉，导致跨仓读取失败
+              # 在日志里完全不可见；这里显式回显，保证故障可诊断。
+              for ln in (pr.stdout or "").splitlines() + (pr.stderr or "").splitlines():
+                  if "[warn]" in ln or "产物清单读取失败" in ln:
+                      print("[check-pending] " + ln.strip()[:240])
               line = (pr.stdout or "").strip().splitlines()[-1]
               pending = int(json.loads(line).get("pending") or 0)
+              detect_ok = True
           except Exception as exc:  # 检测失败不阻断状态汇总，仍由定时看门狗兜底
               print(f"[warn] 待汇聚产物检测失败 {exc}")
-          hist_pending = pending > 0
-          print(f"[V33 历史同步守门] 待汇聚分省产物 {pending} 个，hist_pending={hist_pending}")
+          # 检测不可信时保守标记「同步中」，由汇聚器幂等核查，绝不静默宣称已同步
+          hist_pending = (not detect_ok) or pending > 0
+          print(f"[V33 历史同步守门] 待汇聚分省产物 {pending} 个，检测正常={detect_ok}，hist_pending={hist_pending}")
           go = os.environ.get("GITHUB_OUTPUT")
           if go:
               with open(go, "a", encoding="utf-8") as f:
