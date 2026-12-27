@@ -8,17 +8,17 @@
    "show": "2026-12-27 20:38:43",
    "done_hms": "20:38:43",
    "today": "2026-12-27",
-   "today_rounds": 9,
+   "today_rounds": 8,
    "scope": "today",
-   "changed": true,
+   "changed": false,
    "add": 222,
-   "del": 666,
+   "del": 665,
    "mod": 4897,
    "rst": 208,
    "samples": [
-    "全网(全国)：腾讯会员轻享版（促销版）",
     "福建：校园月享25元优惠（48个月）2档",
-    "山东：用190元模组延续12个月，每月享融合礼包"
+    "山东：用190元模组延续12个月，每月享融合礼包",
+    "山东：移动车主秘书联名会员协议包"
    ]
   },
   {
@@ -75,7 +75,7 @@
    "scope": "today",
    "changed": true,
    "add": 21,
-   "del": 14,
+   "del": 13,
    "mod": 271,
    "rst": 19,
    "samples": [
@@ -85,8 +85,8 @@
    ]
   }
  ],
- "hist_pending": false,
- "hist_pending_count": 0,
+ "hist_pending": true,
+ "hist_pending_count": 132,
  "henan_verify": false,
  "henan_sites": []
 }
