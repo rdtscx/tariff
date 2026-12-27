@@ -332,7 +332,16 @@ def main():
     ap.add_argument("--wait", type=int, default=0,
                     help="等待态最长轮询秒数：GitHub schedule 会被延迟/跳过，"
                          "运行内短轮询可在最后一批任务完成时立即汇总")
+    ap.add_argument("--check-pending", action="store_true",
+                    help="只读：输出待汇聚产物 JSON（供抓取状态同步守门），不下载不提交")
     args = ap.parse_args()
+    if args.check_pending:
+        arts = pending()
+        rounds = sorted({k for a in arts if (k := artifact_round(a)) is not None})
+        print(json.dumps({"pending": len(arts), "rounds": rounds,
+                          "latest_created_at": max((a["created_at"] for a in arts), default="")},
+                         ensure_ascii=False))
+        return 0
     deadline = time.time() + args.budget
     wait_until = time.time() + max(0, min(args.wait, args.budget - 60))
     total, failed = 0, 0

@@ -42,9 +42,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
       - name: 汇总四站状态并提交
+        id: status
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARIFF_CROSS_TOKEN: ${{ secrets.TARIFF_CROSS_TOKEN }}
         run: |
           set -e
           python3 - <<'PY'
@@ -52,6 +58,8 @@ jobs:
           import datetime
           import json
           import os
+          import subprocess
+          import sys
           import time
           import urllib.request
 
@@ -199,7 +207,30 @@ jobs:
                   "samples": samples[:3],
               })
 
-          payload = json.dumps({"sites": sites}, ensure_ascii=False, indent=1)
+          # __V33_HIST_SYNC_GUARD：抓取状态与变化历史同源校验。
+          # 分省产物只有被 prov-commit-worker 汇聚后才写入 history.json；
+          # 若五仓仍有未汇聚 artifact，说明变化历史必然落后于当前抓取状态，
+          # 输出 hist_pending 并立即补派发汇聚器，杜绝「状态已更新、历史停在旧版」。
+          cross = os.environ.get("TARIFF_CROSS_TOKEN") or TOKEN
+          pending = 0
+          try:
+              pr = subprocess.run(
+                  [sys.executable, "scripts/prov_commit_worker.py", "--check-pending"],
+                  env={**os.environ, "GH_TOKEN": cross},
+                  capture_output=True, text=True, timeout=90, check=True)
+              line = (pr.stdout or "").strip().splitlines()[-1]
+              pending = int(json.loads(line).get("pending") or 0)
+          except Exception as exc:  # 检测失败不阻断状态汇总，仍由定时看门狗兜底
+              print(f"[warn] 待汇聚产物检测失败 {exc}")
+          hist_pending = pending > 0
+          print(f"[V33 历史同步守门] 待汇聚分省产物 {pending} 个，hist_pending={hist_pending}")
+          go = os.environ.get("GITHUB_OUTPUT")
+          if go:
+              with open(go, "a", encoding="utf-8") as f:
+                  f.write("hist_pending=%d\n" % (1 if hist_pending else 0))
+
+          payload = json.dumps({"sites": sites, "hist_pending": hist_pending,
+                                "hist_pending_count": pending}, ensure_ascii=False, indent=1)
           print(payload)
 
           path = "data/fetch_status.json"
@@ -242,6 +273,30 @@ jobs:
                       body.pop("sha", None)
                   time.sleep(1 + attempt * 0.8)
           PY
+
+      - name: 变化历史同步守门（有未汇聚产物立即补派发汇聚器）
+        if: steps.status.outputs.hist_pending == '1'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          WF=prov-commit-worker.yml
+          PENDING=$(curl -fsSL --max-time 30 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/${WF}/runs?per_page=5" \
+            | jq '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued" or .status == "waiting")] | length' 2>/dev/null || echo 1)
+          if [ "${PENDING:-1}" = "0" ]; then
+            curl -fsS --max-time 30 -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "Content-Type: application/json" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/${WF}/dispatches" \
+              -d '{"ref":"main"}' >/dev/null \
+              && echo "已触发 Province Commit Worker 追平变化历史" || echo "汇聚器派发失败，等待定时兜底"
+          else
+            echo "汇聚器已有 ${PENDING} 个运行，等待其汇总入库"
+          fi
 
       - name: 触发变化历史小包同步
         # 抓取状态是每轮抓取的统一收尾节拍；此处再补一枪，确保即使 build 侧的

@@ -44,9 +44,10 @@ def gate_run(path):
     return ""
 
 
-def simulate(run, force, age, since):
+def simulate(run, force, age, since, dispatch_rc=0):
     """把 gate 脚本里的外部依赖替换成可控输入，真实执行 bash 并返回 skip 值。"""
     s = run.replace("${{ github.event.inputs.force }}", "true" if force else "false")
+    s = s.replace("${{ secrets.TARIFF_CROSS_TOKEN }}", "stub-token")
     s = re.sub(r'          U=\$\(curl .*?\|\| true\)\n', '          U="fake"\n', s, flags=re.S)
     s = re.sub(r'^\s*AGE=99999\s*$', '          AGE=%d' % age, s, flags=re.M)
     s = re.sub(r'^\s*if \[ -n "\$U" \]; then AGE=.*$', '', s, flags=re.M)
@@ -54,9 +55,14 @@ def simulate(run, force, age, since):
     with tempfile.TemporaryDirectory() as td:
         out = os.path.join(td, "out")
         sh = os.path.join(td, "gate.sh")
+        # V33 起闸门通过跨仓分工派发器判定分省链路；离线模拟时提供可控桩，
+        # 避免真实调用跨仓 API，专注校验 force/节拍/新鲜度与派发失败组合。
+        os.makedirs(os.path.join(td, "scripts"), exist_ok=True)
+        with open(os.path.join(td, "scripts", "heavy_dispatch.py"), "w", encoding="utf-8") as f:
+            f.write("import sys\nsys.exit(%d)\n" % dispatch_rc)
         open(sh, "w", encoding="utf-8").write(s + "\n")
         env = dict(os.environ, GITHUB_OUTPUT=out, GITHUB_REPOSITORY="rdtscx/tariff")
-        p = subprocess.run(["bash", "-e", sh], env=env, capture_output=True, text=True)
+        p = subprocess.run(["bash", "-e", sh], cwd=td, env=env, capture_output=True, text=True)
         val = ""
         if os.path.exists(out):
             m = re.search(r"skip=(\S+)", open(out, encoding="utf-8").read())
@@ -83,17 +89,21 @@ def main():
               conds)
 
         # 组合矩阵：force / age(秒) / since(秒) → 期望 skip
+        # 组合矩阵：force / age(秒) / since(秒) → 期望 skip。
+        # V33：分省链路由跨仓派发器保证，数据陈旧不再代表分省链路停摆；
+        # 只有派发器返回 2（失败）才退回整站全量兜底。
         cases = [
-            ("force+窗口外+新鲜", True, 600, 6000, ""),
-            ("force+窗口外+陈旧", True, 20000, 6000, ""),
-            ("force+窗口内+新鲜", True, 600, 1200, ""),
-            ("非窗口+新鲜", False, 600, 6000, "1"),
-            ("非窗口+陈旧", False, 20000, 6000, "1"),
-            ("窗口内+新鲜", False, 600, 1200, "1"),
-            ("窗口内+陈旧", False, 20000, 1200, ""),
+            ("force+窗口外+新鲜", True, 600, 6000, "", 0),
+            ("force+窗口外+陈旧", True, 20000, 6000, "", 0),
+            ("force+窗口内+新鲜", True, 600, 1200, "", 0),
+            ("非窗口+新鲜", False, 600, 6000, "1", 0),
+            ("非窗口+陈旧", False, 20000, 6000, "1", 0),
+            ("窗口内+新鲜", False, 600, 1200, "1", 0),
+            ("窗口内+陈旧", False, 20000, 1200, "1", 0),
+            ("窗口内+派发失败兜底", False, 20000, 1200, "", 2),
         ]
-        for label, force, age, since, want in cases:
-            rc, got, stdout = simulate(run, force, age, since)
+        for label, force, age, since, want, drc in cases:
+            rc, got, stdout = simulate(run, force, age, since, dispatch_rc=drc)
             check(fn + " " + label, rc == 0 and got == want,
                   "rc=%s skip=%r want=%r log=%r" % (rc, got, want, stdout[-200:]))
             if force:

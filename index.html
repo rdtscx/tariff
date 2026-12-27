@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-fw-hash="3ea7be2e" data-bundle-hash="92cbe5cb" data-theme="light" data-op="mobile">
+<html lang="zh-CN" data-fw-hash="7bbca104" data-bundle-hash="92cbe5cb" data-theme="light" data-op="mobile">
 <head>
 <script src="url-lock.js"></script>
 <script>
@@ -812,6 +812,7 @@ body{
 
 /* 四站抓取状态 */
 .stlist{display:flex;flex-direction:column;gap:9px}
+.st-note{border:1px solid var(--bd2);background:var(--glass2);color:var(--tx2);border-radius:var(--r2);padding:9px 12px;font-size:12.5px;line-height:1.5}
 .strow{border:1px solid var(--bd);background:var(--glass);border-radius:var(--r2);padding:12px 14px}
 .st-hd{display:flex;align-items:center;gap:8px;min-width:0}
 .st-n{font-size:13.5px;font-weight:700;letter-spacing:-.2px}
@@ -1774,7 +1775,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
             <li><b>更新方式：</b>自动定时抓取比对，有变化即刷新本页</li>
             <li><b>数据口径：</b>以官网「适用地区」「适用范围」字段为准</li>
             <li><b>免责声明：</b>办理业务请以营业厅 / 官方客服信息为准</li>
-            <li><b>版本号：</b><span id="fwHash">3ea7be2e</span></li>
+            <li><b>版本号：</b><span id="fwHash">7bbca104</span></li>
           </ul>
         </div>
       </div>
@@ -6565,7 +6566,12 @@ function stRender(){
   var list = (ST.last && ST.last.sites) || [];
   if(!list.length){ box.innerHTML = '<div class="ldts">暂无状态数据</div>'; return; }
   var now = Date.now();
-  box.innerHTML = list.map(function(s){
+  /* __V33_HIST_SYNC_GUARD：有未汇聚分省产物时明确提示「变化历史同步中」，
+     不让抓取状态先宣称已更新而用户看到旧版历史时误以为故障。汇聚完成后
+     hist_pending 归零，prefetchStatus 会重新拉取四站历史自动追平。 */
+  var syncNote = (ST.last && ST.last.hist_pending)
+    ? '<div class="st-note">变化历史正在汇总入库，稍后刷新即可看到本轮记录</div>' : '';
+  box.innerHTML = syncNote + list.map(function(s){
     /* __V23_STATUS_TZ：utc 为归一化 UTC epoch 秒，避免口径漂移导致 age 失真 */
     var t = (s && typeof s.utc === "number") ? s.utc * 1000 : stParse(s.fetch), age = now - t;
     var p = (ST.progress && ST.progress.sites && ST.progress.sites[s.key]) || null;
@@ -6863,7 +6869,8 @@ function prefetchStatus(force){
         ST.last = j;
         /* 抓取时间变了就说明有新的一轮：后台把四站当日变动与详情重新取一遍，
            数据没变则跳过，避免每 5 分钟白下载几 MB。 */
-        var sig = j.sites.map(function(x){ return (x.key || "") + ":" + (x.fetch || ""); }).join("|");
+        var sig = j.sites.map(function(x){ return (x.key || "") + ":" + (x.fetch || ""); }).join("|")
+          + "|hist:" + (j.hist_pending ? "1" : "0");
         if(sig && sig !== ST_SIG){
           ST_SIG = sig;
           try{ localStorage.setItem("stSig.v1", sig); }catch(e){}

@@ -111,12 +111,14 @@ class TestProvWorkflows(unittest.TestCase):
         self.assertIn("set -eo pipefail", EXPECTED["prov-telecom-beijing.yml"])
 
     def test_07_legacy_full_build_stands_down(self):
-        """四家整站工作流在分散链路正常时必须让位，避免整目录覆盖。"""
-        for f, op in (("mobile-build.yml", "移动"), ("unicom-build.yml", "联通"),
-                      ("telecom-build.yml", "电信"), ("gb-build.yml", "广电")):
+        """四家整站工作流在 V33 跨仓分省编排正常时必须让位，避免整目录覆盖。"""
+        for f, site in (("mobile-build.yml", "mobile"), ("unicom-build.yml", "unicom"),
+                        ("telecom-build.yml", "telecom"), ("gb-build.yml", "gb")):
             s = read(os.path.join(WF, f))
-            self.assertIn("分省分散抓取接管检测", s, f)
-            self.assertIn('startswith("分省抓取 · %s")' % op, s, f)
+            # V33：分省任务全在加速仓，旧主仓 PROV_OK 判定会把正常链路误判成
+            # 停摆，退回不写变化历史的整站兜底，必须彻底移除。
+            self.assertIn("heavy_dispatch.py --site %s" % site, s, f)
+            self.assertNotIn("PROV_OK=$(curl", s, f)
         wd = read(os.path.join(WF, "build-watchdog.yml"))
         self.assertIn('startswith("分省抓取")', wd)
         self.assertIn("Province Commit Worker", wd)

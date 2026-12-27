@@ -36,9 +36,9 @@ EXPECTED_CRON = "0 */2 * * *"
 
 # 归类：类别 → (说明, 文件名列表/匹配)
 CATEGORIES = [
-    ("A 四站整站兜底节拍 + V32 繁重分工编排", "每日 12 回，北京 0/2/4/.../22 整点；整点按 lane 并行派发繁重板块（boost），分散链路停摆时才全量抓取",
+    ("A 四站整站兜底节拍 + V33 全站点跨仓编排", "每日 12 回，北京 0/2/4/.../22 整点；整点由启动脚本按 lane 全量派发分省任务（繁重 boost），仅派发失败才全量兜底",
      list(FETCH_WORKFLOWS)),
-    ("A2 分省分散抓取", "129 个独立任务；轻板块由四站点加速仓库错峰定时，繁重板块移交四站启动脚本整点并行派发，主仓库仅保留手动兜底",
+    ("A2 分省分散抓取", "129 个独立任务；四站点加速仓库各自执行，繁重板块由四站启动脚本整点 boost 派发，加速仓 cron 为冗余，主仓库仅保留手动兜底",
      PROV_FILES),
     ("A3 分省产物汇聚提交", "每 8 分钟探测，唯一串行消费者；等齐一轮并行任务后一次总结提交并派发省份包同步",
      ["prov-commit-worker.yml"]),
@@ -180,7 +180,20 @@ def main():
             src = open(os.path.join(WF_DIR, f), encoding="utf-8").read()
             site = f.split("-")[0]
             if "heavy_dispatch.py --site %s" % site not in src:
-                errors.append("%s 未接入 V32 繁重分工派发器" % f)
+                errors.append("%s 未接入 V33 全站点分工派发器" % f)
+            if "PROV_OK=$(curl" in src:
+                errors.append("%s 仍用主仓 PROV_OK 误判跨仓分省链路（会退回不写历史的整站兜底）" % f)
+            if "secrets.TARIFF_CROSS_TOKEN" not in src or "-eq 2" not in src:
+                errors.append("%s 缺跨仓令牌或失败兜底退出码" % f)
+        # V33 变化历史同步守门：抓取状态与历史汇聚产物必须绑定
+        fs = open(os.path.join(WF_DIR, "fetch-status.yml"), encoding="utf-8").read()
+        for token in ("--check-pending", "hist_pending",
+                      "变化历史同步守门", "WF=prov-commit-worker.yml"):
+            if token not in fs:
+                errors.append("fetch-status.yml 缺 V33 历史同步守门要素：%s" % token)
+        idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+        if "ST.last.hist_pending" not in idx or '|hist:"' not in idx:
+            errors.append("index.html 缺 V33 变化历史同步提示与刷新签名")
         for site in ("mobile", "unicom", "telecom", "gb"):
             s = (hplan.get("sites") or {}).get(site) or {}
             heavy = s.get("heavy") or []

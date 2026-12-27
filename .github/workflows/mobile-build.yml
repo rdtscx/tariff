@@ -93,35 +93,22 @@ jobs:
           else
             echo "=== 节拍校验通过：距最近北京时间 0/2/4/6/8/10/12/14/16/18/20/22 整点 $((SINCE/60)) 分钟 ==="
           fi
-          # ── 分省分散抓取接管检测 ──
-          # prov-mobile-*.yml 已按 0~31 分钟错峰接管全部 32 个板块；整站全量
-          # 抓取降级为「分散链路停摆时的兜底」。若两者并行，整站提交会用
-          # 启动时 checkout 的旧副本覆盖分省任务刚抓到的数据（整目录替换），
-          # 故分散链路正常时本轮直接跳过全量抓取。force=true 仍可强制全量。
+          # ── V33 跨仓分省链路整点总编排（替代旧主仓 PROV_OK 判定）──
+          # 分省任务全部在四个加速仓执行，主仓近 100 次运行里已无 prov-* 记录；
+          # 旧版按主仓 PROV_OK 判定会误判链路停摆，退回整站全量兜底，而整站
+          # 兜底不写变化历史 → 抓取状态已更新、变化历史停在旧轮次。
+          # 现直接以 heavy_dispatch.py 结果为准：rc=0 全站点（繁重 boost +
+          # 轻量）已在加速仓整点起跑，跳过整站全量；rc=2 派发失败才兜底。
           if [ "${{ github.event.inputs.force }}" != "true" ]; then
-            PROV_OK=$(curl -fsSL --max-time 30 \
-              -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs?per_page=100" \
-              | jq '[.workflow_runs[] | select(.name | startswith("分省抓取 · 移动"))] | length' 2>/dev/null || echo 0)
-            if [ "${PROV_OK:-0}" -ge 8 ]; then
-              echo "分省分散抓取链路正常（近 100 次运行中移动分省任务 ${PROV_OK} 个），进入 V32 繁重板块自动分工编排"
-              # ── V32 繁重板块自动分工编排 ──
-              # 按实测耗时动态识别繁重板块，整点即刻按 lane 并行派发到对应
-              # 加速仓（boost=true：分类并发 5→8、截止 1200→1800s），不再
-              # 等待 0~32 分钟错峰；轻板块仍由加速仓 cron 错峰执行。
-              # 退出码 2 表示跨仓派发失败，退回整站全量兜底，防止停更。
-              HD_RC=0
-              GH_TOKEN="${{ secrets.TARIFF_CROSS_TOKEN }}" \
-                python3 scripts/heavy_dispatch.py --site mobile || HD_RC=$?
-              if [ "$HD_RC" -eq 2 ]; then
-                echo "::warning::V32 分工派发失败，整站链路兜底执行全量抓取"
-              else
-                echo "V32 繁重板块分工已编排，整站全量抓取本轮跳过"
-                exit 0
-              fi
+            HD_RC=0
+            GH_TOKEN="${{ secrets.TARIFF_CROSS_TOKEN }}" \
+              python3 scripts/heavy_dispatch.py --site mobile || HD_RC=$?
+            if [ "$HD_RC" -eq 2 ]; then
+              echo "::warning::V33 跨仓分工派发失败，整站链路兜底执行全量抓取"
+            else
+              echo "V33 全站点分省编排已下发（跨仓幂等），整站全量抓取本轮跳过"
+              exit 0
             fi
-            echo "分省任务近 100 次运行中仅 ${PROV_OK:-0} 个，整站链路兜底执行全量抓取"
           fi
           cd pipelines/mobile
           # ── 抓取模式 ──
