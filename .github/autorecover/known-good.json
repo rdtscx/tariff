@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-27T21:50:16Z",
+  "updated": "2026-12-27T21:52:18Z",
   "files": {
     "data/latest.json": {
       "sha": "f398a8bcaaa6b39173c92de62789897485fd1ece",
@@ -15,7 +15,7 @@
       "commit": "648dd1b96aea2040eb5ef28964c8bbef90eb36df"
     },
     "lt/data/latest.json": {
-      "sha": "ccafc6a36ced04e632db26b3bef4e1f7f06e3825",
+      "sha": "2e8e21041b473fdbce32a688a87a6948ae89a562",
       "size": 8325,
       "metrics": {
         "size": 8325,
@@ -23,11 +23,11 @@
         "prov_total": 52473.0,
         "quanguo_total": 6645.0
       },
-      "at": "2026-12-27T20:41:59Z",
-      "commit": "648dd1b96aea2040eb5ef28964c8bbef90eb36df"
+      "at": "2026-12-27T21:52:18Z",
+      "commit": "c9c5ea7b3c84cb4d43c9eebbcc2a858878c0478b"
     },
     "dx/data/latest.json": {
-      "sha": "80d4295a89e82ac328a2bc4958a537b216819240",
+      "sha": "65435e0d077460daa4c5000c794158dcbf8c0963",
       "size": 7279,
       "metrics": {
         "size": 7279,
@@ -35,8 +35,8 @@
         "prov_total": 26994.0,
         "quanguo_total": 384.0
       },
-      "at": "2026-12-27T20:41:59Z",
-      "commit": "648dd1b96aea2040eb5ef28964c8bbef90eb36df"
+      "at": "2026-12-27T21:52:18Z",
+      "commit": "c9c5ea7b3c84cb4d43c9eebbcc2a858878c0478b"
     },
     "gd/data/latest.json": {
       "sha": "0c9cc1daa0624fcd72a2fd0835b0ac807d47ba99",
@@ -110,15 +110,15 @@
       "commit": "69cbbd0c0908b92695978202a2772fe3ce08ad07"
     },
     "data/ppacks/manifest.json": {
-      "sha": "921114ba8b4e8ecd50d2f95cf9c219791a3e2539",
+      "sha": "38163b7e959857b68dd3f7fe4336d5bc1ccdac0c",
       "size": 3290,
       "metrics": {
         "size": 3290,
         "packs": 32,
         "total": 48139.0
       },
-      "at": "2026-12-27T21:49:00Z",
-      "commit": "f559c5a5c857993e7ea84650e5cbaf8a38a8c35f"
+      "at": "2026-12-27T21:52:18Z",
+      "commit": "c9c5ea7b3c84cb4d43c9eebbcc2a858878c0478b"
     },
     "data/hpacks/manifest.json": {
       "sha": "5fb53d12ea7d9b3eea243e469cc1ef91929e1328",
@@ -304,5 +304,5 @@
       "commit": "6f746131ffde28e83011af2c2a9ead81f612de56"
     }
   },
-  "head": "975c7f91cf0a4c047b491e8a9d92a353cc8fe8a9"
+  "head": "c9c5ea7b3c84cb4d43c9eebbcc2a858878c0478b"
 }
