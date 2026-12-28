@@ -290,6 +290,19 @@ def main():
     if not os.path.isfile(os.path.join(ROOT, "tests", "test_current_fields_v37.py")):
         errors.append("缺 V37 当前字段防复发回归测试")
 
+    # V38 全历史去重守门：同日严格去重 + 跨日仅字段修改允许重合
+    bed = os.path.join(ROOT, "pipelines", "business_event_dedup.py")
+    if not os.path.isfile(bed) or "def dedup_history_events_v38(" not in open(bed, encoding="utf-8").read():
+        errors.append("business_event_dedup.py 缺 V38 去重口径")
+    dhs = open(os.path.join(ROOT, "scripts", "dedup_history_business.py"), encoding="utf-8").read()
+    if "dedup_history_events_v38" not in dhs:
+        errors.append("dedup_history_business.py 未接入 V38 去重")
+    for page in ("index.html", "lt/index.html", "dx/index.html", "gd/index.html"):
+        if "__V38_HIST_DEDUP" not in open(os.path.join(ROOT, page), encoding="utf-8").read():
+            errors.append("%s 缺 V38 全历史去重补丁" % page)
+    if not os.path.isfile(os.path.join(ROOT, "tests", "test_history_dedup_v38.py")):
+        errors.append("缺 V38 全历史去重回归测试")
+
     if args.markdown:
         print("| 工作流 | 类别 | cron(UTC) | 其它触发 |")
         print("|---|---|---|---|")

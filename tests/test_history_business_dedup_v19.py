@@ -266,12 +266,12 @@ with tempfile.TemporaryDirectory() as td:
 
 print("\n=== ④ 生成端 / 自愈 / 工作流 ===")
 bs = rd("scripts/build_site.py")
-check("主站生成端写出前去重", "from business_event_dedup import dedup_history_events" in bs
-      and "history, _dst = dedup_history_events(history)" in bs
-      and bs.index("history, _dst = dedup_history_events(history)") > bs.index("def _write_history_split(")
-      and bs.index("history, _dst = dedup_history_events(history)") < bs.rindex("hist_dir = os.path.join(data_dir, \"hist\")"))
+check("主站生成端写出前去重", "from business_event_dedup import dedup_history_events_v38" in bs
+      and "history, _dst = dedup_history_events_v38(history)" in bs
+      and bs.index("history, _dst = dedup_history_events_v38(history)") > bs.index("def _write_history_split(")
+      and bs.index("history, _dst = dedup_history_events_v38(history)") < bs.rindex("hist_dir = os.path.join(data_dir, \"hist\")"))
 pc = rd("pipelines/pipeline_common.py")
-check("子站共用写出口去重", "history, _dst = dedup_history_events(history)" in pc
+check("子站共用写出口去重", "history, _dst = dedup_history_events_v38(history)" in pc
       and "os.replace(hp + \".tmp\", hp)" in pc)
 check("三子站均调用 split_history", all(
     "split_history(out_dir)" in rd("pipelines/%s_pipeline.py" % x)

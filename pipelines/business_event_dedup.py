@@ -140,6 +140,110 @@ def dedup_history_events(history, drop_empty=True, window_seconds=DEDUP_WINDOW):
     return out, stats
 
 
+def event_signature(blk, t, name):
+    """V38 事件内容签名：该业务在指定标签下的全部关联载荷（不含业务名列表）。
+
+    用于判定「跨天内容是否完全相同」：日期、详情快照、涉及省份等任一不同都会
+    产生不同签名，视为新一轮真实变化；完全一致则判为重放重复。
+    """
+    parts = []
+    pref = t + "_"
+    for k in sorted(blk):
+        if not k.startswith(pref) or k == t + "_names":
+            continue
+        v = blk[k]
+        if isinstance(v, dict):
+            if name in v:
+                parts.append([k, v[name]])
+        elif isinstance(v, list):
+            hits = [x for x in v if (isinstance(x, str) and x == name)
+                    or (isinstance(x, dict) and (x.get("name") or x.get("title")) == name)]
+            if hits:
+                parts.append([k, hits])
+    return json.dumps(parts, ensure_ascii=False, sort_keys=True, default=str)
+
+
+def dedup_history_events_v38(history, drop_empty=True):
+    """V38 全历史去重，三条规则（四站、全部业务与套餐类型适用）：
+
+      1. 非同一天：仅允许「字段修改」(modified) 重合，跨天允许反复调整字段；
+      2. 同一天：任何标签下内容/名称相同的事件绝不发两遍或多遍；
+      3. 跨天非修改类（added / removed / restored）：按事件内容签名去重，
+         只有内容完全相同才判重复重放；真实再次上架/下架（日期或详情不同）保留。
+
+    与前端 histDedupEvents 完全同口径，按 ts 升序遍历保证「首次保留」。
+    """
+    recs = [r for r in (history or []) if isinstance(r, dict)]
+    recs.sort(key=lambda r: str(r.get("ts") or ""))
+    seen_day = set()          # (sec, t, name, day) 同日严格去重
+    seen_content = {}         # (sec, t, name) -> {签名}，跨天非修改类按内容去重
+    out = []
+    stats = {"records": len(recs), "changed_records": 0,
+             "removed_events": 0, "dropped_records": 0,
+             "same_day_duplicates": 0, "cross_day_duplicates": 0}
+    for rec in recs:
+        ts = str(rec.get("ts") or "")
+        day = ts[:10]
+        rec2 = dict(rec)
+        changed = False
+        for sec, blk in list(rec.items()):
+            if sec in SKIP_SECTIONS or not isinstance(blk, dict):
+                continue
+            blk2 = json.loads(json.dumps(blk, ensure_ascii=False))
+            rec2[sec] = blk2
+            for t in TYPES:
+                names = blk2.get(t + "_names")
+                if t in blk2 and isinstance(blk2[t], (int, float)):
+                    want = len(names) if isinstance(names, list) else 0
+                    if blk2[t] != want:
+                        blk2[t] = want
+                        changed = True
+                if not isinstance(names, list) or not names:
+                    continue
+                keep, local, drop_payload = [], set(), set()
+                for n in names:
+                    if n in local:
+                        stats["removed_events"] += 1
+                        stats["same_day_duplicates"] += 1
+                        continue
+                    dk = (sec, t, n, day)
+                    if dk in seen_day:
+                        drop_payload.add(n)
+                        stats["removed_events"] += 1
+                        stats["same_day_duplicates"] += 1
+                        continue
+                    ck = (sec, t, n)
+                    sig = event_signature(blk2, t, n)
+                    if t != "modified" and sig in seen_content.get(ck, ()):
+                        drop_payload.add(n)
+                        stats["removed_events"] += 1
+                        stats["cross_day_duplicates"] += 1
+                        continue
+                    local.add(n)
+                    seen_day.add(dk)
+                    seen_content.setdefault(ck, set()).add(sig)
+                    keep.append(n)
+                if len(keep) != len(names):
+                    blk2[t + "_names"] = keep
+                    changed = True
+                for n in drop_payload:
+                    _strip_payload(blk2, t, n)
+                if t in blk2 and isinstance(blk2[t], (int, float)) and blk2[t] != len(keep):
+                    blk2[t] = len(keep)
+                    changed = True
+        if changed:
+            stats["changed_records"] += 1
+        alive = any(_block_has_change(v) for k, v in rec2.items()
+                    if k not in SKIP_SECTIONS)
+        keep_note = any(isinstance(v, dict) and v.get("note")
+                        for k, v in rec2.items() if k not in SKIP_SECTIONS)
+        if drop_empty and not alive and not keep_note and not rec2.get("recovered"):
+            stats["dropped_records"] += 1
+            continue
+        out.append(rec2)
+    return out, stats
+
+
 def event_ledger(history):
     """已有历史里的全部业务事件台账（生成端可用于前置过滤）。"""
     led = set()

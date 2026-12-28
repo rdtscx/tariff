@@ -787,8 +787,8 @@ def split_history(data_dir: str, shift_hours: int = 8, fill_dates: bool = True) 
     # __V19_HIST_DEDUP：三个子站共用的历史写出口，写出前按
     # (板块, 标签, 业务名) 全量去重。已下线业务不再于第二轮抓取重复出现，
     # 新增/修改/恢复标签同理；载荷随业务名一起清理，避免摘要与分片不一致。
-    from business_event_dedup import dedup_history_events
-    history, _dst = dedup_history_events(history)
+    from business_event_dedup import dedup_history_events_v38
+    history, _dst = dedup_history_events_v38(history)
     if _dst["removed_events"]:
         with open(hp + ".tmp", "w", encoding="utf-8") as f:
             json.dump(history, f, ensure_ascii=False, separators=(",", ":"))

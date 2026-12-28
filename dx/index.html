@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-fw-hash="02c671d4" data-bundle-hash="92cbe5cb" data-theme="light" data-op="telecom">
+<html lang="zh-CN" data-fw-hash="f7582ec6" data-bundle-hash="92cbe5cb" data-theme="light" data-op="telecom">
 <head>
 <script src="../url-lock.js"></script>
 <script>
@@ -1879,20 +1879,38 @@ function __normItems(arr){
    清理后无变化的整条记录丢弃。
    与后端 pipelines/business_event_dedup.py 口径严格一致，缓存旧数据也生效。 */
 function histDedupEvents(list){
+  /* __V38_HIST_DEDUP：同日严格去重；跨日仅字段修改(modified)允许重合，
+     其余标签按事件内容签名去重，杜绝 27/28 这类整批重放把柱状图刷成同值。 */
   var TYPES = ["added","removed","modified","restored"];
-  var WIN = 86400; /* 24 小时滚动窗口，与后端 DEDUP_WINDOW 一致 */
+  var WIN = 86400; /* 同日/24h 内任何内容相同都不允许发两遍 */
   function tsEpoch(ts){
     var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(ts || ""));
     if(!m){ return 0; }
     return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) / 1000;
   }
+  function sigOf(c, t, n){
+    var parts = [], pref = t + "_";
+    Object.keys(c).sort().forEach(function(pk){
+      if(pk.indexOf(pref) !== 0 || pk === t + "_names"){ return; }
+      var v = c[pk];
+      if(v && typeof v === "object" && !(v instanceof Array)){
+        if(v[n] !== undefined){ parts.push([pk, v[n]]); }
+      }else if(v instanceof Array){
+        var hits = v.filter(function(x){
+          return x === n || (x && typeof x === "object" && (x.name || x.title) === n);
+        });
+        if(hits.length){ parts.push([pk, hits]); }
+      }
+    });
+    return JSON.stringify(parts);
+  }
   var asc = (list || []).slice().sort(function(a,b){
     var x = String(a.ts || ""), y = String(b.ts || "");
     return x < y ? -1 : (x > y ? 1 : 0);
   });
-  var seen = {}, out = [];
+  var seen = {}, seenContent = {}, out = [];
   asc.forEach(function(r){
-    var tsec = tsEpoch(r.ts), alive = false, kept = false;
+    var tsec = tsEpoch(r.ts), day = String(r.ts || "").slice(0, 10), alive = false, kept = false;
     (r.changes || []).forEach(function(c){
       if(c.note){ kept = true; }
       TYPES.forEach(function(t){
@@ -1901,10 +1919,20 @@ function histDedupEvents(list){
         var keep = [], drop = {}, local = {};
         arr.forEach(function(n){
           var key = c.prov + "|" + t + "|" + n;
-          var first = seen[key];
+          var dkey = key + "|" + day;
+          var first = seen[dkey];
           if(local[n]){ /* 同一记录内重复列名，只留第一个，不删载荷 */ }
           else if(first !== undefined && tsec - first <= WIN){ drop[n] = 1; }
-          else { seen[key] = tsec; local[n] = 1; keep.push(n); }
+          else {
+            var sig = sigOf(c, t, n);
+            if(t !== "modified" && seenContent[key] && seenContent[key][sig]){ drop[n] = 1; }
+            else {
+              seen[dkey] = tsec;
+              if(!seenContent[key]){ seenContent[key] = {}; }
+              seenContent[key][sig] = 1;
+              local[n] = 1; keep.push(n);
+            }
+          }
         });
         if(keep.length !== arr.length){
           c[nk] = keep;

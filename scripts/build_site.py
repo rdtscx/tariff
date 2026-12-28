@@ -194,8 +194,8 @@ def _write_history_split(data_dir, history):
     # __V19_HIST_DEDUP：同一业务在同一标签下跨轮只记第一次，写出前统一去重，
     # 避免已下线业务在后续抓取里又被记一次「下架」；载荷随业务名一起清理，
     # 重新拆分时详情分片自然与摘要一致。
-    from business_event_dedup import dedup_history_events  # noqa: E402
-    history, _dst = dedup_history_events(history)
+    from business_event_dedup import dedup_history_events_v38  # noqa: E402
+    history, _dst = dedup_history_events_v38(history)
     if _dst["removed_events"]:
         print("  [业务事件去重] 抑制重复业务 %d 项（受影响记录 %d，删空记录 %d）"
               % (_dst["removed_events"], _dst["changed_records"], _dst["dropped_records"]))

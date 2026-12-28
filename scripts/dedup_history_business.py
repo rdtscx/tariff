@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "pipelines"))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
-from business_event_dedup import (TYPES, dedup_history_events,
+from business_event_dedup import (TYPES, dedup_history_events_v38,
                                   strip_events_from_shard)  # noqa: E402
 from site_compact import unpack_shard, pack_shard  # noqa: E402
 
@@ -90,10 +90,10 @@ def process_site(site, apply=False, verbose=False):
         print("[%s] history.json 不可读，跳过" % site)
         return {"removed_events": 0, "changed_records": 0, "dropped_records": 0,
                 "shard_removed": 0}
-    out, st = dedup_history_events(hist)
+    out, st = dedup_history_events_v38(hist)
     # 二次收敛：历史里还有「计数与业务名条数不符」的遗留记录，第一轮只改
     # 计数时也可能刚被清理，这里再过一遍保证一次调用后完全幂等。
-    out2, st2 = dedup_history_events(out)
+    out2, st2 = dedup_history_events_v38(out)
     for k in ("changed_records", "removed_events", "dropped_records"):
         st[k] += st2[k]
     out = out2
