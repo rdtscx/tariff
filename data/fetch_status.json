@@ -66,27 +66,29 @@
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-28 14:26:00",
-   "utc": 1798467960,
-   "show": "2026-12-28 22:26:00",
-   "done_hms": "22:26:00",
+   "fetch": "2026-12-28 14:39:54",
+   "utc": 1798468794,
+   "show": "2026-12-28 22:39:54",
+   "done_hms": "22:39:54",
    "today": "2026-12-28",
-   "today_rounds": 10,
+   "today_rounds": 11,
    "scope": "today",
-   "changed": false,
+   "changed": true,
    "add": 3,
    "del": 2,
-   "mod": 476,
+   "mod": 480,
    "rst": 2,
    "samples": [
+    "黑龙江：2020合+99（200M）-多CM",
     "河北：存量用户回馈50GB流量包（12个月）",
-    "湖北：存量用户回馈30GB流量包（单次）",
-    "辽宁：辽宁广电畅游卡（标准版）"
+    "湖北：存量用户回馈30GB流量包（单次）"
    ]
   }
  ],
  "hist_pending": true,
- "hist_pending_count": 207,
- "henan_verify": false,
- "henan_sites": []
+ "hist_pending_count": 129,
+ "henan_verify": true,
+ "henan_sites": [
+  "telecom"
+ ]
 }
