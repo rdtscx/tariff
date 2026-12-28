@@ -1,8 +1,8 @@
 {
  "site": "telecom",
- "ts": "2026-12-28 10:21:30",
- "round": 249785,
- "baseline_count": 751,
+ "ts": "2026-12-28 12:57:13",
+ "round": 249786,
+ "baseline_count": 850,
  "suspect": {
   "removed": [],
   "added": [
@@ -20,6 +20,7 @@
    "5G畅享套餐-59元（202605）",
    "5G畅享套餐-79元（202605）",
    "5G畅享套餐-99元（202605）",
+   "FTTR全光WiFi权益包",
    "优品影视专享包",
    "包月语音包150元",
    "天翼畅享-新嗨卡徽标49元档-202407",
@@ -33,7 +34,6 @@
    "智家-智9套餐",
    "智能亲情卡权益包",
    "第二路电视宽带-20元-500M",
-   "终端合约-139礼包权益-202409",
    "终端合约-169礼包权益-202409",
    "终端合约-199礼包权益-202409"
   ]
@@ -41,9 +41,9 @@
  "event": {
   "site": "telecom",
   "status": "pending",
-  "detected_at": "2026-12-28 18:37:12",
-  "ts": "2026-12-28 10:21:30",
-  "round": 249785,
+  "detected_at": "2026-12-28 22:25:54",
+  "ts": "2026-12-28 12:57:13",
+  "round": 249786,
   "eval": {
    "scope": "henan",
    "triggered": true,
@@ -51,24 +51,24 @@
     "on>=100",
     "total>=150&ratio>=6%"
    ],
-   "added": 182,
+   "added": 183,
    "removed": 0,
    "restored": 0,
    "modified": 9,
    "off": 0,
-   "on": 182,
-   "total": 182,
-   "baseline_count": 751,
-   "ratio": 0.2423
+   "on": 183,
+   "total": 183,
+   "baseline_count": 850,
+   "ratio": 0.2153
   },
-  "baseline_count": 751,
+  "baseline_count": 850,
   "suspect_counts": {
    "removed": 0,
    "added": 30
   },
   "suspect_digest": {
    "removed": "e3b0c44298fc1c14",
-   "added": "b6d509956dfae510"
+   "added": "6f05149a91f3fb23"
   }
  }
 }
