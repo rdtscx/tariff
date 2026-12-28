@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "last_run": "2026-12-28T15:23:36Z",
-  "last_run_epoch": 1798471416.210912,
+  "last_run": "2026-12-28T15:32:00Z",
+  "last_run_epoch": 1798471920.3838606,
   "last_deep": 1798471416.210912,
-  "head": "8cecd08d92d483c2adb5a285d13fcc00ce860e9e",
+  "head": "49c14d1c9836c6839e890f44c91cf7715f962ccb",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
     "rebuild_pages:pages": 1798468298.5205078,
@@ -17,29 +17,8 @@
     "repair:dx/data/history.json": 1798471416.210912,
     "repair:gd/data/history.json": 1798468872.8286188
   },
-  "actions": [
-    {
-      "key": "repair:dx/data/history.json",
-      "kind": "repair",
-      "target": "dx/data/history.json",
-      "level": "critical",
-      "why": "size 由 5347279 骤降至 1124936（相对已知良好基线）",
-      "ok": true,
-      "detail": "已还原（commit 5e66f702fa）"
-    },
-    {
-      "key": "repair:commit",
-      "kind": "repair_commit",
-      "target": "1",
-      "level": "critical",
-      "why": "",
-      "ok": true,
-      "detail": "commit 5e66f702fa"
-    }
-  ],
+  "actions": [],
   "unresolved": [],
   "errors": [],
-  "files_bad": {
-    "dx/data/history.json": "size 由 5347279 骤降至 1124936（相对已知良好基线）"
-  }
+  "files_bad": {}
 }
