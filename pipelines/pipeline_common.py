@@ -459,16 +459,26 @@ def modified_details_for(pmap, mods, limit=60):
 # 判据：单板块 (新增+下架) / 基线总量 超过阈值 → 认定是采样抖动而非真实变动。
 # 用 `or` 而非 getenv 默认值：前者对「变量被设为空串」同样生效
 # （workflow 里 ${{ vars.X }} 未配置时展开为空串，会把默认值顶掉）
-NOISE_RATIO = float(os.getenv("NOISE_RATIO") or "0.3")     # 变化率阈值 30%
+NOISE_RATIO = float(os.getenv("NOISE_RATIO") or "0.3")     # 变化率阈值 30%（仅 FULL_FETCH=0 时启用）
 NOISE_MIN_ABS = int(os.getenv("NOISE_MIN_ABS") or "50")    # 绝对条数门槛（小额变化不误伤）
+# ★ V39 强制全量抓取：默认开启，任何一轮都不再因「增删比例超阈值」而把真实
+#   业务变动当成采样噪声清空。旧护栏的初衷是对抗随机子集接口，但四站现已改为
+#   全目录枚举 + 多轮 UA 轮换收敛（移动 FETCH_ROUNDS>=4、联通 threeLevelName、
+#   电信全板块、广电顶部目录），真实增删必须全部入账。
+#   实测 2026-12-28 电信北京：官网 499 条中 27 条新增、510 条旧记录变动，
+#   变化率 54.7% > 30% 被旧护栏整批抹除，导致官网有、平台搜不到。
+#   仅当显式设置 FULL_FETCH=0 时才回退旧护栏（用于诊断/对照）。
+FULL_FETCH = os.getenv("FULL_FETCH", "1").strip() != "0"
 
 
 def is_sampling_noise(sec_result, base_total):
-    """判断一个板块的变化是否属于采样噪声。
+    """判断一个板块的变化是否属于采样噪声（全量抓取模式恒为 False）。
 
     sec_result: diff_scope 产出的板块字典（含 added/removed/modified）
     base_total: 该板块基线条数
     """
+    if FULL_FETCH:
+        return False
     if not isinstance(sec_result, dict):
         return False
     chg = int(sec_result.get("added", 0) or 0) + int(sec_result.get("removed", 0) or 0)

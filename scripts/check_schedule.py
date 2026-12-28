@@ -14,6 +14,7 @@
   python3 scripts/check_schedule.py --markdown # 仅输出 Markdown 归类表
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -302,6 +303,27 @@ def main():
             errors.append("%s 缺 V38 全历史去重补丁" % page)
     if not os.path.isfile(os.path.join(ROOT, "tests", "test_history_dedup_v38.py")):
         errors.append("缺 V38 全历史去重回归测试")
+
+    # V39 强制全量抓取守门：每次都用全量收敛抓取，禁止噪声护栏抹除真实增删，
+    # 且四站启动脚本节拍必须保持 "0 */2 * * *"
+    pc = os.path.join(ROOT, "pipelines", "pipeline_common.py")
+    pctxt = open(pc, encoding="utf-8").read() if os.path.isfile(pc) else ""
+    if "FULL_FETCH = os.getenv" not in pctxt or "if FULL_FETCH:\n        return False" not in pctxt:
+        errors.append("pipeline_common.py 缺 V39 强制全量开关")
+    ft = open(os.path.join(ROOT, "pipelines", "mobile", "fetcher.py"), encoding="utf-8").read()
+    if not re.search(r'FETCH_ROUNDS\s*=\s*max\(2,', ft) or not re.search(r'CONVERGE_IDLE\s*=\s*max\(2,', ft):
+        errors.append("移动抓取器未启用 V39 多轮收敛全量")
+    for name in ("mobile-build.yml", "unicom-build.yml", "telecom-build.yml", "gb-build.yml"):
+        wtxt = open(os.path.join(WF_DIR, name), encoding="utf-8").read()
+        if "__V39_FULL_FETCH" not in wtxt or '- cron: "0 */2 * * *"' not in wtxt:
+            errors.append("%s 缺 V39 全量标记或节拍被改动" % name)
+    prov_files = [p for p in glob.glob(os.path.join(WF_DIR, "prov-*.yml"))
+                  if os.path.basename(p) not in ("prov-commit-worker.yml", "prov-pack-sync.yml")]
+    for pf in prov_files:
+        if "__V39_FULL_FETCH" not in open(pf, encoding="utf-8").read():
+            errors.append("%s 缺 V39 全量标记" % os.path.basename(pf))
+    if not os.path.isfile(os.path.join(ROOT, "tests", "test_full_fetch_v39.py")):
+        errors.append("缺 V39 强制全量抓取回归测试")
 
     if args.markdown:
         print("| 工作流 | 类别 | cron(UTC) | 其它触发 |")

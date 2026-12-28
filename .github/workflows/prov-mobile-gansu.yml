@@ -74,6 +74,11 @@ jobs:
       - name: 抓取移动 甘肃 单板块快照
         if: steps.gate.outputs.skip != '1'
         env:
+          # __V39_FULL_FETCH：每轮强制全量抓取，禁止噪声护栏抹除真实增删
+          FULL_FETCH: "1"
+          FETCH_ROUNDS: "5"
+          CONVERGE_IDLE: "2"
+          QW_ROUNDS: "5"
           SCRAPE_SECTIONS: "gansu"
           FETCH_WORKERS: "5"
           PROVINCE_WORKERS: "1"

@@ -192,17 +192,20 @@ def _deadline_sleep(seconds):
 # 策略：每轮换一个独立 UA 指纹池抓取，结果取并集，直到【收敛】——
 #   连续 CONVERGE_IDLE 轮都没有带来新条目即停止，不再空转。
 # 这样既保证抓全（有新增就继续），又不会无谓拖长耗时（收敛就停）。
-# 2026-10-19 探测结论：同一分类换 UA 连抓 4 次，条数完全一致（721/721/721/721），
-# 名称集合也完全相同 → 源站返回的是按 IP 固定的集合，多轮并集【无效】。
-# 故默认改回单轮（省一半抓取时间）；仅在确有证据时手动设 FETCH_ROUNDS>1。
-FETCH_ROUNDS = max(1, int(os.getenv("FETCH_ROUNDS") or "1"))          # 常规轮数
-# 连续多少轮无新增判定为收敛
-CONVERGE_IDLE = max(1, int(os.getenv("CONVERGE_IDLE") or "1"))
+# ★ V39 强制全量抓取（2026-12-28 实测证据推翻 2026-10-19 单轮结论）：
+#   同一板块 beijing 用 3 轮 UA 轮换取并集抓到 4284 条，比线上单轮基线 4266
+#   多出 18 条官网真实在售业务（12580惠出行白金会员、12580惠视界乐享版等），
+#   且 OLD_ONLY=0 —— 说明源站确实按 UA/配额返回波动子集，单轮必漏。
+#   因此默认改为多轮收敛：有新增就继续换 UA 抓取，连续 CONVERGE_IDLE 轮
+#   无新增即提前停止，既抓全又不空转；上限 FETCH_ROUNDS 防止单板块跑飞。
+FETCH_ROUNDS = max(2, int(os.getenv("FETCH_ROUNDS") or "5"))          # 常规轮数上限
+# 连续多少轮无新增判定为收敛（至少跑 2 轮，确认子集已稳定）
+CONVERGE_IDLE = max(2, int(os.getenv("CONVERGE_IDLE") or "2"))
 # 多轮之间条数差异超过该比例时告警（源站确实在返回不同子集，仅日志、不拦截）
 ROUND_DIFF_WARN = float(os.getenv("ROUND_DIFF_WARN") or "0.05")
 # 全网资费：源站按省返回不同子集且单轮必漏（实测同一分类两次 2828/2959），
-# 只有全网这一块多抓几轮取并集，其余省份仍单轮，整体耗时只多几分钟。
-QW_ROUNDS = max(1, int(os.getenv("QW_ROUNDS") or "3"))
+# 与各省一样多轮收敛取并集，保证全网口径不漏业务。
+QW_ROUNDS = max(2, int(os.getenv("QW_ROUNDS") or "5"))
 # 空结果重试：源站对个别省的大分类（河南「个人资费/套餐」1600+ 条）会偶发
 # 返回「请求成功但 beans 为空」的确定性空集（同一 IP+UA 配额耗尽时的表现）。
 # 实测连续 6 次抽样出现 1 次空返回；空集若被直接采信，该分类全部基线条目
@@ -531,6 +534,9 @@ def _fetch_board(sec: str, attr: str, code: str, opener, rounds: int = None,
         last_err = None
         # 目标轮数：常规 FETCH_ROUNDS；全网资费按省取子集、单轮必漏，单独多抓几轮
         max_rounds = rounds or FETCH_ROUNDS
+        # 收敛前至少跑 min_rounds 轮：单轮可能偶然与另一 UA 同子集，
+        # 至少两轮无新增才认定该分类已抓全（V39 全量口径）。
+        min_rounds = max(2, min(max_rounds, CONVERGE_IDLE + 1))
         idle = 0
         r = 0
         while r < max_rounds:
@@ -566,7 +572,7 @@ def _fetch_board(sec: str, attr: str, code: str, opener, rounds: int = None,
                 idle = 0
             else:
                 idle += 1
-                if idle >= CONVERGE_IDLE and r + 1 >= FETCH_ROUNDS:
+                if idle >= CONVERGE_IDLE and r + 1 >= min_rounds:
                     break
             r += 1
             if r < max_rounds:

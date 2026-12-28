@@ -111,3 +111,4 @@ jobs:
           python3 scripts/sync_history_full.py --check
           python3 scripts/build_parallel_sources.py --check
           python3 scripts/gen_framework_hash.py --check
+          python3 tests/test_full_fetch_v39.py

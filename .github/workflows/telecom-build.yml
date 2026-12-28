@@ -85,6 +85,8 @@ jobs:
         env:
           # 与联通站同一套小段并行：每批 3 个省份板块并发、批间顺序推进，
           # 把整轮耗时压到约 1/3；源站限流时可调为 1 退回顺序。
+          # __V39_FULL_FETCH：每轮强制全量抓取，禁止噪声护栏抹除真实增删
+          FULL_FETCH: "1"
           TELECOM_SCOPE_WORKERS: "3"
           # 90 分钟整轮硬预算，低于 180 分钟 timeout；到点后未完成板块保留旧数据。
           TELECOM_TOTAL_BUDGET: "5400"

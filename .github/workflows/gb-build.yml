@@ -80,6 +80,8 @@ jobs:
         if: steps.gate.outputs.skip != '1' || github.event.inputs.force == 'true'
         env:
           # 与联通站同一套小段并行：每批 3 个地区板块并发、批间顺序推进。
+          # __V39_FULL_FETCH：每轮强制全量抓取，禁止噪声护栏抹除真实增删
+          FULL_FETCH: "1"
           GB_SCOPE_WORKERS: "3"
           # 70 分钟整轮硬预算，低于 120 分钟 timeout；到点后未完成板块保留旧数据。
           GB_TOTAL_BUDGET: "4200"

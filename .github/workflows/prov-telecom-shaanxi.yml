@@ -74,6 +74,8 @@ jobs:
       - name: 抓取电信 陕西 单板块
         if: steps.gate.outputs.skip != '1'
         env:
+          # __V39_FULL_FETCH：每轮强制全量抓取，禁止噪声护栏抹除真实增删
+          FULL_FETCH: "1"
           TELECOM_SCOPE_WORKERS: "1"
           TELECOM_TOTAL_BUDGET: "1200"
           BOOST: "${{ github.event.inputs.boost }}"
