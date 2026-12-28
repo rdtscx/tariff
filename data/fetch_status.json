@@ -24,10 +24,10 @@
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2026-12-28 09:06:15",
-   "utc": 1798448775,
-   "show": "2026-12-28 17:06:15",
-   "done_hms": "17:06:15",
+   "fetch": "2026-12-28 09:28:06",
+   "utc": 1798450086,
+   "show": "2026-12-28 17:28:06",
+   "done_hms": "17:28:06",
    "today": "2026-12-28",
    "today_rounds": 6,
    "scope": "today",
@@ -45,10 +45,10 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-28 09:06:27",
-   "utc": 1798448787,
-   "show": "2026-12-28 17:06:27",
-   "done_hms": "17:06:27",
+   "fetch": "2026-12-28 09:28:12",
+   "utc": 1798450092,
+   "show": "2026-12-28 17:28:12",
+   "done_hms": "17:28:12",
    "today": "2026-12-28",
    "today_rounds": 7,
    "scope": "today",
@@ -66,10 +66,10 @@
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-28 09:06:31",
-   "utc": 1798448791,
-   "show": "2026-12-28 17:06:31",
-   "done_hms": "17:06:31",
+   "fetch": "2026-12-28 09:28:15",
+   "utc": 1798450095,
+   "show": "2026-12-28 17:28:15",
+   "done_hms": "17:28:15",
    "today": "2026-12-28",
    "today_rounds": 8,
    "scope": "today",
@@ -85,8 +85,8 @@
    ]
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 17,
+ "hist_pending": false,
+ "hist_pending_count": 0,
  "henan_verify": false,
  "henan_sites": []
 }
