@@ -7,19 +7,15 @@
    "utc": 1798471120,
    "show": "2026-12-28 23:18:40",
    "done_hms": "23:18:40",
-   "today": "2026-12-28",
-   "today_rounds": 12,
+   "today": "2026-12-29",
+   "today_rounds": 0,
    "scope": "today",
    "changed": true,
-   "add": 129,
-   "del": 493,
-   "mod": 6247,
-   "rst": 578,
-   "samples": [
-    "全网(全国)：健康宝-优享版(年包)",
-    "山西：升档至129元及以上加赠200GB全国流量24个月",
-    "山西：咪咕视频非会员体验定向流量"
-   ]
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "unicom",
@@ -28,19 +24,15 @@
    "utc": 1798470477,
    "show": "2026-12-28 23:07:57",
    "done_hms": "23:07:57",
-   "today": "2026-12-28",
-   "today_rounds": 8,
+   "today": "2026-12-29",
+   "today_rounds": 0,
    "scope": "today",
    "changed": true,
-   "add": 6,
+   "add": 0,
    "del": 0,
-   "mod": 401,
-   "rst": 15,
-   "samples": [
-    "全网(全国)：影视会员年包",
-    "安徽：全屋Wi-Fi　399元标准版　1AC+3AP（安徽）-次月生效",
-    "河北：0元3G省内大颗粒流量月包-立即生效（河北）(已升级为国内流量)"
-   ]
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "telecom",
@@ -49,19 +41,15 @@
    "utc": 1798469588,
    "show": "2026-12-28 22:53:08",
    "done_hms": "22:53:08",
-   "today": "2026-12-28",
-   "today_rounds": 7,
+   "today": "2026-12-29",
+   "today_rounds": 0,
    "scope": "today",
    "changed": false,
-   "add": 31,
-   "del": 18,
-   "mod": 42,
-   "rst": 167,
-   "samples": [
-    "贵州：19.9元10GB流量月包",
-    "江苏：云享融合139元档礼包",
-    "上海：绿色安全上网移动版（5元/月）"
-   ]
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "gb",
@@ -70,23 +58,19 @@
    "utc": 1798469592,
    "show": "2026-12-28 22:53:12",
    "done_hms": "22:53:12",
-   "today": "2026-12-28",
-   "today_rounds": 10,
+   "today": "2026-12-29",
+   "today_rounds": 0,
    "scope": "today",
    "changed": true,
-   "add": 3,
-   "del": 2,
-   "mod": 518,
-   "rst": 2,
-   "samples": [
-    "湖北：存量用户回馈30GB流量包（单次）",
-    "辽宁：沈阳-DAT-北方云宽带100M（三年）",
-    "吉林：25版高校校园年套餐"
-   ]
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   }
  ],
- "hist_pending": false,
- "hist_pending_count": 0,
+ "hist_pending": true,
+ "hist_pending_count": 41,
  "henan_verify": true,
  "henan_sites": [
   "telecom"
