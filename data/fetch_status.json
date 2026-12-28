@@ -45,10 +45,10 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-28 10:37:12",
-   "utc": 1798454232,
-   "show": "2026-12-28 18:37:12",
-   "done_hms": "18:37:12",
+   "fetch": "2026-12-28 10:40:38",
+   "utc": 1798454438,
+   "show": "2026-12-28 18:40:38",
+   "done_hms": "18:40:38",
    "today": "2026-12-28",
    "today_rounds": 8,
    "scope": "today",
@@ -87,8 +87,6 @@
  ],
  "hist_pending": false,
  "hist_pending_count": 0,
- "henan_verify": true,
- "henan_sites": [
-  "telecom"
- ]
+ "henan_verify": false,
+ "henan_sites": []
 }
