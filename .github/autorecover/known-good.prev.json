@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "updated": "2026-12-28T14:43:02Z",
+  "updated": "2026-12-28T14:56:08Z",
   "files": {
     "data/latest.json": {
-      "sha": "41ec66788f0639357ae2d2b1b44cc6f4c0f07404",
+      "sha": "b980dc01fa4b1a75660191d85ad7a87edf6ccc91",
       "size": 9404,
       "metrics": {
         "size": 9404,
@@ -11,23 +11,23 @@
         "prov_total": 46171.0,
         "quanguo_total": 2889.0
       },
-      "at": "2026-12-28T14:31:38Z",
-      "commit": "29b0d6925e8ae7d2c50d74f79da6c70a76d998e1"
+      "at": "2026-12-28T14:56:08Z",
+      "commit": "892a90be18c1feff9d92014aaaa3fda5aca251af"
     },
     "lt/data/latest.json": {
-      "sha": "272659ac64c5a2d29a0826e90339ab6db19b69fc",
+      "sha": "4767932c142533698c0a742a0cff3c62551c495b",
       "size": 8325,
       "metrics": {
         "size": 8325,
         "sections": 32,
-        "prov_total": 52476.0,
+        "prov_total": 52477.0,
         "quanguo_total": 6645.0
       },
-      "at": "2026-12-28T14:31:38Z",
-      "commit": "29b0d6925e8ae7d2c50d74f79da6c70a76d998e1"
+      "at": "2026-12-28T14:56:08Z",
+      "commit": "892a90be18c1feff9d92014aaaa3fda5aca251af"
     },
     "dx/data/latest.json": {
-      "sha": "d834c9debc74b90f8ba8380276e399726c3f3db8",
+      "sha": "b940ad1bd4ee11f559f06771feb89606a610b5c4",
       "size": 7288,
       "metrics": {
         "size": 7288,
@@ -35,20 +35,20 @@
         "prov_total": 28975.0,
         "quanguo_total": 384.0
       },
-      "at": "2026-12-28T14:43:02Z",
-      "commit": "cea07ef294bec033537f5f52b12b97b525dbc9c1"
+      "at": "2026-12-28T14:56:08Z",
+      "commit": "892a90be18c1feff9d92014aaaa3fda5aca251af"
     },
     "gd/data/latest.json": {
-      "sha": "9e8d6a1076084d298dd30bd973e69ab4b2858ba4",
-      "size": 6140,
+      "sha": "d28e0fa2afedc6050d9e2f8a39a7de69f7f82eca",
+      "size": 6170,
       "metrics": {
-        "size": 6140,
+        "size": 6170,
         "sections": 33,
-        "prov_total": 1903.0,
+        "prov_total": 1906.0,
         "quanguo_total": 143.0
       },
-      "at": "2026-12-28T14:41:12Z",
-      "commit": "226c216e01a5631ce85b580337b51ab576e8a060"
+      "at": "2026-12-28T14:56:08Z",
+      "commit": "892a90be18c1feff9d92014aaaa3fda5aca251af"
     },
     "data/history.json": {
       "sha": "7c42a3c1bb3b04aec07eb9e80ce18fd20a30c3c8",
@@ -132,23 +132,23 @@
       "commit": "29b0d6925e8ae7d2c50d74f79da6c70a76d998e1"
     },
     "data/updates/manifest.json": {
-      "sha": "e509beafafb818d39ec8435697510adee2d126c7",
-      "size": 567285,
+      "sha": "3f7e14604e03c92541c71605d9d2cd898ce45e98",
+      "size": 567322,
       "metrics": {
-        "size": 567285,
+        "size": 567322,
         "packages": 4
       },
-      "at": "2026-12-28T14:31:38Z",
-      "commit": "29b0d6925e8ae7d2c50d74f79da6c70a76d998e1"
+      "at": "2026-12-28T14:56:08Z",
+      "commit": "892a90be18c1feff9d92014aaaa3fda5aca251af"
     },
     "framework.json": {
-      "sha": "96b70c6da23049bb90d1ea6f218650a1d57fc69d",
+      "sha": "5f82ee86fca157f5fcd1f07a17611ede44bd8577",
       "size": 357,
       "metrics": {
         "size": 357
       },
-      "at": "2026-12-28T14:31:38Z",
-      "commit": "29b0d6925e8ae7d2c50d74f79da6c70a76d998e1"
+      "at": "2026-12-28T14:56:08Z",
+      "commit": "892a90be18c1feff9d92014aaaa3fda5aca251af"
     },
     "version.json": {
       "sha": "90db797bb3344f1327850e17e9f34eb22f126da6",
@@ -160,40 +160,40 @@
       "commit": "8f357eeb390ec52c6db55bfe74d257916d3de373"
     },
     "index.html": {
-      "sha": "890777b6ad28e11bbd8d10309c9794905653b33d",
+      "sha": "511d28e67c3375a925e1cb769a5e4c21e3e836f1",
       "size": 446993,
       "metrics": {
         "size": 446993
       },
-      "at": "2026-12-28T14:31:38Z",
-      "commit": "29b0d6925e8ae7d2c50d74f79da6c70a76d998e1"
+      "at": "2026-12-28T14:56:08Z",
+      "commit": "892a90be18c1feff9d92014aaaa3fda5aca251af"
     },
     "lt/index.html": {
-      "sha": "df18e6954dbb12776709a0d46fbe9c2b94a48185",
+      "sha": "2c114be091db29b11aa7aef43e7a504603528771",
       "size": 335031,
       "metrics": {
         "size": 335031
       },
-      "at": "2026-12-28T14:31:38Z",
-      "commit": "29b0d6925e8ae7d2c50d74f79da6c70a76d998e1"
+      "at": "2026-12-28T14:56:08Z",
+      "commit": "892a90be18c1feff9d92014aaaa3fda5aca251af"
     },
     "dx/index.html": {
-      "sha": "297ce6000c0cdedcdb09bbdd5f9e3853b5880484",
+      "sha": "8e79408420a2fbe4e5d83cd9890cde372d1e8b7e",
       "size": 334951,
       "metrics": {
         "size": 334951
       },
-      "at": "2026-12-28T14:31:38Z",
-      "commit": "29b0d6925e8ae7d2c50d74f79da6c70a76d998e1"
+      "at": "2026-12-28T14:56:08Z",
+      "commit": "892a90be18c1feff9d92014aaaa3fda5aca251af"
     },
     "gd/index.html": {
-      "sha": "7718b2fff3826aa1b3df533795828ce14e800b05",
+      "sha": "ed243ee13217468c9fa35bb67acdcef6cc8f4a2c",
       "size": 334938,
       "metrics": {
         "size": 334938
       },
-      "at": "2026-12-28T14:31:38Z",
-      "commit": "29b0d6925e8ae7d2c50d74f79da6c70a76d998e1"
+      "at": "2026-12-28T14:56:08Z",
+      "commit": "892a90be18c1feff9d92014aaaa3fda5aca251af"
     },
     "sw.js": {
       "sha": "7640688aaf457b9edc026b9f1e8b60731931fbfa",
@@ -304,5 +304,5 @@
       "commit": "8f357eeb390ec52c6db55bfe74d257916d3de373"
     }
   },
-  "head": "cea07ef294bec033537f5f52b12b97b525dbc9c1"
+  "head": "892a90be18c1feff9d92014aaaa3fda5aca251af"
 }
