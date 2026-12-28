@@ -21,7 +21,8 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "pipelines"))
-from business_event_dedup import (TYPES, dedup_history_events, event_ledger,
+from business_event_dedup import (TYPES, dedup_history_events,
+                                  dedup_history_events_v38, event_ledger,
                                   strip_events_from_shard)  # noqa: E402
 
 PAGES = ["index.html", "gd/index.html", "dx/index.html", "lt/index.html"]
@@ -61,22 +62,29 @@ def events(hist):
 
 
 def events_24h_dup(hist):
-    """24 小时滚动窗口内重复出现的业务事件（与后端口径一致）。"""
-    from business_event_dedup import _ts_epoch
-    seen, dup = {}, []
+    """按 V38 口径检查真实重复事件（同日严格 + 跨天仅非修改类按签名）。
+
+    V19 原 24 小时滚动窗口对所有四类标签一律去重，与 V38「非同一天允许
+    字段修改重合」冲突，会把跨天真实调价误报成重复。这里统一到 V38 口径。
+    """
+    from business_event_dedup import event_signature
+    seen_day, seen_content, dup = set(), {}, []
     for r in sorted(hist, key=lambda x: str(x.get("ts") or "")):
-        t = _ts_epoch(r.get("ts"))
+        day = str(r.get("ts") or "")[:10]
         for sec, blk in r.items():
             if sec in ("ts", "recovered") or not isinstance(blk, dict):
                 continue
             for tp in TYPES:
                 for n in (blk.get(tp + "_names") or []):
                     k = (sec, tp, n)
-                    first = seen.get(k)
-                    if first is not None and t - first <= 86400:
+                    dk = (sec, tp, n, day)
+                    sig = event_signature(blk, tp, n)
+                    if dk in seen_day or (tp != "modified" and
+                                          sig in seen_content.get(k, ())):
                         dup.append((k, r.get("ts")))
-                    else:
-                        seen[k] = t
+                        continue
+                    seen_day.add(dk)
+                    seen_content.setdefault(k, set()).add(sig)
     return dup
 
 
@@ -151,7 +159,7 @@ for site, sub in SITES.items():
     hist = jd(p)
     dup = events_24h_dup(hist)
     check(site + " history.json 无 24h 窗口内重复业务事件", not dup, dup[:3])
-    o, s = dedup_history_events(hist)
+    o, s = dedup_history_events_v38(hist)
     check(site + " 自愈幂等（无需再改）",
           s["removed_events"] == 0 and s["dropped_records"] == 0
           and json.dumps(o, ensure_ascii=False, sort_keys=True) ==

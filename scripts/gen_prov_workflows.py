@@ -151,6 +151,11 @@ SCRAPE = {
       - name: 抓取移动 {cname} 单板块快照
         if: steps.gate.outputs.skip != '1'
         env:
+          # __V39_FULL_FETCH：每轮强制全量抓取，禁止噪声护栏抹除真实增删
+          FULL_FETCH: "1"
+          FETCH_ROUNDS: "5"
+          CONVERGE_IDLE: "2"
+          QW_ROUNDS: "5"
           SCRAPE_SECTIONS: "{scope}"
           FETCH_WORKERS: "5"
           PROVINCE_WORKERS: "1"
@@ -226,6 +231,8 @@ SCRAPE = {
       - name: 抓取联通 {cname} 单板块
         if: steps.gate.outputs.skip != '1'
         env:
+          # __V39_FULL_FETCH：每轮强制全量抓取，禁止噪声护栏抹除真实增删
+          FULL_FETCH: "1"
           UNICOM_SCOPE_WORKERS: "1"
           UNICOM_TOTAL_BUDGET: "1200"
           BOOST: "${{{{ github.event.inputs.boost }}}}"
@@ -260,6 +267,8 @@ SCRAPE = {
       - name: 抓取电信 {cname} 单板块
         if: steps.gate.outputs.skip != '1'
         env:
+          # __V39_FULL_FETCH：每轮强制全量抓取，禁止噪声护栏抹除真实增删
+          FULL_FETCH: "1"
           TELECOM_SCOPE_WORKERS: "1"
           TELECOM_TOTAL_BUDGET: "1200"
           BOOST: "${{{{ github.event.inputs.boost }}}}"
@@ -276,6 +285,8 @@ SCRAPE = {
     "gb": '''      - name: 抓取广电 {cname} 单板块
         if: steps.gate.outputs.skip != '1'
         env:
+          # __V39_FULL_FETCH：每轮强制全量抓取，禁止噪声护栏抹除真实增删
+          FULL_FETCH: "1"
           GB_SCOPE_WORKERS: "1"
           GB_TOTAL_BUDGET: "1200"
           BOOST: "${{{{ github.event.inputs.boost }}}}"
