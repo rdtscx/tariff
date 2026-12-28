@@ -64,16 +64,19 @@ def main():
             os.environ["FULL_FETCH"] = old
         importlib.reload(pc)
 
-    # 移动多轮收敛默认参数
-    os.environ.pop("FETCH_ROUNDS", None)
-    os.environ.pop("CONVERGE_IDLE", None)
-    os.environ.pop("QW_ROUNDS", None)
-    sys.path.insert(0, os.path.join(ROOT, "pipelines", "mobile"))
-    import fetcher
-    importlib.reload(fetcher)
-    check("移动默认 FETCH_ROUNDS>=2", fetcher.FETCH_ROUNDS >= 2, fetcher.FETCH_ROUNDS)
-    check("移动默认 CONVERGE_IDLE>=2", fetcher.CONVERGE_IDLE >= 2, fetcher.CONVERGE_IDLE)
-    check("移动默认 QW_ROUNDS>=2", fetcher.QW_ROUNDS >= 2, fetcher.QW_ROUNDS)
+    # 移动多轮收敛默认参数：静态解析源码，避免守卫环境缺少 pycryptodome
+    # 导致 import fetcher 失败（抓取器等运行时依赖只在抓取任务中安装）。
+    ft = rd("pipelines/mobile/fetcher.py")
+    def default_num(var):
+        m = re.search(r'^%s\s*=\s*max\((\d+),\s*int\(os\.getenv\("%s"\)\s*or\s*"(\d+)"\)\)'
+                      % (var, var), ft, re.M)
+        return int(m.group(2)) if m else 0
+    check("移动默认 FETCH_ROUNDS>=2", default_num("FETCH_ROUNDS") >= 2,
+          default_num("FETCH_ROUNDS"))
+    check("移动默认 CONVERGE_IDLE>=2", default_num("CONVERGE_IDLE") >= 2,
+          default_num("CONVERGE_IDLE"))
+    check("移动默认 QW_ROUNDS>=2", default_num("QW_ROUNDS") >= 2,
+          default_num("QW_ROUNDS"))
 
     # 四站启动脚本 + 129 分省任务全部注入全量标记，且节拍不变
     wf = os.path.join(ROOT, ".github", "workflows")

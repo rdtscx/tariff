@@ -42,11 +42,16 @@ jobs:
       - name: 语法自检
         run: python3 -m py_compile scripts/build_history_full.py scripts/sync_history_full.py scripts/fix_current_fields.py
 
+      - name: 安装校验依赖
+        run: pip install pycryptodome
+
       - name: 当前字段审计与幂等自愈
         run: |
           set -eo pipefail
           python3 scripts/fix_current_fields.py --apply \
             --json /tmp/current-field-guard.json
+          python3 scripts/gen_framework_hash.py
+          python3 scripts/gen_version_days.py
           python3 - <<'PY'
           import json, os
           d = json.load(open('/tmp/current-field-guard.json', encoding='utf-8'))
@@ -99,6 +104,8 @@ jobs:
             git fetch origin main
             git reset --hard FETCH_HEAD
             python3 scripts/fix_current_fields.py --apply
+            python3 scripts/gen_framework_hash.py
+            python3 scripts/gen_version_days.py
             sleep $((5 + RANDOM % 8))
           done
           [ "$PUSHED" -eq 1 ] || { echo "::error::多次推送失败"; exit 1; }
