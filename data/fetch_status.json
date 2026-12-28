@@ -24,10 +24,10 @@
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2026-12-28 05:42:55",
-   "utc": 1798436575,
-   "show": "2026-12-28 13:42:55",
-   "done_hms": "13:42:55",
+   "fetch": "2026-12-28 05:52:11",
+   "utc": 1798437131,
+   "show": "2026-12-28 13:52:11",
+   "done_hms": "13:52:11",
    "today": "2026-12-28",
    "today_rounds": 4,
    "scope": "today",
@@ -66,10 +66,10 @@
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-28 05:43:09",
-   "utc": 1798436589,
-   "show": "2026-12-28 13:43:09",
-   "done_hms": "13:43:09",
+   "fetch": "2026-12-28 05:52:17",
+   "utc": 1798437137,
+   "show": "2026-12-28 13:52:17",
+   "done_hms": "13:52:17",
    "today": "2026-12-28",
    "today_rounds": 6,
    "scope": "today",
@@ -85,8 +85,8 @@
    ]
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 13,
+ "hist_pending": false,
+ "hist_pending_count": 0,
  "henan_verify": false,
  "henan_sites": []
 }
