@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-28T14:31:38Z",
+  "updated": "2026-12-28T14:35:22Z",
   "files": {
     "data/latest.json": {
       "sha": "41ec66788f0639357ae2d2b1b44cc6f4c0f07404",
@@ -259,40 +259,40 @@
       "commit": "8f357eeb390ec52c6db55bfe74d257916d3de373"
     },
     ".github/workflows/mobile-build.yml": {
-      "sha": "0589fc7596585d93dbb3fc833f04c82a5fe1a28e",
-      "size": 28295,
+      "sha": "ec2b1519b74b905bc0bbba50bb134dfa31533d6e",
+      "size": 28498,
       "metrics": {
-        "size": 28295
+        "size": 28498
       },
-      "at": "2026-12-28T14:22:52Z",
-      "commit": "8f357eeb390ec52c6db55bfe74d257916d3de373"
+      "at": "2026-12-28T14:35:22Z",
+      "commit": "b7978dda4b19c8a7bedda973388c95f363e40668"
     },
     ".github/workflows/unicom-build.yml": {
-      "sha": "177a7366e0247d49153892ac1c715f7af3fe0b1e",
-      "size": 12547,
+      "sha": "70fcf047906a891b58abb395d5f901d88596ae4b",
+      "size": 12668,
       "metrics": {
-        "size": 12547
+        "size": 12668
       },
-      "at": "2026-12-28T14:22:52Z",
-      "commit": "8f357eeb390ec52c6db55bfe74d257916d3de373"
+      "at": "2026-12-28T14:35:22Z",
+      "commit": "b7978dda4b19c8a7bedda973388c95f363e40668"
     },
     ".github/workflows/telecom-build.yml": {
-      "sha": "e3e245eb4c132a2f4123823951fb75cf31be963f",
-      "size": 8926,
+      "sha": "fd2f414984c3e90b2ecffcedddd06bb0eec6e65d",
+      "size": 9047,
       "metrics": {
-        "size": 8926
+        "size": 9047
       },
-      "at": "2026-12-28T14:22:52Z",
-      "commit": "8f357eeb390ec52c6db55bfe74d257916d3de373"
+      "at": "2026-12-28T14:35:22Z",
+      "commit": "b7978dda4b19c8a7bedda973388c95f363e40668"
     },
     ".github/workflows/gb-build.yml": {
-      "sha": "4001856307758934a9d665a89e6d7b3181acacb2",
-      "size": 8357,
+      "sha": "51201523e6f7bf7ef50d515397380d79be14466e",
+      "size": 8478,
       "metrics": {
-        "size": 8357
+        "size": 8478
       },
-      "at": "2026-12-28T14:22:52Z",
-      "commit": "8f357eeb390ec52c6db55bfe74d257916d3de373"
+      "at": "2026-12-28T14:35:22Z",
+      "commit": "b7978dda4b19c8a7bedda973388c95f363e40668"
     },
     ".github/workflows/hist-full-watchdog.yml": {
       "sha": "06da1a7634475f8bbf710952b58f098b6201fef1",
@@ -304,5 +304,5 @@
       "commit": "8f357eeb390ec52c6db55bfe74d257916d3de373"
     }
   },
-  "head": "29b0d6925e8ae7d2c50d74f79da6c70a76d998e1"
+  "head": "b7978dda4b19c8a7bedda973388c95f363e40668"
 }
