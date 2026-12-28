@@ -3,76 +3,90 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-28 15:18:40",
-   "utc": 1798471120,
-   "show": "2026-12-28 23:18:40",
-   "done_hms": "23:18:40",
+   "fetch": "2026-12-29 00:31:53",
+   "utc": 1798475513,
+   "show": "2026-12-29 00:31:53",
+   "done_hms": "00:31:53",
    "today": "2026-12-29",
-   "today_rounds": 0,
+   "today_rounds": 1,
    "scope": "today",
    "changed": true,
-   "add": 0,
-   "del": 0,
-   "mod": 0,
-   "rst": 0,
-   "samples": []
+   "add": 46,
+   "del": 61,
+   "mod": 5654,
+   "rst": 334,
+   "samples": [
+    "宁夏：大王卡升级包（存量）",
+    "宁夏：98元畅享套餐优惠至69",
+    "宁夏：全球通加油礼包续约活动_续约"
+   ]
   },
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2026-12-28 15:07:57",
-   "utc": 1798470477,
-   "show": "2026-12-28 23:07:57",
-   "done_hms": "23:07:57",
+   "fetch": "2026-12-28 16:32:02",
+   "utc": 1798475522,
+   "show": "2026-12-29 00:32:02",
+   "done_hms": "00:32:02",
    "today": "2026-12-29",
-   "today_rounds": 0,
+   "today_rounds": 1,
    "scope": "today",
    "changed": true,
    "add": 0,
    "del": 0,
-   "mod": 0,
+   "mod": 47,
    "rst": 0,
-   "samples": []
+   "samples": [
+    "云南：畅爽冰激凌5G套餐159元-优化版",
+    "全网(全国)：畅听王卡（基础版）",
+    "海南：新云聚融合产品-299元档（海南）"
+   ]
   },
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-28 14:53:08",
-   "utc": 1798469588,
-   "show": "2026-12-28 22:53:08",
-   "done_hms": "22:53:08",
+   "fetch": "2026-12-28 16:32:12",
+   "utc": 1798475532,
+   "show": "2026-12-29 00:32:12",
+   "done_hms": "00:32:12",
    "today": "2026-12-29",
-   "today_rounds": 0,
+   "today_rounds": 1,
    "scope": "today",
-   "changed": false,
-   "add": 0,
-   "del": 0,
-   "mod": 0,
-   "rst": 0,
-   "samples": []
+   "changed": true,
+   "add": 3,
+   "del": 20,
+   "mod": 4,
+   "rst": 28,
+   "samples": [
+    "北京：商圈折扣合约79元-24月",
+    "四川：流量包100GB",
+    "四川：月租型权益-全屋WiFi(云商300)"
+   ]
   },
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-28 14:53:12",
-   "utc": 1798469592,
-   "show": "2026-12-28 22:53:12",
-   "done_hms": "22:53:12",
+   "fetch": "2026-12-28 16:32:16",
+   "utc": 1798475536,
+   "show": "2026-12-29 00:32:16",
+   "done_hms": "00:32:16",
    "today": "2026-12-29",
-   "today_rounds": 0,
+   "today_rounds": 1,
    "scope": "today",
    "changed": true,
    "add": 0,
    "del": 0,
-   "mod": 0,
+   "mod": 34,
    "rst": 0,
-   "samples": []
+   "samples": [
+    "广东：纯宽带500M两年（2025）",
+    "上海：[TM]有线通300M",
+    "天津：H家庭500M宽带12个月（线上2025）"
+   ]
   }
  ],
  "hist_pending": true,
- "hist_pending_count": 103,
- "henan_verify": true,
- "henan_sites": [
-  "telecom"
- ]
+ "hist_pending_count": 2,
+ "henan_verify": false,
+ "henan_sites": []
 }
