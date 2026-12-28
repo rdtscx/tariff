@@ -45,10 +45,10 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-28 16:32:12",
-   "utc": 1798475532,
-   "show": "2026-12-29 00:32:12",
-   "done_hms": "00:32:12",
+   "fetch": "2026-12-28 16:36:33",
+   "utc": 1798475793,
+   "show": "2026-12-29 00:36:33",
+   "done_hms": "00:36:33",
    "today": "2026-12-29",
    "today_rounds": 1,
    "scope": "today",
@@ -66,10 +66,10 @@
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-28 16:32:16",
-   "utc": 1798475536,
-   "show": "2026-12-29 00:32:16",
-   "done_hms": "00:32:16",
+   "fetch": "2026-12-28 16:36:34",
+   "utc": 1798475794,
+   "show": "2026-12-29 00:36:34",
+   "done_hms": "00:36:34",
    "today": "2026-12-29",
    "today_rounds": 1,
    "scope": "today",
@@ -85,8 +85,8 @@
    ]
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 2,
+ "hist_pending": false,
+ "hist_pending_count": 0,
  "henan_verify": false,
  "henan_sites": []
 }
