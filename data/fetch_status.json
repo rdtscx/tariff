@@ -3,23 +3,13 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-28 15:19:27",
-   "utc": 1798442367,
-   "show": "2026-12-28 15:19:27",
-   "done_hms": "15:19:27",
-   "today": "2026-12-28",
-   "today_rounds": 8,
-   "scope": "today",
-   "changed": true,
-   "add": 118,
-   "del": 654,
-   "mod": 5369,
-   "rst": 380,
-   "samples": [
-    "宁夏：守机宝新机碎屏月包(12个月 )",
-    "全网(全国)：跨省300M宽带产品（2025版）",
-    "广西：低消流量合约购机版-月租15元-承诺消费回馈200GB流量-36个月-当月生效"
-   ]
+   "fetch": "",
+   "changed": false,
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "unicom",
@@ -66,27 +56,17 @@
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-28 07:44:02",
-   "utc": 1798443842,
-   "show": "2026-12-28 15:44:02",
-   "done_hms": "15:44:02",
-   "today": "2026-12-28",
-   "today_rounds": 7,
-   "scope": "today",
-   "changed": true,
-   "add": 2,
-   "del": 12,
-   "mod": 242,
-   "rst": 16,
-   "samples": [
-    "广东：100M_2年_440_2024",
-    "广东：100M高清互动专属优惠套餐_一年",
-    "天津：H家庭50M宽带6个月"
-   ]
+   "fetch": "",
+   "changed": false,
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   }
  ],
  "hist_pending": true,
- "hist_pending_count": 32,
+ "hist_pending_count": 105,
  "henan_verify": false,
  "henan_sites": []
 }
