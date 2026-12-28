@@ -24,41 +24,43 @@
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2026-12-28 00:37:09",
-   "utc": 1798418229,
-   "show": "2026-12-28 08:37:09",
-   "done_hms": "08:37:09",
+   "fetch": "2026-12-28 01:57:33",
+   "utc": 1798423053,
+   "show": "2026-12-28 09:57:33",
+   "done_hms": "09:57:33",
    "today": "2026-12-28",
-   "today_rounds": 1,
+   "today_rounds": 2,
    "scope": "today",
-   "changed": false,
+   "changed": true,
    "add": 0,
    "del": 0,
-   "mod": 10,
-   "rst": 0,
+   "mod": 71,
+   "rst": 11,
    "samples": [
+    "浙江：浙江-宽带500M包一年480元",
+    "浙江：畅爽冰激凌5G套餐239元(基础版)",
     "安徽：沃派5G升级包0元（次月生效）"
    ]
   },
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-28 00:37:19",
-   "utc": 1798418239,
-   "show": "2026-12-28 08:37:19",
-   "done_hms": "08:37:19",
+   "fetch": "2026-12-28 01:57:38",
+   "utc": 1798423058,
+   "show": "2026-12-28 09:57:38",
+   "done_hms": "09:57:38",
    "today": "2026-12-28",
-   "today_rounds": 2,
+   "today_rounds": 3,
    "scope": "today",
-   "changed": false,
+   "changed": true,
    "add": 0,
    "del": 2,
    "mod": 0,
-   "rst": 7,
+   "rst": 15,
    "samples": [
+    "全国：视频彩铃风景铃音盒",
     "湖南：校园单宽带月卡",
-    "四川：量子密话折扣优惠包（6折）",
-    "湖南：明厨亮灶25元/月组合优惠包"
+    "四川：量子密话折扣优惠包（6折）"
    ]
   },
   {
@@ -84,7 +86,7 @@
   }
  ],
  "hist_pending": true,
- "hist_pending_count": 12,
+ "hist_pending_count": 5,
  "henan_verify": false,
  "henan_sites": []
 }
