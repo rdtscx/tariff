@@ -8,17 +8,17 @@
    "show": "2026-12-29 05:03:20",
    "done_hms": "05:03:20",
    "today": "2026-12-29",
-   "today_rounds": 3,
+   "today_rounds": 2,
    "scope": "today",
-   "changed": true,
-   "add": 47,
-   "del": 73,
-   "mod": 6256,
-   "rst": 445,
+   "changed": false,
+   "add": 1,
+   "del": 63,
+   "mod": 6229,
+   "rst": 89,
    "samples": [
-    "宁夏：网龄回馈流量包12元60GB档",
-    "宁夏：98元畅享套餐优惠至69",
-    "全网(全国)：神州行欢孝卡2024版-19元"
+    "全网(全国)：12580惠生活（爱家版）",
+    "山西：2G流量7天包",
+    "新疆：动感地带芒果卡50元活动（喀标准）"
    ]
   },
   {
@@ -45,10 +45,10 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-28 21:03:51",
-   "utc": 1798491831,
-   "show": "2026-12-29 05:03:51",
-   "done_hms": "05:03:51",
+   "fetch": "2026-12-28 21:39:13",
+   "utc": 1798493953,
+   "show": "2026-12-29 05:39:13",
+   "done_hms": "05:39:13",
    "today": "2026-12-29",
    "today_rounds": 3,
    "scope": "today",
@@ -66,29 +66,17 @@
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-28 21:03:58",
-   "utc": 1798491838,
-   "show": "2026-12-29 05:03:58",
-   "done_hms": "05:03:58",
-   "today": "2026-12-29",
-   "today_rounds": 3,
-   "scope": "today",
-   "changed": true,
+   "fetch": "",
+   "changed": false,
    "add": 0,
    "del": 0,
-   "mod": 65,
+   "mod": 0,
    "rst": 0,
-   "samples": [
-    "四川：抖音臻选·500M宽带36个月",
-    "广东：2025年云浮U30套餐",
-    "上海：广电慧家视界43元档(上海)"
-   ]
+   "samples": []
   }
  ],
  "hist_pending": false,
  "hist_pending_count": 0,
- "henan_verify": true,
- "henan_sites": [
-  "telecom"
- ]
+ "henan_verify": false,
+ "henan_sites": []
 }
