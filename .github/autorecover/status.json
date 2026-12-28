@@ -1,19 +1,13 @@
 {
   "version": 1,
-  "last_run": "2026-12-28T20:54:47Z",
-  "last_run_epoch": 1798491287.8240144,
+  "last_run": "2026-12-28T21:06:34Z",
+  "last_run_epoch": 1798491994.5989056,
   "last_deep": 1798490713.5324717,
-  "head": "68ea22dde28ad21e89e844fd921fdc0725965fa8",
+  "head": "9a17274d34f8a6aeb4055918eaed7c72a3519017",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
     "rebuild_pages:pages": 1798468298.5205078,
     "dispatch:build-watchdog.yml": 1798435663.4504766,
-    "repair:.github/workflows/auto-recover.yml": 1798404974.9325504,
-    "repair:.github/workflows/mobile-build.yml": 1798404974.9325504,
-    "repair:data/new_online.json": 1798404974.9325504,
-    "repair:dx/index.html": 1798404974.9325504,
-    "repair:dx/sw.js": 1798404974.9325504,
-    "repair:.github/workflows/build-watchdog.yml": 1798404974.9325504,
     "repair:dx/data/history.json": 1798471416.210912,
     "repair:gd/data/history.json": 1798468872.8286188
   },
