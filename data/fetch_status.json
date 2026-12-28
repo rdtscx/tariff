@@ -24,10 +24,10 @@
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2026-12-28 01:57:33",
-   "utc": 1798423053,
-   "show": "2026-12-28 09:57:33",
-   "done_hms": "09:57:33",
+   "fetch": "2026-12-28 01:59:34",
+   "utc": 1798423174,
+   "show": "2026-12-28 09:59:34",
+   "done_hms": "09:59:34",
    "today": "2026-12-28",
    "today_rounds": 2,
    "scope": "today",
@@ -45,10 +45,10 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-28 01:57:38",
-   "utc": 1798423058,
-   "show": "2026-12-28 09:57:38",
-   "done_hms": "09:57:38",
+   "fetch": "2026-12-28 01:59:35",
+   "utc": 1798423175,
+   "show": "2026-12-28 09:59:35",
+   "done_hms": "09:59:35",
    "today": "2026-12-28",
    "today_rounds": 3,
    "scope": "today",
@@ -85,8 +85,8 @@
    ]
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 5,
+ "hist_pending": false,
+ "hist_pending_count": 0,
  "henan_verify": false,
  "henan_sites": []
 }
