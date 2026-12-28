@@ -66,17 +66,27 @@
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "",
-   "changed": false,
+   "fetch": "2026-12-28 21:03:58",
+   "utc": 1798491838,
+   "show": "2026-12-29 05:03:58",
+   "done_hms": "05:03:58",
+   "today": "2026-12-29",
+   "today_rounds": 3,
+   "scope": "today",
+   "changed": true,
    "add": 0,
    "del": 0,
-   "mod": 0,
+   "mod": 65,
    "rst": 0,
-   "samples": []
+   "samples": [
+    "四川：抖音臻选·500M宽带36个月",
+    "广东：2025年云浮U30套餐",
+    "上海：广电慧家视界43元档(上海)"
+   ]
   }
  ],
- "hist_pending": false,
- "hist_pending_count": 0,
+ "hist_pending": true,
+ "hist_pending_count": 21,
  "henan_verify": false,
  "henan_sites": []
 }
