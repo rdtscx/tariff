@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "last_run": "2026-12-29T22:17:01Z",
-  "last_run_epoch": 1798582621.497029,
+  "last_run": "2026-12-29T22:20:44Z",
+  "last_run_epoch": 1798582844.321022,
   "last_deep": 1798581577.2964797,
-  "head": "2c51b5309fd457db38095c6e867bba7b96bd02fe",
+  "head": "d0f5915d74b1b9e0b21e3f016da24de770818d54",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
-    "rebuild_pages:pages": 1798554748.2965772,
+    "rebuild_pages:pages": 1798582844.321022,
     "repair:.github/workflows/telecom-build.yml": 1798578375.1466656,
     "repair:data/new_online.json": 1798578375.1466656,
     "repair:dx/data/latest.json": 1798578375.1466656,
@@ -14,7 +14,17 @@
     "repair:.github/workflows/auto-recover.yml": 1798578375.1466656,
     "repair:.github/workflows/build-watchdog.yml": 1798578375.1466656
   },
-  "actions": [],
+  "actions": [
+    {
+      "key": "rebuild_pages:pages",
+      "kind": "rebuild_pages",
+      "target": "pages",
+      "level": "warn",
+      "why": "Pages 最新构建 errored",
+      "ok": true,
+      "detail": "已请求重建 Pages"
+    }
+  ],
   "unresolved": [],
   "errors": [],
   "files_bad": {}
