@@ -1,11 +1,11 @@
 # tariff stream package hash ledger (v1)
 # CURRENT: 主站点 + 四个加速仓库当前分发的流式压缩包哈希（sha256 前 12 位）
 # MESH:    四仓互认回执；HISTORY: 追加式分发历史（仅哈希变化时新增）
-# ledger_rev=b402cfb30000
-CURRENT|rdtscx/tariff|mobile|site-bundle.zip|94b50e9da624|f19bf3a1|2026-12-29 09:03:11|primary
+# ledger_rev=0a1f7c7dbc75
+CURRENT|rdtscx/tariff|mobile|site-bundle.zip|c01a534c72aa|49a4ea50|2026-12-29 11:31:18|primary
 CURRENT|rdtscx/tariff-yidong|mobile|data/updates/day-20261229.json.gz|9d1daa85d4ba|9d1daa85d4ba|2026-12-29 09:03:12|mirror
 CURRENT|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261229.json.gz|7c7eb153d24f|7c7eb153d24f|2026-12-29 01:03:24|mirror
-CURRENT|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261229.json.gz|5ba5139067f0|5ba5139067f0|2026-12-29 01:17:26|mirror
+CURRENT|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261229.json.gz|8f12f3449cb0|5ba5139067f0|2026-12-29 01:17:26|mirror
 CURRENT|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261229.json.gz|08f4233992c9|08f4233992c9|2026-12-29 01:03:43|mirror
 MESH|rdtscx/tariff-yidong|41fa1c94363c|38c2b541be9e|38c2b541be9e
 MESH|rdtscx/tariff-liantong|41fa1c94363c|cf7a462d3258|cf7a462d3258
@@ -559,3 +559,7 @@ HIST|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261229.json.gz|7c7eb153
 HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261229.json.gz|5ba5139067f0|5ba5139067f0|2026-12-29 01:17:26|mirror
 HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261229.json.gz|08f4233992c9|08f4233992c9|2026-12-29 01:03:43|mirror
 HIST|rdtscx/tariff-guangdian|gb|gd/data/hpacks/day-20261229.json.gz|00d48006aa59|00d48006|2026-12-29 00:43:47|hpacks
+HIST|rdtscx/tariff|mobile|site-bundle.zip|c01a534c72aa|49a4ea50|2026-12-29 11:31:18|primary
+HIST|rdtscx/tariff-liantong|unicom|lt/data/hpacks/day-20261229.json.gz|33c20b4792ff|33c20b47|2026-12-29 03:18:51|hpacks
+HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261229.json.gz|8f12f3449cb0|5ba5139067f0|2026-12-29 01:17:26|mirror
+HIST|rdtscx/tariff-dianxin|telecom|dx/data/hpacks/day-20261229.json.gz|e738320569a5|e7383205|2026-12-29 03:22:58|hpacks
