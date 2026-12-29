@@ -1,8 +1,8 @@
 {
  "site": "mobile",
- "ts": "2026-12-29 20:52:39",
- "round": 249802,
- "baseline_count": 7054,
+ "ts": "2026-12-29 22:08:56",
+ "round": 249803,
+ "baseline_count": 7045,
  "suspect": {
   "removed": [
    "2025Q4旺铺升档-139元套餐",
@@ -42,6 +42,8 @@
    "MobileAI叠加包首年2折优惠享-5元月包（折后1元）",
    "动感地带59元套餐折扣49优惠入网（安阳学院）",
    "升档享扩容优惠-49元",
+   "升级版VIP电视优惠每月20元用2年-体验1个月",
+   "咪咕体育随心看会员年包",
    "咪咕全家宝10元档12个月（新入网尊享）",
    "咪咕悦看标准会员半价享12个月",
    "咪咕悦看标准会员半价享24个月",
@@ -209,9 +211,9 @@
  "event": {
   "site": "mobile",
   "status": "pending",
-  "detected_at": "2026-12-29 21:17:33",
-  "ts": "2026-12-29 20:52:39",
-  "round": 249802,
+  "detected_at": "2026-12-29 22:43:54",
+  "ts": "2026-12-29 22:08:56",
+  "round": 249803,
   "eval": {
    "scope": "henan",
    "triggered": true,
@@ -219,22 +221,22 @@
     "on>=100"
    ],
    "added": 4,
-   "removed": 62,
+   "removed": 64,
    "restored": 131,
-   "modified": 645,
-   "off": 62,
+   "modified": 644,
+   "off": 64,
    "on": 135,
-   "total": 197,
-   "baseline_count": 7054,
-   "ratio": 0.0279
+   "total": 199,
+   "baseline_count": 7045,
+   "ratio": 0.0282
   },
-  "baseline_count": 7054,
+  "baseline_count": 7045,
   "suspect_counts": {
-   "removed": 62,
+   "removed": 64,
    "added": 135
   },
   "suspect_digest": {
-   "removed": "d3e4e4bbc9379614",
+   "removed": "0576b5ca991c156e",
    "added": "c3c6fc2600861d10"
   }
  }
