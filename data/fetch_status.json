@@ -3,10 +3,10 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-29 21:17:33",
-   "utc": 1798550253,
-   "show": "2026-12-29 21:17:33",
-   "done_hms": "21:17:33",
+   "fetch": "2026-12-29 21:23:31",
+   "utc": 1798550611,
+   "show": "2026-12-29 21:23:31",
+   "done_hms": "21:23:31",
    "today": "2026-12-29",
    "today_rounds": 5,
    "scope": "today",
@@ -33,22 +33,22 @@
    "scope": "today",
    "changed": true,
    "add": 4,
-   "del": 121,
+   "del": 119,
    "mod": 572,
    "rst": 2,
    "samples": [
-    "全网(全国)：家庭卡优智版29元档",
     "全网(全国)：中国联通APP签到",
-    "上海：2027IPTV调测费优惠活动"
+    "上海：2027IPTV调测费优惠活动",
+    "江苏：联通沃派39元套餐（江苏）"
    ]
   },
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-29 13:18:04",
-   "utc": 1798550284,
-   "show": "2026-12-29 21:18:04",
-   "done_hms": "21:18:04",
+   "fetch": "2026-12-29 13:23:35",
+   "utc": 1798550615,
+   "show": "2026-12-29 21:23:35",
+   "done_hms": "21:23:35",
    "today": "2026-12-29",
    "today_rounds": 11,
    "scope": "today",
@@ -87,9 +87,6 @@
  ],
  "hist_pending": false,
  "hist_pending_count": 0,
- "henan_verify": true,
- "henan_sites": [
-  "mobile",
-  "telecom"
- ]
+ "henan_verify": false,
+ "henan_sites": []
 }
