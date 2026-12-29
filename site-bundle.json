@@ -1,9 +1,9 @@
 {
   "file": "site-bundle.zip",
-  "hash": "c28a24bd",
-  "size": 1552088,
+  "hash": "2073ad81",
+  "size": 1552127,
   "files": 58,
-  "generated_at": "2026-12-29 04:20:16",
+  "generated_at": "2026-12-29 04:28:42",
   "sites": {
     "mobile": {
       "updated": "2026-12-29 11:31:18",
@@ -14,8 +14,8 @@
       "files": 256
     },
     "telecom": {
-      "updated": "2026-12-29 03:31:51",
-      "files": 331
+      "updated": "2026-12-29 04:23:50",
+      "files": 332
     },
     "gb": {
       "updated": "2026-12-29 03:31:58",
@@ -235,18 +235,18 @@
     },
     {
       "path": "data/fetch_eta.json",
-      "size": 67001,
-      "hash": "a243a6a7"
+      "size": 67307,
+      "hash": "1d924931"
     },
     {
       "path": "data/fetch_progress.json",
       "size": 615,
-      "hash": "34cbb049"
+      "hash": "6b1261c6"
     },
     {
       "path": "data/fetch_status.json",
-      "size": 2121,
-      "hash": "17cca531"
+      "size": 2083,
+      "hash": "aa8e09a1"
     },
     {
       "path": "data/fujian.json",
@@ -295,8 +295,8 @@
     },
     {
       "path": "data/henan_guard.json",
-      "size": 8928,
-      "hash": "dd1ec2ac"
+      "size": 8899,
+      "hash": "83f60794"
     },
     {
       "path": "data/henan_guard/pending-telecom.json",
@@ -3715,13 +3715,13 @@
     },
     {
       "path": "data/hist_full.json",
-      "size": 50415961,
-      "hash": "18b29a40"
+      "size": 50413973,
+      "hash": "4cae5799"
     },
     {
       "path": "data/hist_full_status.json",
       "size": 928,
-      "hash": "67dbc4ab"
+      "hash": "a6a7a927"
     },
     {
       "path": "data/history.json",
@@ -4050,8 +4050,8 @@
     },
     {
       "path": "data/ppacks/manifest.json",
-      "size": 3283,
-      "hash": "7b87d8d1"
+      "size": 3290,
+      "hash": "5cc895e0"
     },
     {
       "path": "data/ppacks/neimenggu.json.gz",
@@ -55005,8 +55005,8 @@
     },
     {
       "path": "dx/data/henan.json",
-      "size": 406235,
-      "hash": "97dcb236"
+      "size": 406237,
+      "hash": "22d396ba"
     },
     {
       "path": "dx/data/hist/2026-12-01-02-43-56.json",
@@ -56119,6 +56119,11 @@
       "hash": "febe8e85"
     },
     {
+      "path": "dx/data/hist/2026-12-29-11-34-50.json",
+      "size": 61335,
+      "hash": "a662fa9b"
+    },
+    {
       "path": "dx/data/hist_full.json",
       "size": 24875919,
       "hash": "58326635"
@@ -56311,7 +56316,7 @@
     {
       "path": "dx/data/latest.json",
       "size": 7288,
-      "hash": "443d1090"
+      "hash": "1fc6f0f9"
     },
     {
       "path": "dx/data/liaoning.json",
@@ -56425,8 +56430,8 @@
     },
     {
       "path": "dx/data/ppacks/manifest.json",
-      "size": 3249,
-      "hash": "a5d59ef1"
+      "size": 3134,
+      "hash": "a19cb1f0"
     },
     {
       "path": "dx/data/ppacks/neimenggu.json.gz",
@@ -56555,13 +56560,13 @@
     },
     {
       "path": "dx/data/updates/day-20261229.json.gz",
-      "size": 3568664,
-      "hash": "8f12f344"
+      "size": 3578376,
+      "hash": "7472e6cd"
     },
     {
       "path": "dx/data/updates/manifest.json",
-      "size": 19584,
-      "hash": "64b4fc27"
+      "size": 19621,
+      "hash": "ef3bfd90"
     },
     {
       "path": "dx/data/xinjiang.json",
@@ -57775,8 +57780,8 @@
     },
     {
       "path": "gd/data/ppacks/manifest.json",
-      "size": 3212,
-      "hash": "4a81f823"
+      "size": 3219,
+      "hash": "c933e1b9"
     },
     {
       "path": "gd/data/ppacks/neimenggu.json.gz",
@@ -58775,8 +58780,8 @@
     },
     {
       "path": "lt/data/hist_full.json",
-      "size": 20932761,
-      "hash": "5fba500c"
+      "size": 20928733,
+      "hash": "22a05889"
     },
     {
       "path": "lt/data/history.json",
@@ -59085,8 +59090,8 @@
     },
     {
       "path": "lt/data/ppacks/manifest.json",
-      "size": 3284,
-      "hash": "0bb2ae33"
+      "size": 3291,
+      "hash": "27056a6a"
     },
     {
       "path": "lt/data/ppacks/neimenggu.json.gz",
