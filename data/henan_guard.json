@@ -1,49 +1,8 @@
 {
  "version": 1,
  "scope": "henan",
- "pending": {
-  "mobile": "pending"
- },
+ "pending": {},
  "events": [
-  {
-   "site": "telecom",
-   "status": "rejected",
-   "detected_at": "2026-12-29 18:40:42",
-   "ts": "2026-12-29 10:21:59",
-   "round": 249797,
-   "eval": {
-    "scope": "henan",
-    "triggered": true,
-    "reasons": [
-     "on>=100",
-     "total>=150&ratio>=6%"
-    ],
-    "added": 183,
-    "removed": 0,
-    "restored": 0,
-    "modified": 9,
-    "off": 0,
-    "on": 183,
-    "total": 183,
-    "baseline_count": 851,
-    "ratio": 0.215
-   },
-   "baseline_count": 851,
-   "suspect_counts": {
-    "removed": 0,
-    "added": 30
-   },
-   "suspect_digest": {
-    "removed": "e3b0c44298fc1c14",
-    "added": "6f05149a91f3fb23"
-   },
-   "reason": "二次抓取证实为伪下架/伪上架，撤销本轮变动",
-   "checked_at": "2026-12-29 19:07:52",
-   "verify_items": 851,
-   "completeness": 1.0,
-   "off_match": null,
-   "on_match": 0.0
-  },
   {
    "site": "mobile",
    "status": "pending",
@@ -427,6 +386,44 @@
     "removed": "0576b5ca991c156e",
     "added": "c3c6fc2600861d10"
    }
+  },
+  {
+   "site": "mobile",
+   "status": "confirmed",
+   "detected_at": "2026-12-30 05:03:06",
+   "ts": "2026-12-30 04:05:01",
+   "round": 249806,
+   "eval": {
+    "scope": "henan",
+    "triggered": true,
+    "reasons": [
+     "on>=100"
+    ],
+    "added": 4,
+    "removed": 64,
+    "restored": 131,
+    "modified": 663,
+    "off": 64,
+    "on": 135,
+    "total": 199,
+    "baseline_count": 7043,
+    "ratio": 0.0283
+   },
+   "baseline_count": 7043,
+   "suspect_counts": {
+    "removed": 64,
+    "added": 135
+   },
+   "suspect_digest": {
+    "removed": "0576b5ca991c156e",
+    "added": "c3c6fc2600861d10"
+   },
+   "reason": "二次抓取确认为真实上下线，允许应用",
+   "checked_at": "2026-12-30 05:10:08",
+   "verify_items": 7043,
+   "completeness": 1.0,
+   "off_match": 0.0,
+   "on_match": 1.0
   }
  ]
 }
