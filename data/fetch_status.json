@@ -3,14 +3,14 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-30 00:44:27",
-   "utc": 1798562667,
-   "show": "2026-12-30 00:44:27",
-   "done_hms": "00:44:27",
+   "fetch": "2026-12-30 01:10:17",
+   "utc": 1798564217,
+   "show": "2026-12-30 01:10:17",
+   "done_hms": "01:10:17",
    "today": "2026-12-30",
    "today_rounds": 1,
    "scope": "today",
-   "changed": true,
+   "changed": false,
    "add": 85,
    "del": 328,
    "mod": 6096,
@@ -24,59 +24,66 @@
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2026-12-29 16:44:35",
-   "utc": 1798562675,
-   "show": "2026-12-30 00:44:35",
-   "done_hms": "00:44:35",
+   "fetch": "2026-12-29 17:10:22",
+   "utc": 1798564222,
+   "show": "2026-12-30 01:10:22",
+   "done_hms": "01:10:22",
    "today": "2026-12-30",
-   "today_rounds": 0,
-   "scope": "today",
-   "changed": false,
-   "add": 0,
-   "del": 0,
-   "mod": 0,
-   "rst": 0,
-   "samples": []
-  },
-  {
-   "key": "telecom",
-   "name": "中国电信",
-   "fetch": "2026-12-29 14:44:16",
-   "utc": 1798555456,
-   "show": "2026-12-29 22:44:16",
-   "done_hms": "22:44:16",
-   "today": "2026-12-30",
-   "today_rounds": 0,
+   "today_rounds": 1,
    "scope": "today",
    "changed": true,
    "add": 0,
    "del": 0,
+   "mod": 16,
+   "rst": 0,
+   "samples": [
+    "河北：精准扶贫套餐包 建档立卡用户5折优惠资费包（河北）",
+    "贵州：预存1800元叠加云电脑业务大额券36期ZY（贵州）-次月生效"
+   ]
+  },
+  {
+   "key": "telecom",
+   "name": "中国电信",
+   "fetch": "2026-12-29 17:10:30",
+   "utc": 1798564230,
+   "show": "2026-12-30 01:10:30",
+   "done_hms": "01:10:30",
+   "today": "2026-12-30",
+   "today_rounds": 1,
+   "scope": "today",
+   "changed": true,
+   "add": 0,
+   "del": 2,
    "mod": 0,
    "rst": 0,
-   "samples": []
+   "samples": [
+    "北京：风华正茂校园合约1500元档"
+   ]
   },
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-29 16:43:16",
-   "utc": 1798562596,
-   "show": "2026-12-30 00:43:16",
-   "done_hms": "00:43:16",
+   "fetch": "2026-12-29 17:10:34",
+   "utc": 1798564234,
+   "show": "2026-12-30 01:10:34",
+   "done_hms": "01:10:34",
    "today": "2026-12-30",
-   "today_rounds": 0,
+   "today_rounds": 1,
    "scope": "today",
-   "changed": false,
+   "changed": true,
    "add": 0,
    "del": 0,
-   "mod": 0,
+   "mod": 13,
    "rst": 0,
-   "samples": []
+   "samples": [
+    "广东：26年慧家购1999套餐（省级）",
+    "黑龙江：IPTV云视界300M-ZBJ齐齐哈尔",
+    "上海：[繁花]VIP频道点播融合套餐1000M-840元/年"
+   ]
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 78,
- "henan_verify": true,
- "henan_sites": [
-  "mobile"
- ]
+ "hist_pending": false,
+ "hist_pending_count": 0,
+ "henan_verify": false,
+ "henan_sites": []
 }
