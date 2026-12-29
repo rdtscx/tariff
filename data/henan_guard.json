@@ -1,41 +1,10 @@
 {
  "version": 1,
  "scope": "henan",
- "pending": {},
+ "pending": {
+  "telecom": "pending"
+ },
  "events": [
-  {
-   "site": "telecom",
-   "status": "pending",
-   "detected_at": "2026-12-28 18:37:12",
-   "ts": "2026-12-28 10:21:30",
-   "round": 249785,
-   "eval": {
-    "scope": "henan",
-    "triggered": true,
-    "reasons": [
-     "on>=100",
-     "total>=150&ratio>=6%"
-    ],
-    "added": 182,
-    "removed": 0,
-    "restored": 0,
-    "modified": 9,
-    "off": 0,
-    "on": 182,
-    "total": 182,
-    "baseline_count": 751,
-    "ratio": 0.2423
-   },
-   "baseline_count": 751,
-   "suspect_counts": {
-    "removed": 0,
-    "added": 30
-   },
-   "suspect_digest": {
-    "removed": "e3b0c44298fc1c14",
-    "added": "b6d509956dfae510"
-   }
-  },
   {
    "site": "telecom",
    "status": "rejected",
@@ -434,6 +403,39 @@
    "completeness": 1.0,
    "off_match": null,
    "on_match": 0.0
+  },
+  {
+   "site": "telecom",
+   "status": "pending",
+   "detected_at": "2026-12-29 11:31:51",
+   "ts": "2026-12-29 03:20:00",
+   "round": 249793,
+   "eval": {
+    "scope": "henan",
+    "triggered": true,
+    "reasons": [
+     "on>=100",
+     "total>=150&ratio>=6%"
+    ],
+    "added": 183,
+    "removed": 0,
+    "restored": 0,
+    "modified": 9,
+    "off": 0,
+    "on": 183,
+    "total": 183,
+    "baseline_count": 851,
+    "ratio": 0.215
+   },
+   "baseline_count": 851,
+   "suspect_counts": {
+    "removed": 0,
+    "added": 30
+   },
+   "suspect_digest": {
+    "removed": "e3b0c44298fc1c14",
+    "added": "6f05149a91f3fb23"
+   }
   }
  ]
 }
