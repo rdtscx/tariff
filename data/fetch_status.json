@@ -3,89 +3,52 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-30 02:47:13",
-   "utc": 1798570033,
-   "show": "2026-12-30 02:47:13",
-   "done_hms": "02:47:13",
-   "today": "2026-12-30",
-   "today_rounds": 2,
-   "scope": "today",
-   "changed": true,
-   "add": 5,
-   "del": 255,
-   "mod": 6765,
-   "rst": 23,
-   "samples": [
-    "上海：固话通话包优惠版（9元）",
-    "上海：智选套餐（2026版）流量包（40元20GB）",
-    "全网(全国)：咪咕影之刃零游戏升级包"
-   ]
+   "fetch": "",
+   "changed": false,
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2026-12-29 18:39:22",
-   "utc": 1798569562,
-   "show": "2026-12-30 02:39:22",
-   "done_hms": "02:39:22",
-   "today": "2026-12-30",
-   "today_rounds": 1,
-   "scope": "today",
+   "fetch": "",
    "changed": false,
    "add": 0,
    "del": 0,
-   "mod": 16,
+   "mod": 0,
    "rst": 0,
-   "samples": [
-    "河北：精准扶贫套餐包 建档立卡用户5折优惠资费包（河北）",
-    "贵州：预存1800元叠加云电脑业务大额券36期ZY（贵州）-次月生效"
-   ]
+   "samples": []
   },
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-29 18:39:36",
-   "utc": 1798569576,
-   "show": "2026-12-30 02:39:36",
-   "done_hms": "02:39:36",
-   "today": "2026-12-30",
-   "today_rounds": 2,
-   "scope": "today",
-   "changed": true,
+   "fetch": "",
+   "changed": false,
    "add": 0,
-   "del": 6,
+   "del": 0,
    "mod": 0,
-   "rst": 1,
-   "samples": [
-    "贵州：农村电话销售品",
-    "贵州：19.9元10GB流量月包",
-    "北京：风华正茂校园合约1500元档"
-   ]
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-29 18:39:41",
-   "utc": 1798569581,
-   "show": "2026-12-30 02:39:41",
-   "done_hms": "02:39:41",
-   "today": "2026-12-30",
-   "today_rounds": 2,
-   "scope": "today",
-   "changed": true,
+   "fetch": "",
+   "changed": false,
    "add": 0,
    "del": 0,
-   "mod": 17,
+   "mod": 0,
    "rst": 0,
-   "samples": [
-    "天津：H家庭100M宽带24个月",
-    "广东：融合宽带100M（清远）",
-    "上海：[崇明]繁花套餐100M-600元/2年"
-   ]
+   "samples": []
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 110,
- "henan_verify": false,
- "henan_sites": []
+ "hist_pending": false,
+ "hist_pending_count": 0,
+ "henan_verify": true,
+ "henan_sites": [
+  "mobile"
+ ]
 }
