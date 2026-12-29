@@ -1,15 +1,112 @@
 {
   "version": 1,
-  "last_run": "2026-12-29T20:47:31Z",
-  "last_run_epoch": 1798577251.0698712,
+  "last_run": "2026-12-29T21:06:15Z",
+  "last_run_epoch": 1798578375.1466656,
   "last_deep": 1798577251.0698712,
-  "head": "4008117b140e4c1046515f7ce419714403c6eee1",
+  "head": "",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
-    "rebuild_pages:pages": 1798554748.2965772
+    "rebuild_pages:pages": 1798554748.2965772,
+    "repair:.github/workflows/telecom-build.yml": 1798578375.1466656,
+    "repair:data/new_online.json": 1798578375.1466656,
+    "repair:dx/data/latest.json": 1798578375.1466656,
+    "repair:index.html": 1798578375.1466656,
+    "repair:.github/workflows/auto-recover.yml": 1798578375.1466656,
+    "repair:.github/workflows/build-watchdog.yml": 1798578375.1466656
   },
-  "actions": [],
-  "unresolved": [],
-  "errors": [],
-  "files_bad": {}
+  "actions": [
+    {
+      "key": "repair:.github/workflows/telecom-build.yml",
+      "kind": "repair",
+      "target": ".github/workflows/telecom-build.yml",
+      "level": "critical",
+      "why": "读取异常",
+      "ok": true,
+      "detail": "已还原（commit 76d4c43081）"
+    },
+    {
+      "key": "repair:data/new_online.json",
+      "kind": "repair",
+      "target": "data/new_online.json",
+      "level": "critical",
+      "why": "读取异常",
+      "ok": true,
+      "detail": "已还原（commit 76d4c43081）"
+    },
+    {
+      "key": "repair:dx/data/latest.json",
+      "kind": "repair",
+      "target": "dx/data/latest.json",
+      "level": "critical",
+      "why": "读取异常",
+      "ok": true,
+      "detail": "已还原（commit 76d4c43081）"
+    },
+    {
+      "key": "repair:index.html",
+      "kind": "repair",
+      "target": "index.html",
+      "level": "critical",
+      "why": "读取异常",
+      "ok": true,
+      "detail": "已还原（commit 76d4c43081）"
+    },
+    {
+      "key": "repair:.github/workflows/auto-recover.yml",
+      "kind": "repair",
+      "target": ".github/workflows/auto-recover.yml",
+      "level": "critical",
+      "why": "工作流定义缺失",
+      "ok": true,
+      "detail": "已还原（commit 76d4c43081）"
+    },
+    {
+      "key": "repair:.github/workflows/build-watchdog.yml",
+      "kind": "repair",
+      "target": ".github/workflows/build-watchdog.yml",
+      "level": "critical",
+      "why": "工作流定义缺失",
+      "ok": true,
+      "detail": "已还原（commit 76d4c43081）"
+    },
+    {
+      "key": "repair:commit",
+      "kind": "repair_commit",
+      "target": "6",
+      "level": "critical",
+      "why": "",
+      "ok": true,
+      "detail": "commit 76d4c43081"
+    }
+  ],
+  "unresolved": [
+    "核心工作流缺失且无可恢复基线: prov-commit-worker.yml",
+    "核心工作流缺失且无可恢复基线: mobile-build.yml",
+    "核心工作流缺失且无可恢复基线: unicom-build.yml",
+    "核心工作流缺失且无可恢复基线: gb-build.yml",
+    "核心工作流缺失且无可恢复基线: fetch-status.yml",
+    "核心工作流缺失且无可恢复基线: history-pack-sync.yml",
+    "核心工作流缺失且无可恢复基线: prov-pack-sync.yml",
+    "核心工作流缺失且无可恢复基线: bundle-sync.yml",
+    "核心工作流缺失且无可恢复基线: mobile-heartbeat.yml",
+    "核心工作流缺失且无可恢复基线: ops-heartbeat.yml",
+    "核心工作流缺失且无可恢复基线: hist-full-watchdog.yml",
+    "核心工作流缺失且无可恢复基线: parallel-mirror-sync.yml"
+  ],
+  "errors": [
+    "HEAD: HTTP Error 403: Forbidden",
+    "file:dx/data/latest.json: HTTP Error 403: Forbidden",
+    "file:data/new_online.json: HTTP Error 403: Forbidden",
+    "file:index.html: HTTP Error 403: Forbidden",
+    "file:.github/workflows/telecom-build.yml: HTTP Error 403: Forbidden",
+    "workflows: HTTP Error 403: Forbidden",
+    "runs: HTTP Error 403: Forbidden",
+    "fresh:data/latest.json: HTTP Error 403: Forbidden"
+  ],
+  "files_bad": {
+    "dx/data/latest.json": "读取异常",
+    "data/new_online.json": "读取异常",
+    "index.html": "读取异常",
+    ".github/workflows/telecom-build.yml": "读取异常"
+  }
 }
