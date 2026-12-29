@@ -7,19 +7,15 @@
    "utc": 1798555435,
    "show": "2026-12-29 22:43:55",
    "done_hms": "22:43:55",
-   "today": "2026-12-29",
-   "today_rounds": 6,
+   "today": "2026-12-30",
+   "today_rounds": 0,
    "scope": "today",
-   "changed": true,
-   "add": 89,
-   "del": 345,
-   "mod": 7211,
-   "rst": 575,
-   "samples": [
-    "新疆：承诺月消费109元-36个月",
-    "新疆：神州行骑士卡69",
-    "新疆：动感地带·萌卡（家长版）19元"
-   ]
+   "changed": false,
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "unicom",
@@ -28,19 +24,15 @@
    "utc": 1798555443,
    "show": "2026-12-29 22:44:03",
    "done_hms": "22:44:03",
-   "today": "2026-12-29",
-   "today_rounds": 8,
+   "today": "2026-12-30",
+   "today_rounds": 0,
    "scope": "today",
    "changed": false,
-   "add": 4,
-   "del": 119,
-   "mod": 572,
-   "rst": 2,
-   "samples": [
-    "全网(全国)：中国联通APP签到",
-    "上海：2027IPTV调测费优惠活动",
-    "江苏：联通沃派39元套餐（江苏）"
-   ]
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "telecom",
@@ -49,19 +41,15 @@
    "utc": 1798555456,
    "show": "2026-12-29 22:44:16",
    "done_hms": "22:44:16",
-   "today": "2026-12-29",
-   "today_rounds": 12,
+   "today": "2026-12-30",
+   "today_rounds": 0,
    "scope": "today",
    "changed": true,
-   "add": 6,
-   "del": 24,
-   "mod": 60,
-   "rst": 180,
-   "samples": [
-    "浙江：美好家天翼智屏大礼包30元/月",
-    "湖南：天翼云电脑精英版",
-    "全国：天翼云盘黄金会员月卡"
-   ]
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "gb",
@@ -70,23 +58,19 @@
    "utc": 1798555461,
    "show": "2026-12-29 22:44:21",
    "done_hms": "22:44:21",
-   "today": "2026-12-29",
-   "today_rounds": 10,
+   "today": "2026-12-30",
+   "today_rounds": 0,
    "scope": "today",
    "changed": true,
-   "add": 1,
-   "del": 2,
-   "mod": 610,
-   "rst": 19,
-   "samples": [
-    "广东：25年基础融合U39套餐（省级）",
-    "上海：校园申享卡促销年套餐",
-    "黑龙江：宽带50M-60元/月-牡丹江"
-   ]
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   }
  ],
- "hist_pending": false,
- "hist_pending_count": 0,
+ "hist_pending": true,
+ "hist_pending_count": 15,
  "henan_verify": true,
  "henan_sites": [
   "mobile"
