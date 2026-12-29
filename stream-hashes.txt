@@ -1,22 +1,16 @@
 # tariff stream package hash ledger (v1)
 # CURRENT: 主站点 + 四个加速仓库当前分发的流式压缩包哈希（sha256 前 12 位）
 # MESH:    四仓互认回执；HISTORY: 追加式分发历史（仅哈希变化时新增）
-# ledger_rev=6d19d3340fef
-CURRENT|rdtscx/tariff|mobile|site-bundle.zip|a65f110456d7|f3db3b51|2026-12-29 21:23:31|primary
-CURRENT|rdtscx/tariff-yidong|mobile|data/updates/day-20261229.json.gz|0b5574d0a637|0b5574d0a637|2026-12-29 21:23:31|mirror
-CURRENT|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261229.json.gz|39974e16b10f|39974e16b10f|2026-12-29 13:17:48|mirror
-CURRENT|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261229.json.gz|2b207e9b8982|2b207e9b8982|2026-12-29 13:23:35|mirror
-CURRENT|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261229.json.gz|4ebf6ac45fb9|4ebf6ac45fb9|2026-12-29 13:18:14|mirror
-MESH|rdtscx/tariff-yidong|b2cdfe17fd56|66a0421415c4|66a0421415c4
-MESH|rdtscx/tariff-liantong|890d6355bda9|12ddce3c77dc|12ddce3c77dc
-MESH|rdtscx/tariff-dianxin|b2cdfe17fd56|231701acd98b|231701acd98b
-MESH|rdtscx/tariff-guangdian|890d6355bda9|004ba4bc7a03|004ba4bc7a03
-HIST|rdtscx/tariff|mobile|site-bundle.zip|7ff2a2f66fcd|867ffab0|2026-12-24 20:55:32|primary
-HIST|rdtscx/tariff|mobile|site-bundle.zip|31db68f23f98|730aba8d|2026-12-24 20:55:32|primary
-HIST|rdtscx/tariff-liantong|unicom|lt/data/hpacks/day-20261224.json.gz|039918dd661d|039918dd|2026-12-24 12:40:55|hpacks
-HIST|rdtscx/tariff-dianxin|telecom|dx/data/hpacks/day-20261224.json.gz|1b39e9590f83|1b39e959|2026-12-24 12:41:10|hpacks
-HIST|rdtscx/tariff|mobile|site-bundle.zip|72ff242dd7f9|ea21e874|2026-12-24 23:22:31|primary
-HIST|rdtscx/tariff-yidong|mobile|data/updates/day-20261224.json.gz|9c4ee3c24a16|9c4ee3c24a16|2026-12-24 23:22:31|mirror
+# ledger_rev=dc166b3cccc1
+CURRENT|rdtscx/tariff|mobile|site-bundle.zip|1df50fa928db|85051a97|2026-12-29 21:23:31|primary
+CURRENT|rdtscx/tariff-yidong|mobile|data/updates/day-20261229.json.gz|55b01b1dc4df|55b01b1dc4df|2026-12-29 21:23:32|mirror
+CURRENT|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261229.json.gz|9ff63bdff2c3|9ff63bdff2c3|2026-12-29 13:17:49|mirror
+CURRENT|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261229.json.gz|2c181531350f|2c181531350f|2026-12-29 13:23:36|mirror
+CURRENT|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261229.json.gz|cb33f4727142|cb33f4727142|2026-12-29 13:18:15|mirror
+MESH|rdtscx/tariff-yidong|6d19d3340fef|6c588f6762a1|6c588f6762a1
+MESH|rdtscx/tariff-liantong|6d19d3340fef|adec2fb5b2ed|adec2fb5b2ed
+MESH|rdtscx/tariff-dianxin|6d19d3340fef|6ad686d5aed9|6ad686d5aed9
+MESH|rdtscx/tariff-guangdian|6d19d3340fef|2a6cfe0c379d|2a6cfe0c379d
 HIST|rdtscx/tariff-yidong|mobile|data/hpacks/day-20261224.json.gz|3d0b7bdb500d|3d0b7bdb|2026-12-24 22:35:46|hpacks
 HIST|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261224.json.gz|947f88511741|947f88511741|2026-12-24 15:22:41|mirror
 HIST|rdtscx/tariff-liantong|unicom|lt/data/hpacks/day-20261224.json.gz|a594314db61c|a594314d|2026-12-24 14:59:51|hpacks
@@ -611,3 +605,9 @@ HIST|rdtscx/tariff-yidong|mobile|data/hpacks/day-20261229.json.gz|a55805169761|a
 HIST|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261229.json.gz|39974e16b10f|39974e16b10f|2026-12-29 13:17:48|mirror
 HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261229.json.gz|2b207e9b8982|2b207e9b8982|2026-12-29 13:23:35|mirror
 HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261229.json.gz|4ebf6ac45fb9|4ebf6ac45fb9|2026-12-29 13:18:14|mirror
+HIST|rdtscx/tariff|mobile|site-bundle.zip|1df50fa928db|85051a97|2026-12-29 21:23:31|primary
+HIST|rdtscx/tariff-yidong|mobile|data/updates/day-20261229.json.gz|55b01b1dc4df|55b01b1dc4df|2026-12-29 21:23:32|mirror
+HIST|rdtscx/tariff-yidong|mobile|data/hpacks/day-20261229.json.gz|34525d11aeba|34525d11|2026-12-29 21:03:34|hpacks
+HIST|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261229.json.gz|9ff63bdff2c3|9ff63bdff2c3|2026-12-29 13:17:49|mirror
+HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261229.json.gz|2c181531350f|2c181531350f|2026-12-29 13:23:36|mirror
+HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261229.json.gz|cb33f4727142|cb33f4727142|2026-12-29 13:18:15|mirror
