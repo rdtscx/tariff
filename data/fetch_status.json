@@ -3,52 +3,89 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "",
+   "fetch": "2026-12-30 05:10:08",
+   "utc": 1798578608,
+   "show": "2026-12-30 05:10:08",
+   "done_hms": "05:10:08",
+   "today": "2026-12-30",
+   "today_rounds": 3,
+   "scope": "today",
    "changed": false,
-   "add": 0,
-   "del": 0,
-   "mod": 0,
-   "rst": 0,
-   "samples": []
+   "add": 89,
+   "del": 340,
+   "mod": 6780,
+   "rst": 581,
+   "samples": [
+    "西藏：西藏天气预报（语音）",
+    "全网(全国)：视频彩铃基础会员包",
+    "全网(全国)：移动云盘会员包"
+   ]
   },
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "",
+   "fetch": "2026-12-29 21:03:18",
+   "utc": 1798578198,
+   "show": "2026-12-30 05:03:18",
+   "done_hms": "05:03:18",
+   "today": "2026-12-30",
+   "today_rounds": 1,
+   "scope": "today",
    "changed": false,
    "add": 0,
    "del": 0,
-   "mod": 0,
+   "mod": 16,
    "rst": 0,
-   "samples": []
+   "samples": [
+    "河北：精准扶贫套餐包 建档立卡用户5折优惠资费包（河北）",
+    "贵州：预存1800元叠加云电脑业务大额券36期ZY（贵州）-次月生效"
+   ]
   },
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "",
-   "changed": false,
+   "fetch": "2026-12-29 18:39:36",
+   "utc": 1798569576,
+   "show": "2026-12-30 02:39:36",
+   "done_hms": "02:39:36",
+   "today": "2026-12-30",
+   "today_rounds": 3,
+   "scope": "today",
+   "changed": true,
    "add": 0,
-   "del": 0,
+   "del": 6,
    "mod": 0,
-   "rst": 0,
-   "samples": []
+   "rst": 1,
+   "samples": [
+    "贵州：农村电话销售品",
+    "贵州：19.9元10GB流量月包",
+    "北京：风华正茂校园合约1500元档"
+   ]
   },
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "",
-   "changed": false,
+   "fetch": "2026-12-29 21:03:35",
+   "utc": 1798578215,
+   "show": "2026-12-30 05:03:35",
+   "done_hms": "05:03:35",
+   "today": "2026-12-30",
+   "today_rounds": 3,
+   "scope": "today",
+   "changed": true,
    "add": 0,
    "del": 0,
-   "mod": 0,
+   "mod": 23,
    "rst": 0,
-   "samples": []
+   "samples": [
+    "广东：26年叠加融合套餐B档（省级）",
+    "天津：H家庭100M宽带24个月",
+    "广东：融合宽带100M（清远）"
+   ]
   }
  ],
  "hist_pending": false,
  "hist_pending_count": 0,
- "henan_verify": true,
- "henan_sites": [
-  "mobile"
- ]
+ "henan_verify": false,
+ "henan_sites": []
 }
