@@ -8,17 +8,17 @@
    "show": "2026-12-29 09:03:11",
    "done_hms": "09:03:11",
    "today": "2026-12-29",
-   "today_rounds": 4,
+   "today_rounds": 3,
    "scope": "today",
-   "changed": true,
-   "add": 48,
-   "del": 181,
-   "mod": 6269,
-   "rst": 460,
+   "changed": false,
+   "add": 1,
+   "del": 63,
+   "mod": 6239,
+   "rst": 89,
    "samples": [
-    "青海：AI视频彩铃包",
-    "海南：咪咕雾影猎人体验包",
-    "贵州：终端专享70元产品包（含5G流量）"
+    "辽宁：300M宽带年包（480元）",
+    "全网(全国)：12580惠生活（爱家版）",
+    "山西：2G流量7天包"
    ]
   },
   {
@@ -45,10 +45,10 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-29 01:03:36",
-   "utc": 1798506216,
-   "show": "2026-12-29 09:03:36",
-   "done_hms": "09:03:36",
+   "fetch": "2026-12-29 01:17:26",
+   "utc": 1798507046,
+   "show": "2026-12-29 09:17:26",
+   "done_hms": "09:17:26",
    "today": "2026-12-29",
    "today_rounds": 5,
    "scope": "today",
@@ -87,8 +87,6 @@
  ],
  "hist_pending": false,
  "hist_pending_count": 0,
- "henan_verify": true,
- "henan_sites": [
-  "telecom"
- ]
+ "henan_verify": false,
+ "henan_sites": []
 }
