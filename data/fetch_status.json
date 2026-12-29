@@ -3,14 +3,14 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-30 06:30:04",
-   "utc": 1798583404,
-   "show": "2026-12-30 06:30:04",
-   "done_hms": "06:30:04",
+   "fetch": "2026-12-30 07:34:09",
+   "utc": 1798587249,
+   "show": "2026-12-30 07:34:09",
+   "done_hms": "07:34:09",
    "today": "2026-12-30",
    "today_rounds": 4,
    "scope": "today",
-   "changed": true,
+   "changed": false,
    "add": 89,
    "del": 340,
    "mod": 6782,
@@ -24,10 +24,10 @@
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2026-12-29 22:30:16",
-   "utc": 1798583416,
-   "show": "2026-12-30 06:30:16",
-   "done_hms": "06:30:16",
+   "fetch": "2026-12-29 23:34:13",
+   "utc": 1798587253,
+   "show": "2026-12-30 07:34:13",
+   "done_hms": "07:34:13",
    "today": "2026-12-30",
    "today_rounds": 1,
    "scope": "today",
@@ -65,14 +65,14 @@
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-29 22:30:35",
-   "utc": 1798583435,
-   "show": "2026-12-30 06:30:35",
-   "done_hms": "06:30:35",
+   "fetch": "2026-12-29 23:34:15",
+   "utc": 1798587255,
+   "show": "2026-12-30 07:34:15",
+   "done_hms": "07:34:15",
    "today": "2026-12-30",
    "today_rounds": 4,
    "scope": "today",
-   "changed": true,
+   "changed": false,
    "add": 0,
    "del": 0,
    "mod": 29,
@@ -84,10 +84,8 @@
    ]
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 12,
- "henan_verify": true,
- "henan_sites": [
-  "mobile"
- ]
+ "hist_pending": false,
+ "hist_pending_count": 0,
+ "henan_verify": false,
+ "henan_sites": []
 }
