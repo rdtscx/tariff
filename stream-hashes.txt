@@ -1,22 +1,16 @@
 # tariff stream package hash ledger (v1)
 # CURRENT: 主站点 + 四个加速仓库当前分发的流式压缩包哈希（sha256 前 12 位）
 # MESH:    四仓互认回执；HISTORY: 追加式分发历史（仅哈希变化时新增）
-# ledger_rev=6c798c253695
-CURRENT|rdtscx/tariff|mobile|site-bundle.zip|87db66e815ac|9afe12b7|2026-12-30 05:03:08|primary
-CURRENT|rdtscx/tariff-yidong|mobile|data/updates/day-20261230.json.gz|2b740441cfe0|2b740441cfe0|2026-12-30 05:03:08|mirror
-CURRENT|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261230.json.gz|0232f2d3a3a2|0232f2d3a3a2|2026-12-29 21:03:19|mirror
-CURRENT|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261230.json.gz|f1f653e4e827|f1f653e4e827|2026-12-29 21:03:30|mirror
-CURRENT|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261230.json.gz|bb43c1215825|bb43c1215825|2026-12-29 21:03:36|mirror
-MESH|rdtscx/tariff-yidong|64a5082b533c|2b740441cfe0|2b740441cfe0
-MESH|rdtscx/tariff-liantong|64a5082b533c|9166e20746a5|9166e20746a5
-MESH|rdtscx/tariff-dianxin|64a5082b533c|03e94203adbb|03e94203adbb
-MESH|rdtscx/tariff-guangdian|64a5082b533c|0eb5e525b571|0eb5e525b571
-HIST|rdtscx/tariff-liantong|unicom|lt/data/hpacks/day-20261225.json.gz|12f5e6277dd8|12f5e627|2026-12-25 10:34:25|hpacks
-HIST|rdtscx/tariff-dianxin|telecom|dx/data/hpacks/day-20261225.json.gz|79ba5bf3abf0|79ba5bf3|2026-12-25 10:35:13|hpacks
-HIST|rdtscx/tariff-guangdian|gb|gd/data/hpacks/day-20261225.json.gz|aae7b4921695|aae7b492|2026-12-25 10:34:37|hpacks
-HIST|rdtscx/tariff|mobile|site-bundle.zip|97db6e05c5ce|948fd344|2026-12-25 14:37:00|primary
-HIST|rdtscx/tariff-yidong|mobile|data/updates/day-20261225.json.gz|699e7d1ceecd|699e7d1ceecd|2026-12-25 21:24:08|mirror
-HIST|rdtscx/tariff-yidong|mobile|data/hpacks/day-20261225.json.gz|39b555b5f0ef|39b555b5|2026-12-25 22:35:38|hpacks
+# ledger_rev=f5f242dfac99
+CURRENT|rdtscx/tariff|mobile|site-bundle.zip|b1b4342de82c|d380e05c|2026-12-30 05:10:08|primary
+CURRENT|rdtscx/tariff-yidong|mobile|data/updates/day-20261230.json.gz|7c2fcb20b9c5|7c2fcb20b9c5|2026-12-30 05:10:09|mirror
+CURRENT|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261230.json.gz|52761bd0fb67|52761bd0fb67|2026-12-29 21:03:20|mirror
+CURRENT|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261230.json.gz|b3607f64970a|b3607f64970a|2026-12-29 21:03:31|mirror
+CURRENT|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261230.json.gz|d8d55b1f5a40|d8d55b1f5a40|2026-12-29 21:03:37|mirror
+MESH|rdtscx/tariff-yidong|6c798c253695|6f720fba5cc3|6f720fba5cc3
+MESH|rdtscx/tariff-liantong|6c798c253695|0232f2d3a3a2|0232f2d3a3a2
+MESH|rdtscx/tariff-dianxin|6c798c253695|f1f653e4e827|f1f653e4e827
+MESH|rdtscx/tariff-guangdian|6c798c253695|bb43c1215825|bb43c1215825
 HIST|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261225.json.gz|7793d77dd329|7793d77dd329|2026-12-25 13:24:10|mirror
 HIST|rdtscx/tariff-liantong|unicom|lt/data/hpacks/day-20261225.json.gz|088b6b02dbfb|088b6b02|2026-12-25 12:20:33|hpacks
 HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261225.json.gz|52ea525a32e9|52ea525a32e9|2026-12-25 13:24:15|mirror
@@ -611,3 +605,9 @@ HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261230.json.gz|f1f653e4
 HIST|rdtscx/tariff-dianxin|telecom|dx/data/hpacks/day-20261230.json.gz|d9ff7fe6324b|d9ff7fe6|2026-12-29 20:43:04|hpacks
 HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261230.json.gz|bb43c1215825|bb43c1215825|2026-12-29 21:03:36|mirror
 HIST|rdtscx/tariff-guangdian|gb|gd/data/hpacks/day-20261230.json.gz|498841ab8e50|498841ab|2026-12-29 20:56:03|hpacks
+HIST|rdtscx/tariff|mobile|site-bundle.zip|b1b4342de82c|d380e05c|2026-12-30 05:10:08|primary
+HIST|rdtscx/tariff-yidong|mobile|data/updates/day-20261230.json.gz|7c2fcb20b9c5|7c2fcb20b9c5|2026-12-30 05:10:09|mirror
+HIST|rdtscx/tariff-yidong|mobile|data/hpacks/day-20261230.json.gz|a06fa40f1294|a06fa40f|2026-12-30 04:08:21|hpacks
+HIST|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261230.json.gz|52761bd0fb67|52761bd0fb67|2026-12-29 21:03:20|mirror
+HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261230.json.gz|b3607f64970a|b3607f64970a|2026-12-29 21:03:31|mirror
+HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261230.json.gz|d8d55b1f5a40|d8d55b1f5a40|2026-12-29 21:03:37|mirror
