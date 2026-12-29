@@ -41,12 +41,9 @@ def counts(day_items):
 
 
 def bar_height(up, maxv, ph=170.0, base=188.0):
-    """复刻对数刻度：一根绿柱由 y(up) 落到底部 base，返回 (顶 y, 高)。"""
-    L = math.log10(1 + maxv)
-    if L <= 0:
-        L = 1
-    y = base - ph * math.log10(1 + max(0, up)) / L
-    return y, base - y
+    """复刻 V40 实际高度线性刻度：柱高与实际条数严格成正比，返回 (顶 y, 高)。"""
+    h = ph * max(0, up) / max(1, maxv)
+    return base - h, h
 
 
 print("=== 四站 HTML 实现一致性 ===")

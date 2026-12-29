@@ -71,15 +71,20 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const all = DATA.map(o => ({ day:o.day, add:o.add, del:o.del, future:false }))
     .concat(FUTURE.map(f => ({ day:f.day, add:f.pre, del:0, future:true })));
-  /* 对数刻度：log(1+v) 映射，上限取 10 的幂，网格按 1/10/100/1000… 等距 */
-  function logScale(v){
+  /* __TREND_V40_ACTUAL 实际高度线性刻度：柱高与实际条数严格成正比 */
+  function actualScale(v){
     const m = Math.max(1, Number(v) || 1);
-    const top = Math.max(10, Math.pow(10, Math.ceil(Math.log(m) / Math.LN10)));
-    const ticks = []; for(let t = 1; t <= top; t *= 10) ticks.push(t);
-    const denom = Math.log(1 + top);
-    return { max:top, ticks, frac:n => Math.log(1 + Math.max(0, n)) / denom };
+    const raw = m / 4, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    let step = 1 * p;
+    if (raw > 1 * p) step = 2 * p;
+    if (raw > 2 * p) step = 5 * p;
+    if (raw > 5 * p) step = 10 * p;
+    if (step < 1) step = 1;
+    const top = Math.max(step, Math.ceil(m / step - 1e-9) * step);
+    const ticks = []; for (let t = 0; t <= top + step * 0.001; t += step) ticks.push(Math.round(t));
+    return { max:top, ticks, step, frac:n => Math.max(0, Math.min(1, Math.max(0, Number(n) || 0) / top)) };
   }
-  const SCALE = logScale(Math.max(...all.map(o => Math.max(o.future ? 0 : o.add, o.del))));
+  const SCALE = actualScale(Math.max(...all.map(o => Math.max(o.future ? 0 : o.add, o.del))));
   const yOf = v => BASE - PH * SCALE.frac(v);
   /* 全量范围下限制逐列交错延迟，避免几十列时最后几列迟迟不入场 */
   const dly = (k, base, step) => base + Math.min(k, 26) * step;
@@ -113,7 +118,7 @@
       }
     });
 
-    /* ③-b 网格与 Y 轴对数刻度（1/10/100/1000… 十进制幂等距） */
+    /* ③-b 网格与 Y 轴实际数量线性刻度（0 起均匀等距） */
     SCALE.ticks.forEach((tv, k) => {
       const yy = yOf(tv);
       s += `<line class="t-grid" x1="${PL}" y1="${yy.toFixed(1)}" x2="${(W-PR).toFixed(1)}" y2="${yy.toFixed(1)}" stroke="${C.grid}" stroke-width="1" style="animation-delay:${dly(k,0,55)}ms"/>`
@@ -138,7 +143,7 @@
          + `<text class="t-group-title t-group" x="${(gx+8).toFixed(1)}" y="${PT+12}" style="fill:${C.preTxt}">预计上架 · ${FUTURE.length} 天</text>`;
     }
 
-    /* ③-e 未来蓝柱（预计上架） / 历史绿红双柱；>1000 深绿深红；对数刻度 */
+    /* ③-e 未来蓝柱（预计上架） / 历史绿红双柱；>1000 深绿深红；实际高度线性刻度 */
     let bars = '', vals = '';
     const BIG = 1000;
     all.forEach((o, k) => {

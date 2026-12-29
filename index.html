@@ -3876,8 +3876,8 @@ window.__tariffHistAdopt = function(entries){
         突出大批量异常日。
       · 未来日期：只展示预计上架，柱与柱顶数值统一使用「预计上架」蓝色标签
         （.p-pre）同色系，不混入历史新增/下架数据；严格以北京时间今天为界。
-      · 纵轴改为对数刻度（1/10/100/1000… 十进制幂整齐网格），让个位数与
-        千位数在同一张图内都清晰可辨。
+      · __TREND_V40_ACTUAL：纵轴改为实际数量线性刻度（从 0 起按整齐步长等距），
+        柱高与当日真实条目数严格成正比，按实际柱状图高度展示。
     上架规则为「今天上架」：历史补录(back) 是往期业务、只在本日被采集到，
     不计入本日上架，也不出现在二级页的「上架业务」区块，单独分组并记述性质。
     数据全部来自真实历史明细，按省份累积缓存，避免小包落盘后的部分更新清零。
@@ -3921,19 +3921,22 @@ function trendShort(v){
   if(v >= 10000){ return (Math.round(v / 1000) / 10) + "万"; }
   return String(v);
 }
-/* 对数刻度：以 log(1+v) 映射，上限取不小于最大值的 10 的幂，
-   网格按 1 / 10 / 100 / 1000 … 等距分布；柱高随数量单调增长但压缩大数，
-   个位数预计上架与上千条大批量日可在同一张图内同时清晰呈现。 */
-function trendLogScale(v){
+/* __TREND_V40_ACTUAL 实际高度线性刻度：柱高与当日真实条目数严格成正比
+   (height = PH × n / top)，纵轴从 0 起按整齐步长均匀分格，不再做对数压缩。 */
+function trendActualScale(v){
   var m = Math.max(1, Number(v) || 1);
-  var top = Math.pow(10, Math.ceil(Math.log(m) / Math.LN10));
-  if(top < 10){ top = 10; }
-  var ticks = [], t = 1;
-  while(t <= top){ ticks.push(t); t *= 10; }
-  var denom = Math.log(1 + top);
+  var raw = m / 4, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+  var step = 1 * p;
+  if(raw > 1 * p){ step = 2 * p; }
+  if(raw > 2 * p){ step = 5 * p; }
+  if(raw > 5 * p){ step = 10 * p; }
+  if(step < 1){ step = 1; }
+  var top = Math.max(step, Math.ceil(m / step - 1e-9) * step);
+  var ticks = [];
+  for(var t = 0; t <= top + step * 0.001; t += step){ ticks.push(Math.round(t)); }
   return {
-    max: top, ticks: ticks,
-    frac: function(n){ return Math.log(1 + Math.max(0, n)) / denom; }
+    max: top, ticks: ticks, step: step,
+    frac: function(n){ return Math.max(0, Math.min(1, Math.max(0, Number(n) || 0) / top)); }
   };
 }
 /* ── 真实统计缓存 ──────────────────────────────────────────────────────
@@ -4404,7 +4407,7 @@ function drawHistTrend(){
   c.todaybg = dark ? "rgba(47,107,255,.16)" : "#eef4ff";
   c.ax = dark ? "#c8d4e8" : "#3a4a66";
   var head = '<div class="trend-head"><span class="trend-ttl">每日总上下线业务趋势'
-    + scope + '</span><span class="trend-tip">对数刻度 · 点击日期查看当日业务明细</span></div>';
+    + scope + '</span><span class="trend-tip">实际高度 · 点击日期查看当日业务明细</span></div>';
   if(!data.length){ box.innerHTML = head + '<div class="trend-empty">暂无趋势数据</div>'; return; }
   var narrow = (box.clientWidth || window.innerWidth) < 520;
   var MIN_SLOT = narrow ? 46 : 48;              /* ① 槽位固定最小宽度 */
@@ -4429,8 +4432,8 @@ function drawHistTrend(){
   all.forEach(function(o){
     max = Math.max(max, o.future ? (o.pre || 0) : (o.add + (o.pre || 0)), o.del);
   });
-  var logScale = trendLogScale(max);
-  function y(v){ return BASE - PH * logScale.frac(v); }
+  var scale = trendActualScale(max);
+  function y(v){ return BASE - PH * scale.frac(v); }
   var bjToday = trendToday()[0];
   /* 全量范围下限制逐列交错延迟，避免几百列时最后几列迟迟不入场 */
   function dly(k, base, step){ return base + Math.min(k, 26) * step; }
@@ -4452,8 +4455,8 @@ function drawHistTrend(){
         + ' style="animation-delay:' + dly(k, 120, 16) + 'ms"/>';
     }
   });
-  /* 横向网格 + Y 轴对数刻度（1/10/100/1000… 十进制幂等距） */
-  logScale.ticks.forEach(function(tv, k){
+  /* 横向网格 + Y 轴实际数量线性刻度（0 起均匀等距，柱高与实际条数成正比） */
+  scale.ticks.forEach(function(tv, k){
     var yy = y(tv);
     s += '<line class="t-grid" x1="' + PL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - PR).toFixed(1)
       + '" y2="' + yy.toFixed(1) + '" stroke="' + c.grid + '" stroke-width="1"'
@@ -4487,10 +4490,10 @@ function drawHistTrend(){
       + '<text class="t-group-title t-group" x="' + (gx + 8).toFixed(1) + '" y="' + (PT + 12)
       + '" style="fill:' + c.preTxt + '">预计上架 · ' + fut.length + ' 天</text>';
   }
-  /* ④ __TREND_V16_LOG 上架/下架双柱 + 柱顶数值：
+  /* ④ __TREND_V16_LOG + __TREND_V40_ACTUAL 上架/下架双柱 + 柱顶数值：
      · 未来日期只画一根「预计上架」蓝柱（与 .p-pre 蓝色标签同色系）；
      · 历史日期当天上架/下架 > 1000 条目按数据改为深绿/深红；
-     · 柱高按对数刻度 y(v)，柱顶数值与柱色同源。 */
+     · 柱高按实际数量线性刻度 y(v)，柱顶数值与柱色同源。 */
   var bars = "", vals = "";
   var BIG = 1000;
   all.forEach(function(o, k){
@@ -4575,7 +4578,7 @@ function drawHistTrend(){
   var keep = old ? old.scrollLeft : 0;
   box.innerHTML = head + '<div class="trend-scroll" id="trendScroll"><svg width="' + W.toFixed(1)
     + '" height="' + H + '" viewBox="0 0 ' + W.toFixed(1) + ' ' + H
-    + '" role="img" aria-label="每日总上下线业务趋势柱状图（对数刻度；绿上架 / 红下架，超1000条目加深；未来日期蓝色预计上架，可左右滑动查看其他日期）">'
+    + '" role="img" aria-label="每日总上下线业务趋势柱状图（实际高度线性刻度，柱高与实际条数成正比；绿上架 / 红下架，超1000条目加深；未来日期蓝色预计上架，可左右滑动查看其他日期）">'
     + s + bars + vals + axis + hits + '</svg><div class="trend-fade" id="trendFade"></div></div>';
   var sc = document.getElementById("trendScroll");
   if(sc){

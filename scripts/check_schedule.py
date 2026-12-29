@@ -325,6 +325,16 @@ def main():
     if not os.path.isfile(os.path.join(ROOT, "tests", "test_full_fetch_v39.py")):
         errors.append("缺 V39 强制全量抓取回归测试")
 
+    # V40 实际柱状图高度守门：四站线性刻度，柱高与实际条目数成正比
+    for page in ("index.html", "lt/index.html", "dx/index.html", "gd/index.html"):
+        ptxt = open(os.path.join(ROOT, page), encoding="utf-8").read()
+        if "__TREND_V40_ACTUAL" not in ptxt or "function trendActualScale(v)" not in ptxt:
+            errors.append("%s 缺 V40 实际柱状图高度刻度" % page)
+        if "trendLogScale" in ptxt:
+            errors.append("%s 仍残留对数刻度" % page)
+    if not os.path.isfile(os.path.join(ROOT, "tests", "test_trend_actual_height_v40.py")):
+        errors.append("缺 V40 实际柱状图高度回归测试")
+
     if args.markdown:
         print("| 工作流 | 类别 | cron(UTC) | 其它触发 |")
         print("|---|---|---|---|")

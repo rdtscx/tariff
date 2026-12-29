@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""趋势图回归：纵轴对数刻度、日期轴年月分段与跨年补全、排序数值化。
+"""趋势图回归：实际高度线性刻度、日期轴年月分段与跨年补全、排序数值化。
 
-V16 起纵轴由线性改为对数刻度（1/10/100/1000… 十进制幂整齐网格），
+V40 起纵轴恢复为实际数量线性刻度（从 0 起按整齐步长等距网格，
+柱高 = PH × 实际条数 / 刻度上限），与当日真实条目数严格成正比；
 未来日期蓝色预计上架柱，超 1000 条目深绿/深红；日期轴与排序口径不变。
 """
 import os, math
@@ -17,13 +18,14 @@ def check(name, cond, extra=""):
 
 def rd(p): return open(os.path.join(ROOT, p), encoding="utf-8").read()
 
-print("=== 四站实现一致性：对数刻度 ===")
+print("=== 四站实现一致性：实际高度线性刻度 ===")
 for p in PAGES:
     s = rd(p)
-    check(p + " 有 trendLogScale", "function trendLogScale(v)" in s)
-    check(p + " 对数刻度 y(v)", "function y(v){ return BASE - PH * logScale.frac(v); }" in s)
-    check(p + " 已移除线性刻度", "Math.max(0, v) / scaleMax" not in s)
-    check(p + " 网格按对数标注", "logScale.ticks.forEach(function(tv, k)" in s)
+    check(p + " 有 trendActualScale", "function trendActualScale(v)" in s)
+    check(p + " 线性刻度 y(v)", "function y(v){ return BASE - PH * scale.frac(v); }" in s)
+    check(p + " 已移除对数刻度", "trendLogScale" not in s and "logScale.frac" not in s)
+    check(p + " V40 实际高度标记", "__TREND_V40_ACTUAL" in s)
+    check(p + " 网格按线性标注", "scale.ticks.forEach(function(tv, k)" in s)
     check(p + " 未来蓝柱与超千深绿深红", "var BIG = 1000" in s and "addHi:" in s and "delHi:" in s)
     check(p + " 全量范围动画延迟限幅", "dly(k, base, step)" in s and "dly(k, 90, 34)" in s)
     check(p + " 无旧三色图例", 'class="tb-pre"' not in s and 'class="trend-lg"' not in s)
@@ -31,12 +33,25 @@ for p in PAGES:
     check(p + " 未来/跨年段醒目标注", "g.future || cross" in s and "年" in s and "月" in s)
     check(p + " 排序数值化 dayNum", "dayNum(a.day) - dayNum(b.day)" in s)
 
-print("\n=== 复刻渲染：柱高 = log(1+v) / log(1+top) × 高度 ===")
-def log_top(maxv):
-    return max(10, 10 ** math.ceil(math.log10(max(1, maxv))))
+print("\n=== 复刻渲染：柱高 = (v / top) × 高度（严格线性） ===")
+def actual_scale(maxv):
+    m = max(1, float(maxv))
+    raw = m / 4
+    p = 10 ** math.floor(math.log(raw) / math.log(10))
+    step = 1 * p
+    if raw > 1 * p: step = 2 * p
+    if raw > 2 * p: step = 5 * p
+    if raw > 5 * p: step = 10 * p
+    if step < 1: step = 1
+    top = max(step, math.ceil(m / step - 1e-9) * step)
+    ticks, t = [], 0
+    while t <= top + step * 0.001:
+        ticks.append(round(t))
+        t += step
+    return top, ticks
 
 def frac(v, top):
-    return math.log(1 + max(0, v)) / math.log(1 + top)
+    return max(0, min(1, max(0, float(v)) / top))
 
 series = [
  ("2026-12-07",17,5,34,0),("2026-12-08",3,34,43,0),("2026-12-09",15,44,15,0),
@@ -46,24 +61,22 @@ series = [
  ("2026-12-19",7,2,544,0),("2026-12-20",0,10,56,0),("2026-12-21",0,0,0,0),
  ("2026-12-25",0,1,0,1),("2027-01-22",0,10,0,1),("2027-12-01",0,6,0,1)]
 maxv = max(max(a+p if not fu else p, d) for _,a,p,d,fu in series)
-top = log_top(maxv)
+top, ticks = actual_scale(maxv)
 ph = 170.0
-check("刻度上限为 10 的幂", top == 1000 and top >= maxv, (top, maxv))
-check("网格刻度为十进制幂", [10**i for i in range(4)] == [1,10,100,1000])
+check("刻度上限覆盖真实最大值", top >= maxv and top % ticks[1] == 0, (top, maxv))
+check("刻度从 0 起且等距", ticks[0] == 0 and all(ticks[i+1]-ticks[i] == ticks[1]-ticks[0]
+      for i in range(len(ticks)-1)), ticks)
 for day,a,p,d,fu in series:
     up = p if fu else a + p
-    h = ph * frac(up, top)
-    check(day + " 柱高对数", abs(h - ph*frac(up, top)) < 1e-9 and 0 <= h <= ph)
+    h = ph * up / top
+    check(day + " 柱高线性", abs(h - ph*frac(up, top)) < 1e-9 and 0 <= h <= ph)
     if not fu:
-        hd = ph * frac(d, top)
-        check(day + " 红柱高对数", abs(hd - ph*frac(d, top)) < 1e-9)
+        hd = ph * d / top
+        check(day + " 红柱高线性", abs(hd - ph*frac(d, top)) < 1e-9)
+check("线性比例：10 条柱高是 5 条的 2 倍", abs(frac(10, top) / frac(5, top) - 2.0) < 1e-9)
+check("线性比例：100 条柱高是 10 条的 10 倍", abs(frac(100, top) / frac(10, top) - 10.0) < 1e-9)
 check("单调性：未来 1/6/10 条高度依次递增",
       frac(1, top) < frac(6, top) < frac(10, top))
-check("大数压缩：10→1000 条目高度增量显著小于线性",
-      frac(1000, top) - frac(10, top) < 1 - 10.0 / top,
-      frac(1000, top) - frac(10, top))
-check("小数可见：未来 1 条柱高不低于绘图区 7%",
-      ph * frac(1, top) >= ph * 0.07, ph * frac(1, top))
 
 print("\n=== 日期轴：无前导零 / 跨月跨年补全 ===")
 prev_year, prev_mk = series[0][0][:4], series[0][0][:7]
@@ -99,4 +112,4 @@ check("序列无重复列", len(set(x[0] for x in series)) == len(series))
 print("\n总计 %d 项，失败 %d 项" % (TOTAL, len(FAIL)))
 if FAIL:
     print("失败项:", FAIL); raise SystemExit(1)
-print("v16 对数刻度与日期轴补全回归全部通过")
+print("v40 实际高度线性刻度与日期轴补全回归全部通过")

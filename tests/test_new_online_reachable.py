@@ -74,7 +74,7 @@ check("工作流与抓取同节拍组排队", "group: tariff-build" in wf)
 check("归类脚本补新工作流", '"new-online-sync.yml"' in rd("scripts/check_schedule.py"))
 for p in ["index.html", "lt/index.html", "dx/index.html", "gd/index.html"]:
     s = rd(p)
-    check(p + " 趋势图对数刻度与未来蓝柱在", "function trendLogScale(v)" in s and "var BIG = 1000" in s)
+    check(p + " 趋势图实际高度线性刻度与未来蓝柱在", "function trendActualScale(v)" in s and "var BIG = 1000" in s)
     check(p + " 无旧三色图例蓝柱", 'class="tb-pre"' not in s and 'class="trend-lg"' not in s)
 
 print("\n总计 %d 项，失败 %d 项" % (TOTAL, len(FAIL)))
