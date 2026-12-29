@@ -1,13 +1,12 @@
 {
   "version": 1,
-  "last_run": "2026-12-29T04:52:36Z",
-  "last_run_epoch": 1798519956.8200097,
-  "last_deep": 1798517200.3365626,
-  "head": "e2ed7f211773079d7f3dbcbe60a35bb21f7983f4",
+  "last_run": "2026-12-29T08:42:12Z",
+  "last_run_epoch": 1798533732.565946,
+  "last_deep": 1798533732.565946,
+  "head": "02f1035eb0b41d2a88d0bdd579fdf2bdaf8ea45d",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
     "rebuild_pages:pages": 1798514565.5843248,
-    "dispatch:build-watchdog.yml": 1798435663.4504766,
     "repair:dx/data/history.json": 1798471416.210912,
     "repair:gd/data/history.json": 1798468872.8286188
   },
