@@ -1,25 +1,25 @@
 {
   "file": "site-bundle.zip",
-  "hash": "b143ccb2",
-  "size": 1570775,
+  "hash": "63fac6dc",
+  "size": 1570453,
   "files": 58,
-  "generated_at": "2026-12-29 09:20:14",
+  "generated_at": "2026-12-29 11:14:19",
   "sites": {
     "mobile": {
       "updated": "2026-12-29 17:03:04",
       "files": 11039
     },
     "unicom": {
-      "updated": "2026-12-29 09:03:14",
-      "files": 258
+      "updated": "2026-12-29 10:22:33",
+      "files": 259
     },
     "telecom": {
       "updated": "2026-12-29 09:03:28",
       "files": 336
     },
     "gb": {
-      "updated": "2026-12-29 09:03:33",
-      "files": 272
+      "updated": "2026-12-29 10:22:36",
+      "files": 273
     }
   },
   "contents": [
@@ -225,8 +225,8 @@
     },
     {
       "path": "data/change_verify.json",
-      "size": 3359461,
-      "hash": "84cd137b"
+      "size": 3021122,
+      "hash": "fed8fa02"
     },
     {
       "path": "data/chongqing.json",
@@ -235,18 +235,18 @@
     },
     {
       "path": "data/fetch_eta.json",
-      "size": 69449,
-      "hash": "697d414e"
+      "size": 70061,
+      "hash": "acb30327"
     },
     {
       "path": "data/fetch_progress.json",
       "size": 615,
-      "hash": "b84937be"
+      "hash": "4394935a"
     },
     {
       "path": "data/fetch_status.json",
-      "size": 2010,
-      "hash": "030d5989"
+      "size": 2024,
+      "hash": "e1e20159"
     },
     {
       "path": "data/fujian.json",
@@ -3685,8 +3685,8 @@
     },
     {
       "path": "data/hist/2026-12-29-00-11-09.json",
-      "size": 1514284,
-      "hash": "6bd417e1"
+      "size": 1514195,
+      "hash": "bca64416"
     },
     {
       "path": "data/hist/2026-12-29-03-24-14.json",
@@ -3720,8 +3720,8 @@
     },
     {
       "path": "data/hist/2026-12-29-14-57-07.json",
-      "size": 297236,
-      "hash": "f3894291"
+      "size": 293574,
+      "hash": "499ae21b"
     },
     {
       "path": "data/hist/2026-12-29-16-59-19.json",
@@ -3736,12 +3736,12 @@
     {
       "path": "data/hist_full_status.json",
       "size": 928,
-      "hash": "0fbcf840"
+      "hash": "9cb70049"
     },
     {
       "path": "data/history.json",
-      "size": 12227335,
-      "hash": "fcde9b56"
+      "size": 12221778,
+      "hash": "8452c375"
     },
     {
       "path": "data/history.json.bak",
@@ -3750,13 +3750,13 @@
     },
     {
       "path": "data/history_recent.json",
-      "size": 10638330,
-      "hash": "80c98e38"
+      "size": 10632773,
+      "hash": "d6cd270b"
     },
     {
       "path": "data/history_version.json",
       "size": 45,
-      "hash": "8196c007"
+      "hash": "8c923bad"
     },
     {
       "path": "data/hpacks/day-20261130.json.gz",
@@ -3905,13 +3905,13 @@
     },
     {
       "path": "data/hpacks/day-20261229.json.gz",
-      "size": 453400,
-      "hash": "f49349da"
+      "size": 452537,
+      "hash": "943a6197"
     },
     {
       "path": "data/hpacks/manifest.json",
       "size": 3565,
-      "hash": "a2e44800"
+      "hash": "654fcd3e"
     },
     {
       "path": "data/hubei.json",
@@ -55210,13 +55210,13 @@
     },
     {
       "path": "data/updates/day-20261229.json.gz",
-      "size": 9393852,
-      "hash": "8f2e2a48"
+      "size": 9374254,
+      "hash": "199f8bbb"
     },
     {
       "path": "data/updates/manifest.json",
       "size": 552089,
-      "hash": "f28f1d89"
+      "hash": "337a17fb"
     },
     {
       "path": "data/xinjiang.json",
@@ -55265,8 +55265,8 @@
     },
     {
       "path": "dx/data/change_verify.json",
-      "size": 15122,
-      "hash": "b818f545"
+      "size": 7136,
+      "hash": "590ed5c0"
     },
     {
       "path": "dx/data/chongqing.json",
@@ -56890,13 +56890,13 @@
     },
     {
       "path": "dx/data/updates/day-20261229.json.gz",
-      "size": 3861344,
-      "hash": "a0fc35dd"
+      "size": 3860798,
+      "hash": "a331b1c6"
     },
     {
       "path": "dx/data/updates/manifest.json",
-      "size": 19713,
-      "hash": "a865729c"
+      "size": 19750,
+      "hash": "11c9fde5"
     },
     {
       "path": "dx/data/xinjiang.json",
@@ -56945,8 +56945,8 @@
     },
     {
       "path": "gd/data/change_verify.json",
-      "size": 312127,
-      "hash": "b8c2098b"
+      "size": 366832,
+      "hash": "cc8ab31d"
     },
     {
       "path": "gd/data/chongqing.json",
@@ -57819,6 +57819,11 @@
       "hash": "3b633d61"
     },
     {
+      "path": "gd/data/hist/2026-12-29-17-26-11.json",
+      "size": 29873,
+      "hash": "ecf267fc"
+    },
+    {
       "path": "gd/data/hist_full.json",
       "size": 18528740,
       "hash": "59306716"
@@ -58006,7 +58011,7 @@
     {
       "path": "gd/data/latest.json",
       "size": 6170,
-      "hash": "232f0c5f"
+      "hash": "415b92c9"
     },
     {
       "path": "gd/data/liaoning.json",
@@ -58220,13 +58225,13 @@
     },
     {
       "path": "gd/data/shanxi.json",
-      "size": 17530,
-      "hash": "784a47e2"
+      "size": 17710,
+      "hash": "94851f0f"
     },
     {
       "path": "gd/data/shenzhen.json",
       "size": 114644,
-      "hash": "d72f3057"
+      "hash": "2b5b1ef7"
     },
     {
       "path": "gd/data/sichuan.json",
@@ -58255,13 +58260,13 @@
     },
     {
       "path": "gd/data/updates/day-20261229.json.gz",
-      "size": 740994,
-      "hash": "598441b3"
+      "size": 750001,
+      "hash": "5c28aa33"
     },
     {
       "path": "gd/data/updates/manifest.json",
-      "size": 13486,
-      "hash": "21924cc4"
+      "size": 13542,
+      "hash": "5be0833d"
     },
     {
       "path": "gd/data/xinjiang.json",
@@ -58330,13 +58335,13 @@
     },
     {
       "path": "lt/data/change_verify.json",
-      "size": 236973,
-      "hash": "38792d96"
+      "size": 342593,
+      "hash": "7628cb35"
     },
     {
       "path": "lt/data/chongqing.json",
-      "size": 3035856,
-      "hash": "284e9398"
+      "size": 3035855,
+      "hash": "c80351a1"
     },
     {
       "path": "lt/data/fujian.json",
@@ -58360,8 +58365,8 @@
     },
     {
       "path": "lt/data/guizhou.json",
-      "size": 2690149,
-      "hash": "03314c28"
+      "size": 2690148,
+      "hash": "386968fc"
     },
     {
       "path": "lt/data/hainan.json",
@@ -59125,8 +59130,13 @@
     },
     {
       "path": "lt/data/hist/2026-12-29-16-52-00.json",
-      "size": 287887,
-      "hash": "b8193183"
+      "size": 287912,
+      "hash": "73097600"
+    },
+    {
+      "path": "lt/data/hist/2026-12-29-17-25-59.json",
+      "size": 105640,
+      "hash": "9f6a3336"
     },
     {
       "path": "lt/data/hist_full.json",
@@ -59135,8 +59145,8 @@
     },
     {
       "path": "lt/data/history.json",
-      "size": 1892797,
-      "hash": "1616f277"
+      "size": 2420687,
+      "hash": "2017681a"
     },
     {
       "path": "lt/data/history_version.json",
@@ -59290,13 +59300,13 @@
     },
     {
       "path": "lt/data/hpacks/day-20261229.json.gz",
-      "size": 225530,
-      "hash": "837825c0"
+      "size": 257018,
+      "hash": "20215892"
     },
     {
       "path": "lt/data/hpacks/manifest.json",
       "size": 3546,
-      "hash": "44cc72ce"
+      "hash": "97ed887d"
     },
     {
       "path": "lt/data/hubei.json",
@@ -59326,7 +59336,7 @@
     {
       "path": "lt/data/latest.json",
       "size": 8322,
-      "hash": "8b8dbd68"
+      "hash": "f1e85796"
     },
     {
       "path": "lt/data/liaoning.json",
@@ -59570,13 +59580,13 @@
     },
     {
       "path": "lt/data/updates/day-20261229.json.gz",
-      "size": 2634404,
-      "hash": "02df1d16"
+      "size": 3860468,
+      "hash": "7af92ef7"
     },
     {
       "path": "lt/data/updates/manifest.json",
-      "size": 13241,
-      "hash": "90c8e104"
+      "size": 13357,
+      "hash": "d953ec92"
     },
     {
       "path": "lt/data/xinjiang.json",
