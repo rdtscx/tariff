@@ -1,46 +1,10 @@
 {
  "version": 1,
  "scope": "henan",
- "pending": {},
+ "pending": {
+  "mobile": "pending"
+ },
  "events": [
-  {
-   "site": "mobile",
-   "status": "confirmed",
-   "detected_at": "2026-12-29 18:40:15",
-   "ts": "2026-12-29 18:22:17",
-   "round": 249801,
-   "eval": {
-    "scope": "henan",
-    "triggered": true,
-    "reasons": [
-     "on>=100"
-    ],
-    "added": 4,
-    "removed": 53,
-    "restored": 131,
-    "modified": 641,
-    "off": 53,
-    "on": 135,
-    "total": 188,
-    "baseline_count": 6992,
-    "ratio": 0.0269
-   },
-   "baseline_count": 6992,
-   "suspect_counts": {
-    "removed": 53,
-    "added": 135
-   },
-   "suspect_digest": {
-    "removed": "729572b6d00d7dbf",
-    "added": "c3c6fc2600861d10"
-   },
-   "reason": "二次抓取确认为真实上下线，允许应用",
-   "checked_at": "2026-12-29 19:07:46",
-   "verify_items": 7054,
-   "completeness": 1.0089,
-   "off_match": 0.0,
-   "on_match": 1.0
-  },
   {
    "site": "telecom",
    "status": "rejected",
@@ -431,6 +395,38 @@
    "completeness": 1.0,
    "off_match": 0.0,
    "on_match": 1.0
+  },
+  {
+   "site": "mobile",
+   "status": "pending",
+   "detected_at": "2026-12-30 05:03:06",
+   "ts": "2026-12-30 04:05:01",
+   "round": 249806,
+   "eval": {
+    "scope": "henan",
+    "triggered": true,
+    "reasons": [
+     "on>=100"
+    ],
+    "added": 4,
+    "removed": 64,
+    "restored": 131,
+    "modified": 663,
+    "off": 64,
+    "on": 135,
+    "total": 199,
+    "baseline_count": 7043,
+    "ratio": 0.0283
+   },
+   "baseline_count": 7043,
+   "suspect_counts": {
+    "removed": 64,
+    "added": 135
+   },
+   "suspect_digest": {
+    "removed": "0576b5ca991c156e",
+    "added": "c3c6fc2600861d10"
+   }
   }
  ]
 }
