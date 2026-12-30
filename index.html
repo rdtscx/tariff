@@ -3862,15 +3862,15 @@ function historyChunks(){
     (list.length ? " · 最早 " + String(list[list.length - 1].h.ts || "").slice(0, 10) : "") + "）";
   if(!list.length){ return { list:list, chunks:[], hint:hint }; }
   if(!HIST_INIT){
-    HIST_INIT = true; HIST_ALL = false; HIST_SHOW = list.length;  /* 全部展示，不截断历史 */
+    HIST_INIT = true; HIST_ALL = false;
     HIST_OPEN = {}; HIST_POPEN = {};
     for(var q0 = 0; q0 < list.length; q0++){ HIST_OPEN[list[q0].hi] = (q0 === 0); }
   }
-  var show = list.slice(0, HIST_SHOW), chunks = [];
-  for(var s0 = 0; s0 < show.length; s0++){ chunks.push(recHtml(show[s0], s0 === 0)); }
-  if(list.length > show.length){
-    chunks.push('<button class="ti-more" id="histMore">加载更早 ' + (list.length - show.length) + " 条</button>");
-  }
+  /* 变化历史不折叠：全部记录一次渲染，不设「加载更早」按钮。
+     原先按 HIST_SHOW 截断，数据在首屏后再补齐时会退化成只剩十几条。 */
+  HIST_SHOW = list.length;
+  var chunks = [];
+  for(var s0 = 0; s0 < list.length; s0++){ chunks.push(recHtml(list[s0], s0 === 0)); }
   return { list:list, chunks:chunks, hint:hint };
 }
 /* 声明式部分更新入口：小型压缩包落盘后由 partial-stream.js 调用，
@@ -5769,8 +5769,6 @@ function histCurrentFull(name, c, af){
 /* 首屏只保障近期数据：全量历史包（十几 MB）推迟到首屏可交互后的空闲档，
    打开「变化历史」时由 loadHistory 立即触发并等待，不影响正确性。 */
 setTimeout(function(){
-  var c = navigator.connection || {};
-  if(c.saveData){ return; }        /* 省流量模式不预载全量包 */
   __idle(function(){ try{ loadHistFull(); }catch(e){} }, 1200);
 }, 8000);
 function histDetUrl(h){
@@ -8558,8 +8556,6 @@ function __startBoot(){
   /* 首屏先出统计与近期记录：四站全量详情（合计约 8MB）排到首屏完成后的空闲档，
      用户在未就绪时点开详情，paint 前会临时调用 loadCrossFull() 立即加载并等待。 */
   setTimeout(function(){
-    var c = navigator.connection || {};
-    if(c.saveData){ return; }
     __idle(function(){ try{ loadCrossFull(); }catch(e){} }, 1500);
   }, 15000);
   return window.__bootP;
