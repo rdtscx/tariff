@@ -3,14 +3,14 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-31 06:54:22",
-   "utc": 1798671262,
-   "show": "2026-12-31 06:54:22",
-   "done_hms": "06:54:22",
+   "fetch": "2026-12-31 07:32:12",
+   "utc": 1798673532,
+   "show": "2026-12-31 07:32:12",
+   "done_hms": "07:32:12",
    "today": "2026-12-31",
    "today_rounds": 3,
    "scope": "today",
-   "changed": true,
+   "changed": false,
    "add": 244,
    "del": 544,
    "mod": 7944,
@@ -24,10 +24,10 @@
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2026-12-30 22:54:38",
-   "utc": 1798671278,
-   "show": "2026-12-31 06:54:38",
-   "done_hms": "06:54:38",
+   "fetch": "2026-12-30 23:32:18",
+   "utc": 1798673538,
+   "show": "2026-12-31 07:32:18",
+   "done_hms": "07:32:18",
    "today": "2026-12-31",
    "today_rounds": 1,
    "scope": "today",
@@ -45,50 +45,48 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-30 20:57:35",
-   "utc": 1798664255,
-   "show": "2026-12-31 04:57:35",
-   "done_hms": "04:57:35",
+   "fetch": "2026-12-30 23:32:32",
+   "utc": 1798673552,
+   "show": "2026-12-31 07:32:32",
+   "done_hms": "07:32:32",
    "today": "2026-12-31",
-   "today_rounds": 3,
+   "today_rounds": 4,
    "scope": "today",
    "changed": true,
    "add": 0,
-   "del": 36,
+   "del": 37,
    "mod": 0,
    "rst": 0,
    "samples": [
+    "江苏：通信助理漏话提醒功能",
     "宁夏：校园26年20元包",
-    "甘肃：201906天翼畅享 129元42%话补24个月-促销",
-    "广西：10GB流量体验包"
+    "甘肃：201906天翼畅享 129元42%话补24个月-促销"
    ]
   },
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-30 22:54:46",
-   "utc": 1798671286,
-   "show": "2026-12-31 06:54:46",
-   "done_hms": "06:54:46",
+   "fetch": "2026-12-30 23:32:37",
+   "utc": 1798673557,
+   "show": "2026-12-31 07:32:37",
+   "done_hms": "07:32:37",
    "today": "2026-12-31",
-   "today_rounds": 3,
+   "today_rounds": 4,
    "scope": "today",
-   "changed": false,
+   "changed": true,
    "add": 0,
    "del": 0,
-   "mod": 92,
+   "mod": 104,
    "rst": 0,
    "samples": [
-    "甘肃：甘肃广电畅游卡",
-    "广东：26年广州1000M提速包(光改区域专属)",
-    "上海：[TM][2025]繁花100M(促销)-828元/2年"
+    "甘肃：广电畅游卡",
+    "广东：2026-JM光改宽带升级费",
+    "甘肃：甘肃广电畅游卡"
    ]
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 80,
- "henan_verify": true,
- "henan_sites": [
-  "mobile"
- ]
+ "hist_pending": false,
+ "hist_pending_count": 0,
+ "henan_verify": false,
+ "henan_sites": []
 }
