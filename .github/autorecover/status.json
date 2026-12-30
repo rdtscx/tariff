@@ -1,27 +1,57 @@
 {
   "version": 1,
-  "last_run": "2026-12-30T12:50:32Z",
-  "last_run_epoch": 1798635032.0509708,
-  "last_deep": 1798633769.6100988,
-  "head": "d334fa9d1560ad6f14448ab0e7b6d7e0f079edbf",
+  "last_run": "2026-12-30T13:52:58Z",
+  "last_run_epoch": 1798638778.0014322,
+  "last_deep": 1798638778.0014322,
+  "head": "a15280979b344e43682502be9b86cad0de0949be",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
-    "rebuild_pages:pages": 1798630131.6091714,
+    "rebuild_pages:pages": 1798638778.0014322,
     "repair:.github/workflows/telecom-build.yml": 1798578375.1466656,
     "repair:data/new_online.json": 1798599738.8139093,
     "repair:dx/data/latest.json": 1798578375.1466656,
     "repair:index.html": 1798578375.1466656,
     "repair:.github/workflows/auto-recover.yml": 1798630986.3447685,
     "repair:.github/workflows/build-watchdog.yml": 1798578375.1466656,
-    "repair:data/history.json": 1798599738.8139093,
+    "repair:data/history.json": 1798638778.0014322,
     "repair:data/qindex.json": 1798599738.8139093,
     "repair:dx/data/history.json": 1798599738.8139093,
     "repair:gd/data/history.json": 1798634430.642984,
     "repair:lt/data/history.json": 1798599738.8139093,
     "repair:data/latest.json": 1798634430.642984
   },
-  "actions": [],
+  "actions": [
+    {
+      "key": "repair:data/history.json",
+      "kind": "repair",
+      "target": "data/history.json",
+      "level": "critical",
+      "why": "size 由 16567920 骤降至 5075956（相对已知良好基线）",
+      "ok": true,
+      "detail": "已还原（commit 6951fdcb56）"
+    },
+    {
+      "key": "rebuild_pages:pages",
+      "kind": "rebuild_pages",
+      "target": "pages",
+      "level": "warn",
+      "why": "Pages 最新构建 errored",
+      "ok": true,
+      "detail": "已请求重建 Pages"
+    },
+    {
+      "key": "repair:commit",
+      "kind": "repair_commit",
+      "target": "1",
+      "level": "critical",
+      "why": "",
+      "ok": true,
+      "detail": "commit 6951fdcb56"
+    }
+  ],
   "unresolved": [],
   "errors": [],
-  "files_bad": {}
+  "files_bad": {
+    "data/history.json": "size 由 16567920 骤降至 5075956（相对已知良好基线）"
+  }
 }
