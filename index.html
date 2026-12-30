@@ -3518,6 +3518,19 @@ function updNavChg(){
   }
   nx.textContent = t ? (t + " 条") : "\u2014";
 }
+/* 首屏快速路径：先只取近 7 天的 history_recent（约 1.2MB），
+   把「最近变更 N 条」与变化历史在首屏直接渲染出来；全量 history / 日包
+   在后台到达后再整体替换，避免首次打开先等十几 MB 的完整历史。 */
+function __bootRecentHist(){
+  if(HIST_LOADED || HIST_P){ return; }
+  __j(DATA_BASE + "history_recent.json").then(function(j){
+    var arr = __normHist(j || []);
+    if(!arr.length || HIST_LOADED){ return; }
+    D.history = arr;
+    updNavChg();
+    try{ renderHistory(); }catch(e){}
+  }).catch(function(){});
+}
 /* 历史加载失败自愈：绝不清空已渲染的条目，退避重试直到成功。
    旧实现 catch 里直接把 tlBox 覆盖成「变更记录加载失败」并把 HIST_LOADED
    置 true，导致 5 分钟内即使网络恢复也不重试，用户看到「什么条目都没了」。 */
@@ -8539,6 +8552,8 @@ if(document.readyState === "loading"){
   __startBoot();
 }
 function __startBoot(){
+  /* 近期数据优先：首屏立刻取 history_recent，先把「最近变更」与变化历史填上 */
+  try{ __bootRecentHist(); }catch(e){}
   window.__bootP = __bootReal();
   /* 首屏先出统计与近期记录：四站全量详情（合计约 8MB）排到首屏完成后的空闲档，
      用户在未就绪时点开详情，paint 前会临时调用 loadCrossFull() 立即加载并等待。 */
