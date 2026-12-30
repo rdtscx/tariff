@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "last_run": "2026-12-30T19:43:48Z",
-  "last_run_epoch": 1798659828.5661728,
-  "last_deep": 1798656890.591535,
-  "head": "fe24591d0a65ab5b65dc44408eb7b99492e90bf3",
+  "last_run": "2026-12-30T20:38:01Z",
+  "last_run_epoch": 1798663081.4529881,
+  "last_deep": 1798663081.4529881,
+  "head": "0715acd872f43a2567195682a0dc31c15b8353f5",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
     "rebuild_pages:pages": 1798659828.5661728,
@@ -18,17 +18,18 @@
     "repair:dx/data/history.json": 1798599738.8139093,
     "repair:gd/data/history.json": 1798634430.642984,
     "repair:lt/data/history.json": 1798599738.8139093,
-    "repair:data/latest.json": 1798634430.642984
+    "repair:data/latest.json": 1798634430.642984,
+    "dispatch:build-watchdog.yml": 1798663081.4529881
   },
   "actions": [
     {
-      "key": "rebuild_pages:pages",
-      "kind": "rebuild_pages",
-      "target": "pages",
+      "key": "dispatch:build-watchdog.yml",
+      "kind": "dispatch",
+      "target": "build-watchdog.yml",
       "level": "warn",
-      "why": "Pages 最新构建 errored",
+      "why": "看门狗长时间无运行",
       "ok": true,
-      "detail": "已请求重建 Pages"
+      "detail": "已派发"
     }
   ],
   "unresolved": [],
