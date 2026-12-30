@@ -65,8 +65,7 @@
   var running = false;
   function run() {
     if (running || !navigator.onLine) return;
-    var conn = navigator.connection || {};
-    if (conn.saveData) return; /* 用户开启省流量模式时不后台预取 */
+    /* 按用户要求：省流量模式下也照常后台预取，不做跳过判断 */
     running = true;
     fetchLatest().then(function (latest) {
       if (!latest) return;
