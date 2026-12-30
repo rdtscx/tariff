@@ -291,9 +291,15 @@
     return '' + d.getFullYear() + (d.getMonth() + 1) + d.getDate();
   }
   function fullHistory() {
-    return fetch(SITE + 'data/history.json?_d=' + dayKey(), { cache: 'default' }).then(function (r) {
-      return r && r.ok ? r.json() : null;
-    }).then(function (h) {
+    /* 走页面同一份 __j：与首屏、历史区共用 60 秒结果复用与在飞去重，
+       同一个 history.json 不再被各通道各下一遍 */
+    var url = SITE + 'data/history.json';
+    var p = (typeof window.__tariffJ === 'function')
+      ? window.__tariffJ(url).catch(function () { return null; })
+      : fetch(url + '?_d=' + dayKey(), { cache: 'default' })
+          .then(function (r) { return r && r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+    return p.then(function (h) {
       if (Array.isArray(h) && h.length) { state.mode = 'full'; return h; }
       state.mode = 'pending';
       return [];

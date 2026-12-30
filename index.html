@@ -2076,7 +2076,9 @@ function __j(u, fresh){
   /* 同一份数据在飞去重：hist_full / history 这类大文件会被多处并发请求，
      关闭缓存（fresh）时每次 URL 还带新时间戳，不去重就会把同一个文件下好几遍。
      键只用文件名，不带时间戳，只合并「同一时刻」的重复请求，不影响后续重试。 */
-  var bigKey = __JBIG.test(u) ? u : "";
+  /* 归一化后再做键：同一文件在不同调用点写成 "./data/hist_full.json" 与
+     "data/hist_full.json" 时，原始字符串不同会被当成两份数据各下一次 */
+  var bigKey = __JBIG.test(u) ? u.replace(/^\.\//, "") : "";
   if(bigKey){
     var mem = __JMEM[bigKey];
     if(mem && Date.now() - mem.t < 60000){ return mem.p; }
@@ -5852,6 +5854,7 @@ var HIST_DET = {}, HIST_DETQ = {};
    即使本轮未检测出字段级差异，也一律展示该业务的完整内容。 */
 var HIST_FULL = null, HIST_CUR = {}, HIST_FULL_P = null;
 function histFullUrl(){ return DATA_BASE + "hist_full.json"; }
+window.__tariffJ = __j;   /* 供 history-pack-client / partial-stream 复用同一份大文件请求 */
 function applyHistFull(){
   if(!HIST_FULL){ return; }
   (D.history || []).forEach(function(h){
