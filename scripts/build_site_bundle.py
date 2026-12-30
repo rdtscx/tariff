@@ -39,6 +39,7 @@ FRAMEWORK = [
     "url-lock.js", "stream-hash-client.js",
     "html-setters-polyfill.js", "template-for-polyfill.js", "partial-stream.js",
     "hot-patch-client.js", "live-patch-client.js", "hot-patch.json",
+    "hotpatch/hist-signature.js",
     "manifest.json", "version.json", "nav.html", "_headers",
     "logo.png",
     "lt/index.html", "lt/sw.js", "lt/version.json", "lt/unicom_logo.webp",

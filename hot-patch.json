@@ -1,5 +1,12 @@
 {
   "v": 1,
-  "count": 0,
-  "patches": []
+  "count": 1,
+  "patches": [
+    {
+      "id": "hist-signature",
+      "file": "hotpatch/hist-signature.js",
+      "hash": "9f5cde1b7b54ac7eef2a47d7a16d996a2a4cbd67469c4365dafc09acf60070f2",
+      "version": "9f5cde1b"
+    }
+  ]
 }
