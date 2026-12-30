@@ -423,6 +423,8 @@
       return r && r.ok ? r.json() : null;
     }).catch(function () { return null; }).then(function (cfg) {
       if (!cfg || cfg.v !== 22 || !Array.isArray(cfg.lines)) return;
+      /* 供 parallel-sites.js 复用，避免同一份小清单被同页请求两次 */
+      window.__TARIFF_PARALLEL_SOURCES = cfg;
       var race = cfg.race || {};
       if (race.max) RACE_CFG.max = Math.max(2, Math.min(4, Number(race.max) || 3));
       if (race.probe_ms) RACE_CFG.probe_ms = Number(race.probe_ms) || 4000;

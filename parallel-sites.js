@@ -98,6 +98,10 @@
 
   /* ② 并联线路清单：同源小文件，SW 走网络优先 + 离线回退长效缓存。 */
   function sourcesNow() {
+    /* 同页已有线路清单（line-router 先拿到）时直接复用，少发一次请求 */
+    if (window.__TARIFF_PARALLEL_SOURCES) {
+      return Promise.resolve(window.__TARIFF_PARALLEL_SOURCES);
+    }
     return fetch(SOURCES + '?_t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
       return r && r.ok ? r.json() : null;
     }).catch(function () { return null; }).then(function (j) {

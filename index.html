@@ -3522,7 +3522,7 @@ function updNavChg(){
    把「最近变更 N 条」与变化历史在首屏直接渲染出来；全量 history / 日包
    在后台到达后再整体替换，避免首次打开先等十几 MB 的完整历史。 */
 function __bootRecentHist(){
-  if(HIST_LOADED || HIST_P){ return; }
+  if(HIST_LOADED){ return; }
   __j(DATA_BASE + "history_recent.json").then(function(j){
     var arr = __normHist(j || []);
     if(!arr.length || HIST_LOADED){ return; }
