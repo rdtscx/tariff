@@ -134,6 +134,11 @@
   }
 
   function patchStatus(text) {
+    /* 状态条只保留最新一条：状态每包都会刷新，不清旧节点会让 DOM 无限堆积 */
+    try {
+      var olds = document.querySelectorAll('.hs-line');
+      for (var i = 0; i < olds.length; i++) { olds[i].parentNode.removeChild(olds[i]); }
+    } catch (e) {}
     return patch('<span class="hs-line">' + String(text || '') + '</span>');
   }
 
@@ -164,6 +169,29 @@
       var newMax = String(entries[entries.length - 1].ts || '');
       /* 'noop' = 缓存内容与页面展示一致，无需写入也不必整页刷新 */
       if (state.updates > 0 && curN === entries.length && curMax === newMax) return 'noop';
+      /* 精准 DOM 修补优先：逐天小包落盘时只动真正变化的条目，
+         不整块重绘、不闪烁；列表尚未渲染（首屏还没出过列表）时
+         才回落到整块声明式流式写入。 */
+      if (box.querySelector('.ti') && typeof window.__tariffHistPatch === 'function') {
+        var pr = null;
+        try { pr = window.__tariffHistPatch(entries); } catch (e) { pr = null; }
+        if (pr) {
+          state.updates++;
+          state.chunks = 0;
+          try {
+            window.dispatchEvent(new CustomEvent('tariff-partial-update', {
+              detail: { entries: entries.length, chunks: 0, native: false,
+                        mode: 'patch', added: pr.added, changed: pr.changed, total: pr.total }
+            }));
+          } catch (e) {}
+          try {
+            window.dispatchEvent(new CustomEvent('tariff-cache-deploy', {
+              detail: { entries: entries.length, chunks: 0, source: 'patch' }
+            }));
+          } catch (e) {}
+          return true;
+        }
+      }
       var r;
       try { r = adopt(entries); } catch (e) { state.error = String(e && e.message || e); return false; }
       if (!r || !r.chunks || !r.chunks.length) return false;
@@ -213,6 +241,23 @@
   /* 两条压缩更新包落盘链路共用同一条声明式状态条：
      · 变化历史小包（history-pack-client）逐个落盘
      · 站点数据更新包（update-client）逐个落盘 */
+  /* 单包落盘即应用：按天倒序逐个落盘的每一包，解压后立刻把新增记录
+     精准插入列表，不必等全部包就绪——用户先看到最近的，再往上补齐更早的天。 */
+  window.addEventListener('tariff-hist-pack-day', function (ev) {
+    var d = (ev && ev.detail) || {};
+    if (!d.entries || !window.__tariffHistPatch) { return; }
+    try {
+      var pr = window.__tariffHistPatch(d.entries);
+      if (pr && pr.added) {
+        state.updates++;
+        try {
+          window.dispatchEvent(new CustomEvent('tariff-partial-update', {
+            detail: { day: d.day, entries: d.entries.length, added: pr.added, total: pr.total, mode: 'patch-day' }
+          }));
+        } catch (e) {}
+      }
+    } catch (e) { state.error = String(e && e.message || e); }
+  });
   window.addEventListener('tariff-hist-pack-applied', function (ev) {
     var d = (ev && ev.detail) || {};
     patchStatus('历史小包 ' + (d.done || 0) + '/' + (d.total || 0) + ' · ' + (d.day || ''));

@@ -597,6 +597,10 @@ self.addEventListener('fetch', function (event) {
     event.respondWith(staleWhileRevalidate(request, event));
     return;
   }
+  if (/\/(hot-patch|bundle-version)\.json$/.test(url.pathname)) {
+    event.respondWith(networkFirst(request, url));
+    return;
+  }
   if (/\/data\/hpacks\/manifest\.json$/.test(url.pathname)) {
     event.respondWith(networkFirst(request, url));
     return;

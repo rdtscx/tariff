@@ -3828,10 +3828,36 @@ function histFill(hi, openFirst){
   }
   return histBody(hi, cs);
 }
+function histSig(h){
+  /* 单条变更记录的签名：只由四类计数决定，用于判断该条内容是否真的变了 */
+  return ((h && h.changes) || []).map(function(c){
+    return (c.added || 0) + "-" + (c.modified || 0) + "-" + (c.removed || 0) + "-" + (c.restored || 0);
+  }).join("|");
+}
+/* ══════════ 运行时热替换点（生产 HMR 的落点）══════════
+   纯函数放进 HOTIMPL 表，调用点走 hotCall 间接寻址；hot-patch-client.js
+   校验补丁哈希后调用 __tariffHot.patch 改写实现，页面无需重载、无闪烁。
+   默认实现即站点自带实现，清单为空时该通道完全不生效。 */
+var HOTIMPL = { histSig: histSig };
+window.__tariffHot = {
+  ids: function(){ return Object.keys(HOTIMPL); },
+  has: function(id){ return !!HOTIMPL[id]; },
+  get: function(id){ return HOTIMPL[id]; },
+  patch: function(id, fn){
+    if(typeof fn !== "function" || !HOTIMPL[id]){ return false; }
+    HOTIMPL[id] = fn;
+    try { window.dispatchEvent(new CustomEvent("tariff-hot-patched", { detail: { id: id } })); } catch (e) {}
+    return true;
+  }
+};
+function hotCall(id, a, b){
+  var f = HOTIMPL[id];
+  return f ? f(a, b) : null;
+}
 function recHtml(o, first){
   var h = o.h, hi = o.hi, cs = histCs(h), op = HIST_OPEN[hi] !== false;  /* 默认展开 */
   var bd = op ? (">" + histFill(hi, true)) : ' data-lazy="1" style="display:none">';
-  return '<div class="ti' + (op ? " open" : "") + '" data-hi="' + hi + '">' +
+  return '<div class="ti' + (op ? " open" : "") + '" data-hi="' + hi + '" data-ts="' + esc(h.ts) + '" data-sig="' + hotCall("histSig", h) + '">' +
     '<div class="ti-hd" data-tog="rec" data-hi="' + hi + '">' +
       '<span class="ti-ar"></span><span class="ti-ti">资费变更</span>' +
       '<span class="ti-ts">' + esc(h.ts) + "</span>" +
@@ -3874,6 +3900,97 @@ function historyChunks(){
   for(var s0 = 0; s0 < list.length; s0++){ chunks.push(recHtml(list[s0], s0 === 0)); }
   return { list:list, chunks:chunks, hint:hint };
 }
+/* ══════════ 精准 DOM 修补：逐天小包落盘即应用 ══════════
+   小压缩包按天逐个落盘时，只对真正变化的条目做最小 DOM 操作：
+   新出现的记录按 ts 插到对应位置，内容变化的记录替换该节点，其余节点
+   一动不动——不整块重绘、不闪烁、不打断滚动位置与已展开状态。 */
+function histReindex(){
+  var box = document.getElementById("tlBox");
+  if(!box){ return; }
+  var idx = {};
+  (D.history || []).forEach(function(h, i){ if(h && h.ts){ idx[String(h.ts)] = i; } });
+  var nodes = box.querySelectorAll(".ti");
+  HIST_OPEN = {};
+  for(var i = 0; i < nodes.length; i++){
+    var hi = idx[nodes[i].getAttribute("data-ts") || ""];
+    if(hi === undefined){ continue; }
+    nodes[i].setAttribute("data-hi", hi);
+    var inner = nodes[i].querySelectorAll("[data-hi]");
+    for(var j = 0; j < inner.length; j++){ inner[j].setAttribute("data-hi", hi); }
+    HIST_OPEN[hi] = true;   /* 默认全部展开，与新索引对齐 */
+  }
+}
+function histPatchApply(entries){
+  var arr = __normHist(entries || []);
+  if(!arr.length){ return { added: 0, changed: 0, total: (D.history || []).length }; }
+  var box = document.getElementById("tlBox");
+  var before = {};
+  (D.history || []).forEach(function(h){ if(h && h.ts){ before[h.ts] = h; } });
+  var map = {};
+  Object.keys(before).forEach(function(k){ map[k] = before[k]; });
+  arr.forEach(function(h){ if(h && h.ts){ map[h.ts] = h; } });
+  var merged = Object.keys(map).map(function(k){ return map[k]; });
+  merged.sort(function(a, b){
+    var x = String(a.ts || ""), y = String(b.ts || "");
+    return x < y ? 1 : (x > y ? -1 : 0);
+  });
+  D.history = merged;
+  if(!box){ return { added: 0, changed: 0, total: merged.length }; }
+
+  var existing = {}, nodes = box.querySelectorAll(".ti");
+  for(var i = 0; i < nodes.length; i++){
+    var k = nodes[i].getAttribute("data-ts") || "";
+    if(k){ existing[k] = nodes[i]; }
+  }
+  var added = 0, changed = 0, prevNode = null;
+  for(var n = 0; n < merged.length; n++){
+    var h = merged[n], ts = String(h.ts || ""), sig = hotCall("histSig", h);
+    var node = existing[ts] || null;
+    if(node){
+      if(node.getAttribute("data-sig") !== sig){
+        var rep = document.createElement("div");
+        rep.innerHTML = recHtml({ h: h, hi: n }, n === 0);
+        /* 必须先把新节点存下来：replaceChild 会把它从临时容器移走，
+           之后再读 rep.firstElementChild 就是 null，插入游标会断掉 */
+        var repNode = rep.firstElementChild;
+        node.parentNode.replaceChild(repNode, node);
+        existing[ts] = repNode; changed++;
+      }
+    }else{
+      var wrap = document.createElement("div");
+      wrap.innerHTML = recHtml({ h: h, hi: n }, n === 0);
+      var fresh = wrap.firstElementChild;
+      if(!prevNode){ box.insertBefore(fresh, box.firstChild); }
+      else if(prevNode.parentNode === box){ box.insertBefore(fresh, prevNode.nextSibling); }
+      else{ box.appendChild(fresh); }
+      existing[ts] = fresh; added++;
+    }
+    prevNode = existing[ts];
+  }
+  histReindex();
+  /* 「最新」标记只保留列表最上面一条 */
+  var all = box.querySelectorAll(".ti");
+  for(var m = 0; m < all.length; m++){
+    var tag = all[m].querySelector(".ti-new");
+    if(m === 0){
+      if(!tag){
+        var hd = all[m].querySelector(".ti-hd"), sum = all[m].querySelector(".ti-sum");
+        if(hd && sum){
+          var sp = document.createElement("span"); sp.className = "ti-new"; sp.textContent = "最新";
+          hd.insertBefore(sp, sum);
+        }
+      }
+    }else if(tag && tag.parentNode){ tag.parentNode.removeChild(tag); }
+  }
+  var hint = document.getElementById("hHint");
+  if(hint){
+    hint.textContent = "共 " + D.history.length + " 次变更记录（全部展示" +
+      (D.history.length ? " · 最早 " + String((D.history[D.history.length - 1] || {}).ts || "").slice(0, 10) : "") + "）";
+  }
+  updNavChg();
+  return { added: added, changed: changed, total: D.history.length };
+}
+window.__tariffHistPatch = histPatchApply;
 /* 声明式部分更新入口：小型压缩包落盘后由 partial-stream.js 调用，
    先同步数据状态再返回片段序列，页面无需整页刷新即可流式更新站点。 */
 window.__tariffHistAdopt = function(entries){
@@ -8832,6 +8949,8 @@ function __startBoot(){
 <script src="html-setters-polyfill.js" defer></script>
 <script src="template-for-polyfill.js" defer></script>
 <script src="partial-stream.js" defer></script>
+<script src="hot-patch-client.js" defer></script>
+<script src="live-patch-client.js" defer></script>
 <script src="history-pack-client.js" defer></script>
 <script src="update-client.js" defer></script>
 <script src="prefetch.js" defer></script>

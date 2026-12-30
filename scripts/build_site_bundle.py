@@ -38,6 +38,7 @@ FRAMEWORK = [
     "parallel-sites.js", "bundle-unzip.js", "bundle-client.js", "refresh-gate.js",
     "url-lock.js", "stream-hash-client.js",
     "html-setters-polyfill.js", "template-for-polyfill.js", "partial-stream.js",
+    "hot-patch-client.js", "live-patch-client.js", "hot-patch.json",
     "manifest.json", "version.json", "nav.html", "_headers",
     "logo.png",
     "lt/index.html", "lt/sw.js", "lt/version.json", "lt/unicom_logo.webp",
