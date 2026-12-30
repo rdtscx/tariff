@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "last_run": "2026-12-30T11:33:10Z",
-  "last_run_epoch": 1798630390.6422565,
+  "last_run": "2026-12-30T11:43:06Z",
+  "last_run_epoch": 1798630986.3447685,
   "last_deep": 1798630131.6091714,
-  "head": "9001fda893b2d7fd80c407dfe378e525f05e009c",
-  "ledger_source": ".github/autorecover/known-good.json",
+  "head": "332f01879ecdc1203d95150c3f5bcbfa4e5e3aac",
+  "ledger_source": ".github/autorecover/known-good.prev.json",
   "cooldowns": {
     "rebuild_pages:pages": 1798630131.6091714,
     "repair:.github/workflows/telecom-build.yml": 1798578375.1466656,
     "repair:data/new_online.json": 1798599738.8139093,
     "repair:dx/data/latest.json": 1798578375.1466656,
     "repair:index.html": 1798578375.1466656,
-    "repair:.github/workflows/auto-recover.yml": 1798578375.1466656,
+    "repair:.github/workflows/auto-recover.yml": 1798630986.3447685,
     "repair:.github/workflows/build-watchdog.yml": 1798578375.1466656,
     "repair:data/history.json": 1798599738.8139093,
     "repair:data/qindex.json": 1798599738.8139093,
@@ -19,8 +19,33 @@
     "repair:gd/data/history.json": 1798599738.8139093,
     "repair:lt/data/history.json": 1798599738.8139093
   },
-  "actions": [],
+  "actions": [
+    {
+      "key": "repair:.github/workflows/auto-recover.yml",
+      "kind": "repair",
+      "target": ".github/workflows/auto-recover.yml",
+      "level": "critical",
+      "why": "读取异常",
+      "ok": true,
+      "detail": "已还原（commit ff8128f4a5）"
+    },
+    {
+      "key": "repair:commit",
+      "kind": "repair_commit",
+      "target": "1",
+      "level": "critical",
+      "why": "",
+      "ok": true,
+      "detail": "commit ff8128f4a5"
+    }
+  ],
   "unresolved": [],
-  "errors": [],
-  "files_bad": {}
+  "errors": [
+    "file:.github/workflows/auto-recover.yml: HTTP Error 403: Forbidden",
+    "artifacts: HTTP Error 403: Forbidden",
+    "pages build: HTTP Error 403: Forbidden"
+  ],
+  "files_bad": {
+    ".github/workflows/auto-recover.yml": "读取异常"
+  }
 }
