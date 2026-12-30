@@ -1,8 +1,8 @@
 # tariff stream package hash ledger (v1)
 # CURRENT: 主站点 + 四个加速仓库当前分发的流式压缩包哈希（sha256 前 12 位）
 # MESH:    四仓互认回执；HISTORY: 追加式分发历史（仅哈希变化时新增）
-# ledger_rev=c893c213ccd0
-CURRENT|rdtscx/tariff|mobile|site-bundle.zip|ba7e358ead35|e2443de1|2026-12-31 04:57:08|primary
+# ledger_rev=99bd6fb6ed66
+CURRENT|rdtscx/tariff|mobile|site-bundle.zip|ba7e358ead35|49a4ea50|2026-12-31 04:57:08|primary
 CURRENT|rdtscx/tariff-yidong|mobile|data/updates/day-20261231.json.gz|6f93fd04bccc|6f93fd04bccc|2026-12-31 04:57:08|mirror
 CURRENT|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261231.json.gz|fda6448935eb|fda6448935eb|2026-12-30 20:57:23|mirror
 CURRENT|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261231.json.gz|a1b9fd61c8e9|a1b9fd61c8e9|2026-12-30 20:57:37|mirror
@@ -11,7 +11,6 @@ MESH|rdtscx/tariff-yidong|3c1b694ba175|6f93fd04bccc|6f93fd04bccc
 MESH|rdtscx/tariff-liantong|3c1b694ba175|abbba9f09b7c|abbba9f09b7c
 MESH|rdtscx/tariff-dianxin|3c1b694ba175|58d6fdd978ab|58d6fdd978ab
 MESH|rdtscx/tariff-guangdian|3c1b694ba175|cf04452e0282|cf04452e0282
-HIST|rdtscx/tariff-dianxin|telecom|dx/data/hpacks/day-20261227.json.gz|c52222437d5d|c5222243|2026-12-27 06:23:15|hpacks
 HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261227.json.gz|1add121aa8d4|1add121aa8d4|2026-12-27 06:38:39|mirror
 HIST|rdtscx/tariff-guangdian|gb|gd/data/hpacks/day-20261227.json.gz|569bc98a93e5|569bc98a|2026-12-27 06:30:12|hpacks
 HIST|rdtscx/tariff|mobile|site-bundle.zip|8891ac93363b|2544dec2|2026-12-27 14:37:52|primary
@@ -611,3 +610,4 @@ HIST|rdtscx/tariff|mobile|site-bundle.zip|ba7e358ead35|e2443de1|2026-12-31 04:57
 HIST|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261231.json.gz|fda6448935eb|fda6448935eb|2026-12-30 20:57:23|mirror
 HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261231.json.gz|a1b9fd61c8e9|a1b9fd61c8e9|2026-12-30 20:57:37|mirror
 HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261231.json.gz|14a74eac263d|14a74eac263d|2026-12-30 20:57:43|mirror
+HIST|rdtscx/tariff|mobile|site-bundle.zip|ba7e358ead35|49a4ea50|2026-12-31 04:57:08|primary
