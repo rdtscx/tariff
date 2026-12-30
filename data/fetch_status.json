@@ -45,28 +45,48 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "",
+   "fetch": "2026-12-30 17:23:54",
+   "utc": 1798651434,
+   "show": "2026-12-31 01:23:54",
+   "done_hms": "01:23:54",
+   "today": "2026-12-31",
+   "today_rounds": 1,
+   "scope": "today",
    "changed": false,
    "add": 0,
-   "del": 0,
+   "del": 36,
    "mod": 0,
    "rst": 0,
-   "samples": []
+   "samples": [
+    "宁夏：校园26年20元包",
+    "甘肃：201906天翼畅享 129元42%话补24个月-促销",
+    "广西：10GB流量体验包"
+   ]
   },
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "",
+   "fetch": "2026-12-30 17:24:01",
+   "utc": 1798651441,
+   "show": "2026-12-31 01:24:01",
+   "done_hms": "01:24:01",
+   "today": "2026-12-31",
+   "today_rounds": 1,
+   "scope": "today",
    "changed": false,
    "add": 0,
    "del": 0,
-   "mod": 0,
+   "mod": 49,
    "rst": 0,
-   "samples": []
+   "samples": [
+    "上海：钻石会员常规版-696元/年",
+    "广东：U乐住融合一体机套餐（含消费券600元）",
+    "黑龙江：垂类宽带500M"
+   ]
   }
  ],
  "hist_pending": true,
- "hist_pending_count": 110,
+ "hist_pending_count": 126,
  "henan_verify": false,
  "henan_sites": []
 }
