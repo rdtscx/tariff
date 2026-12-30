@@ -1,8 +1,8 @@
 {
  "site": "mobile",
- "ts": "2026-12-30 20:04:00",
- "round": 249814,
- "baseline_count": 7020,
+ "ts": "2026-12-30 22:07:19",
+ "round": 249815,
+ "baseline_count": 7021,
  "suspect": {
   "removed": [
    "2025Q4旺铺升档-139元套餐",
@@ -233,9 +233,9 @@
  "event": {
   "site": "mobile",
   "status": "pending",
-  "detected_at": "2026-12-30 20:36:46",
-  "ts": "2026-12-30 20:04:00",
-  "round": 249814,
+  "detected_at": "2026-12-31 01:19:51",
+  "ts": "2026-12-30 22:07:19",
+  "round": 249815,
   "eval": {
    "scope": "henan",
    "triggered": true,
@@ -249,10 +249,10 @@
    "off": 86,
    "on": 135,
    "total": 221,
-   "baseline_count": 7020,
+   "baseline_count": 7021,
    "ratio": 0.0315
   },
-  "baseline_count": 7020,
+  "baseline_count": 7021,
   "suspect_counts": {
    "removed": 86,
    "added": 135
