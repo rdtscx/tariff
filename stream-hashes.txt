@@ -1,8 +1,8 @@
 # tariff stream package hash ledger (v1)
 # CURRENT: 主站点 + 四个加速仓库当前分发的流式压缩包哈希（sha256 前 12 位）
 # MESH:    四仓互认回执；HISTORY: 追加式分发历史（仅哈希变化时新增）
-# ledger_rev=fc89e09a9a39
-CURRENT|rdtscx/tariff|mobile|site-bundle.zip|74d1282ad8db|4f8f4db5|2026-12-30 07:34:09|primary
+# ledger_rev=a79e07f7a1a8
+CURRENT|rdtscx/tariff|mobile|site-bundle.zip|491b447eceff|49a4ea50|2026-12-30 07:34:09|primary
 CURRENT|rdtscx/tariff-yidong|mobile|data/updates/day-20261230.json.gz|4c265a7555d6|4c265a7555d6|2026-12-30 07:34:10|mirror
 CURRENT|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261230.json.gz|25f72c9fc056|25f72c9fc056|2026-12-29 23:34:14|mirror
 CURRENT|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261230.json.gz|56bc2ddbef98|56bc2ddbef98|2026-12-29 22:30:32|mirror
@@ -11,7 +11,6 @@ MESH|rdtscx/tariff-yidong|fd08b7ce5466|be7cfdb4e11e|be7cfdb4e11e
 MESH|rdtscx/tariff-liantong|fd08b7ce5466|0623dfa4a323|0623dfa4a323
 MESH|rdtscx/tariff-dianxin|fd08b7ce5466|6d4b63b24e4e|6d4b63b24e4e
 MESH|rdtscx/tariff-guangdian|fd08b7ce5466|c636ccb9c46f|c636ccb9c46f
-HIST|rdtscx/tariff-liantong|unicom|lt/data/hpacks/day-20261226.json.gz|96f52a0942f3|96f52a09|2026-12-25 20:28:31|hpacks
 HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261226.json.gz|00caa53b02d2|00caa53b02d2|2026-12-25 20:37:18|mirror
 HIST|rdtscx/tariff-dianxin|telecom|dx/data/hpacks/day-20261226.json.gz|8c747ce85018|8c747ce8|2026-12-25 20:29:18|hpacks
 HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261226.json.gz|7669863f99ff|7669863f99ff|2026-12-25 20:37:24|mirror
@@ -611,3 +610,4 @@ HIST|rdtscx/tariff-yidong|mobile|data/hpacks/day-20261230.json.gz|f83f604ee6b5|f
 HIST|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261230.json.gz|25f72c9fc056|25f72c9fc056|2026-12-29 23:34:14|mirror
 HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261230.json.gz|56bc2ddbef98|56bc2ddbef98|2026-12-29 22:30:32|mirror
 HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261230.json.gz|5dbe718ea55f|5dbe718ea55f|2026-12-29 23:34:16|mirror
+HIST|rdtscx/tariff|mobile|site-bundle.zip|491b447eceff|49a4ea50|2026-12-30 07:34:09|primary
