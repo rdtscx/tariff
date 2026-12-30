@@ -3,22 +3,22 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-30 11:07:01",
-   "utc": 1798600021,
-   "show": "2026-12-30 11:07:01",
-   "done_hms": "11:07:01",
+   "fetch": "2026-12-30 12:37:27",
+   "utc": 1798605447,
+   "show": "2026-12-30 12:37:27",
+   "done_hms": "12:37:27",
    "today": "2026-12-30",
-   "today_rounds": 4,
+   "today_rounds": 5,
    "scope": "today",
    "changed": false,
-   "add": 5,
-   "del": 255,
-   "mod": 6759,
-   "rst": 23,
+   "add": 9,
+   "del": 288,
+   "mod": 7426,
+   "rst": 120,
    "samples": [
-    "辽宁：全球通1000M宽带",
-    "青海：移动伴学-台灯",
-    "上海：固话通话包优惠版（9元）"
+    "河南：高清电视TY优惠包",
+    "河南：80元无忧行卡（7天版）",
+    "河南：25Q3安阳智家信用入网合约-99元档-24期5"
    ]
   },
   {
@@ -85,9 +85,7 @@
   }
  ],
  "hist_pending": true,
- "hist_pending_count": 33,
- "henan_verify": true,
- "henan_sites": [
-  "mobile"
- ]
+ "hist_pending_count": 104,
+ "henan_verify": false,
+ "henan_sites": []
 }
