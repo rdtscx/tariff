@@ -284,8 +284,14 @@
   /* 完整历史基线：小包未落全 / 清单 404 / 缓存被清时，直接读本站点完整
      history.json（SW 走 cacheFirstSWR，命中缓存秒开）。这是「历史绝不丢失」
      的最后一道兜底——小包只是加速与增量，绝不是唯一数据源。 */
+  /* 与 index.html 的 __j 使用同一个按天缓存键：两处取同一份全量 history.json 时
+     命中同一条 HTTP/SW 缓存，不再把十几 MB 的文件下载两遍。 */
+  function dayKey() {
+    var d = new Date();
+    return '' + d.getFullYear() + (d.getMonth() + 1) + d.getDate();
+  }
   function fullHistory() {
-    return fetch(SITE + 'data/history.json', { cache: 'default' }).then(function (r) {
+    return fetch(SITE + 'data/history.json?_d=' + dayKey(), { cache: 'default' }).then(function (r) {
       return r && r.ok ? r.json() : null;
     }).then(function (h) {
       if (Array.isArray(h) && h.length) { state.mode = 'full'; return h; }
@@ -448,6 +454,10 @@
         return String(b.day || '').localeCompare(String(a.day || ''));
       });
       var queue = info.need.slice();
+      /* 首屏优先：一次只补最新 3 个历史包，让「变化历史」先出来；
+         其余包在本轮结束后每隔几秒继续补，错开首屏带宽。 */
+      var deferred = 0;
+      if (queue.length > 3) deferred = queue.splice(3).length;
       function one(item) {
         var url = item._url || packUrl(item);
         /* 不按累计时间判定失败：慢网下允许长时间流式加载 */
@@ -508,7 +518,11 @@
       for (var wi = 0; wi < 3; wi++) workers.push(worker());
       return Promise.all(workers).then(function () {
         state.applied = applied; state.failed = failed;
-        if (!applied) { setBusy(false); return; }
+        if (!applied) {
+          setBusy(false);
+          if (deferred) setTimeout(function () { try { run(); } catch (e) {} }, 5000);
+          return;
+        }
         /* 「落盘即应用」：只要本轮有新包落盘，就用本地缓存里的全部小包
            合并出最新历史并流式更新页面。旧实现要求零失败才 complete，
            任一归档包网络抖动/503 就永不触发应用，主站变化历史会一直停在
@@ -525,6 +539,13 @@
                       gap: info.gap, idx: info.idx }
           }));
         } catch (e) {}
+        /* 还有延后的历史包时只做增量应用，不发 complete、不整页刷新：
+           首装分批补包期间反复刷新会打断用户浏览，等全部补齐再统一处理。 */
+        if (deferred) {
+          setBusy(false);
+          setTimeout(function () { try { run(); } catch (e) {} }, 2500);
+          return;
+        }
         /* refreshPage 会等待声明式流式更新结果：成功则不整页刷新，
            失败才回落统一刷新去重逻辑，保证用户一定能观察到新记录。 */
         refreshPage();

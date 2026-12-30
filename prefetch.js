@@ -37,7 +37,7 @@
     /* 只预取“打开就会看到”的轻量集合：框架数据、公告、历史摘要、全网、默认省份。
        31 省全量与 400+ 历史分片不再首屏预取，改为用户点开时按需加载并由 SW 长期缓存。
        这样首屏从上百 MB 降到个位数 MB，同时保留“看过一次后秒开”。 */
-    var list = [abs('latest.json'), abs('announce.json'), abs('history.json'), abs('quanguo.json')];
+    var list = [abs('latest.json'), abs('announce.json'), abs('history_recent.json'), abs('quanguo.json')];
     var def = latest && latest.default;
     if (typeof def === 'string' && /^[a-z0-9_-]+$/.test(def)) list.push(abs(def + '.json'));
     return Promise.resolve(unique(list));

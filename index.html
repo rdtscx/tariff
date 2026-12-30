@@ -5713,8 +5713,12 @@ function applyHistFull(){
     HIST_DET[h.ts] = true;   /* 全量到位：点开业务不再触发任何分片请求 */
   });
 }
+var HIST_FULL_FAIL_AT = 0;
 function loadHistFull(){
   if(HIST_FULL_P){ return HIST_FULL_P; }
+  /* 上次失败后 60 秒内不再重试，避免入口反复触发请求风暴；
+     超过冷却期则由入口重新拉取，不让一次网络抖动把详情永久置空。 */
+  if(HIST_FULL_FAIL_AT && Date.now() - HIST_FULL_FAIL_AT < 60000){ return Promise.resolve(null); }
   HIST_FULL_P = __j(histFullUrl()).then(function(j){
     HIST_FULL = (j && j.det) || {};
     HIST_CUR = (j && j.cur) || {};
@@ -5723,6 +5727,8 @@ function loadHistFull(){
   }).catch(function(){
     /* 全量包不可用时也不退回懒加载：内存里已有摘要，直接标记已处理 */
     HIST_FULL = {}; HIST_CUR = {};
+    HIST_FULL_P = null;          /* 失败不锁死：冷却期后允许入口重试 */
+    HIST_FULL_FAIL_AT = Date.now();
     (D.history || []).forEach(function(h){ if(h && h.ts){ HIST_DET[h.ts] = true; } });
     return null;
   });
@@ -5747,8 +5753,13 @@ function histCurrentFull(name, c, af){
   }
   return f || {};
 }
-/* 启动即发起全量加载，不等待任何交互 / 标签页切换 */
-try{ loadHistFull(); }catch(e){}
+/* 首屏只保障近期数据：全量历史包（十几 MB）推迟到首屏可交互后的空闲档，
+   打开「变化历史」时由 loadHistory 立即触发并等待，不影响正确性。 */
+setTimeout(function(){
+  var c = navigator.connection || {};
+  if(c.saveData){ return; }        /* 省流量模式不预载全量包 */
+  __idle(function(){ try{ loadHistFull(); }catch(e){} }, 1200);
+}, 8000);
 function histDetUrl(h){
   return DATA_BASE + "hist/" + String(h && h.ts ? h.ts : "").replace(/[^0-9A-Za-z]/g, "-") + ".json";
 }
@@ -6799,7 +6810,11 @@ function stdOpen(ri, ci, type, name){
       if(blk){ Object.keys(blk).forEach(function(k){ c[k] = blk[k]; }); }
     });
   }
-  if(!CU_CUR[STD.key] && CU_FULL_P){ CU_FULL_P.then(paint).catch(paint); } else { paint(); }
+  if(!CU_CUR[STD.key]){
+    try{ loadCrossFull(); }catch(e){}   /* 未就绪时点击：立即发起全量加载，再等它完成 */
+    if(CU_FULL_P){ CU_FULL_P.then(paint).catch(paint); return; }
+  }
+  paint();
 }
 
 /* 抓取状态不做懒加载：页面打开后就在后台把四站「当日变动」和详情分片取好，
@@ -6954,9 +6969,12 @@ CU_OPS.forEach(function(o){ CU_MAP[o.key] = o; });
 /* ══════════ __V20_FULL_LOAD：跨站全量详情包（抓取状态 / 自定义）══════════
    四站 hist_full.json 在启动即并发加载进 CU_FULL，点任意运营商的业务详情
    都直接从内存合并，不再有「加载详情…」态，也不再按 ts 拉分片。 */
-var CU_FULL = {}, CU_CUR = {}, CU_FULL_P = null;
+var CU_FULL = {}, CU_CUR = {}, CU_FULL_P = null, CU_FULL_FAIL_AT = 0;
 function loadCrossFull(){
   if(CU_FULL_P){ return CU_FULL_P; }
+  /* 四站全部失手时 60 秒内不重复发起；超时后由点击入口再次触发，
+     避免慢网抖动一次就永久只能看到空详情。 */
+  if(CU_FULL_FAIL_AT && Date.now() - CU_FULL_FAIL_AT < 60000){ return Promise.resolve(null); }
   CU_FULL_P = Promise.all(CU_OPS.map(function(o){
     if(o.key === "mobile"){
       return loadHistFull().then(function(){ CU_FULL.mobile = HIST_FULL || {}; CU_CUR.mobile = HIST_CUR || {}; });
@@ -6965,7 +6983,11 @@ function loadCrossFull(){
       CU_FULL[o.key] = (j && j.det) || {};
       CU_CUR[o.key] = (j && j.cur) || {};
     }).catch(function(){ CU_FULL[o.key] = {}; CU_CUR[o.key] = {}; });
-  }));
+  })).then(function(){
+    var any = CU_OPS.some(function(o){ return CU_FULL[o.key] && Object.keys(CU_FULL[o.key]).length; });
+    if(!any){ CU_FULL_P = null; CU_FULL_FAIL_AT = Date.now(); }  /* 全空＝全失手，允许冷却后重试 */
+    return null;
+  });
   return CU_FULL_P;
 }
 /* __V37_CURRENT_FIRST：跨站弹窗取「该运营商当前全量字段」，历史快照只作兜底 */
@@ -7403,7 +7425,11 @@ function cuOpenChip(op, ts, prov, type, bi){
   var hasDet = c.modified_details || c.added_details || c.removed_details || c.modified_before;
   var fullBlk = (HIST_FULL && HIST_FULL[h.ts] && HIST_FULL[h.ts][c.prov]) || null;
   if(fullBlk && !hasDet){ Object.keys(fullBlk).forEach(function(k){ c[k] = fullBlk[k]; }); }
-  if(!CU_CUR[op] && CU_FULL_P){ CU_FULL_P.then(paint).catch(paint); } else { paint(); }
+  if(!CU_CUR[op]){
+    try{ loadCrossFull(); }catch(e){}
+    if(CU_FULL_P){ CU_FULL_P.then(paint).catch(paint); return; }
+  }
+  paint();
 }
 function cuSetOp(key){
   if(!CU_MAP[key] || !(CU.sel[key] || []).length){ return; }
@@ -8513,8 +8539,14 @@ if(document.readyState === "loading"){
   __startBoot();
 }
 function __startBoot(){
-  try{ loadCrossFull(); }catch(e){}   /* __V20_FULL_LOAD：四站全量详情启动即加载 */
   window.__bootP = __bootReal();
+  /* 首屏先出统计与近期记录：四站全量详情（合计约 8MB）排到首屏完成后的空闲档，
+     用户在未就绪时点开详情，paint 前会临时调用 loadCrossFull() 立即加载并等待。 */
+  setTimeout(function(){
+    var c = navigator.connection || {};
+    if(c.saveData){ return; }
+    __idle(function(){ try{ loadCrossFull(); }catch(e){} }, 1500);
+  }, 15000);
   return window.__bootP;
 }
 

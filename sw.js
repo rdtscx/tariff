@@ -533,6 +533,25 @@ function packImmutable(request) {
   });
 }
 
+/* 全量历史包（主站 50MB+ 原文）走真正的 SWR：命中缓存立即返回，
+   后台用 no-cache 条件请求校验（Pages 未变化只回 304，不产生正文流量）；
+   未命中才等待网络。避免每次打开都把整包重新下一遍。 */
+function staleWhileRevalidate(request, event) {
+  return caches.open(CACHE).then(function (cache) {
+    return cache.match(request, { ignoreSearch: true }).then(function (cached) {
+      var net = fetch(request, { cache: 'no-cache' }).then(function (r) {
+        if (r && r.ok) putResponse(cache, request, r.clone());
+        return r;
+      }).catch(function () { return null; });
+      if (cached) {
+        if (event && event.waitUntil) event.waitUntil(net.catch(function () {}));
+        return cached;
+      }
+      return net.then(function (r) { return r || offlineResponse(); });
+    });
+  });
+}
+
 function networkFirst(request, url) {
   return caches.open(CACHE).then(function (cache) {
     return fetch(request, { cache: 'no-cache' }).then(function (response) {
@@ -575,7 +594,7 @@ self.addEventListener('fetch', function (event) {
     return;
   }
   if (/\/data\/hist_full\.json$/.test(url.pathname)) {
-    event.respondWith(networkFirst(request, url));
+    event.respondWith(staleWhileRevalidate(request, event));
     return;
   }
   if (/\/data\/hpacks\/manifest\.json$/.test(url.pathname)) {
