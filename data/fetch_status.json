@@ -3,10 +3,10 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-30 13:33:53",
-   "utc": 1798608833,
-   "show": "2026-12-30 13:33:53",
-   "done_hms": "13:33:53",
+   "fetch": "2026-12-30 13:40:39",
+   "utc": 1798609239,
+   "show": "2026-12-30 13:40:39",
+   "done_hms": "13:40:39",
    "today": "2026-12-30",
    "today_rounds": 6,
    "scope": "today",
@@ -87,8 +87,6 @@
  ],
  "hist_pending": false,
  "hist_pending_count": 0,
- "henan_verify": true,
- "henan_sites": [
-  "mobile"
- ]
+ "henan_verify": false,
+ "henan_sites": []
 }
