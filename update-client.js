@@ -507,8 +507,16 @@
     reloadOnce(d.version, d.rev);
   });
 
-  if (document.readyState === 'complete') run();
-  else window.addEventListener('load', run);
+  /* 首屏优先：首访（本地还没有更新包基准）时把当日增量包下载推迟 1.5 秒，
+     让 latest.json 与历史近期文件先占带宽；已有基准的增量更新立即执行。 */
+  function startRun() {
+    var hasBase = false;
+    try { hasBase = !!sessionStorage.getItem(BASE_KEY); } catch (e) {}
+    if (hasBase) run();
+    else setTimeout(run, 1500);
+  }
+  if (document.readyState === 'complete') startRun();
+  else window.addEventListener('load', startRun);
 
   /* 页面长时间停留时也要能发现新落盘的包：每 10 分钟静默检查一次，
      回到前台立即检查。已有版本会直接返回，不会重复下载或刷新。 */

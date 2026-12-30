@@ -110,6 +110,12 @@ fork 本项目后，填入**你自己的**凭据，资费变化就能推送到**
 > 单轮抓取）；`ops-heartbeat.yml` 与 `build-watchdog.yml` 降为 3 小时陈旧度兜底。
 > probe / verify / diag-dns 等诊断类一次性工作流已删除，避免触发失败产生通知邮件。
 
+## 仓库拓扑与数据线路
+
+主仓 + 四个加速子仓（`tariff-yidong` / `tariff-liantong` / `tariff-dianxin` /
+`tariff-guangdian`）的职责分工、目录前缀映射、线路表、镜像同步机制、首屏加载顺序
+和排查入口，见 [`docs/repo-topology.md`](docs/repo-topology.md)。
+
 ## UI 保护约定
 
 自动化任务只允许提交**数据产物**（`data/`、`pipelines/mobile/snapshots/`、`tariff-fetch-source.zip`），

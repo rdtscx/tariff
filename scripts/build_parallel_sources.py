@@ -77,12 +77,11 @@ RACE = {
     # 只对这些「打开站点就要载入 / 体积大」的资源做并联竞速，
     # 其余请求沿用原有顺序降级，避免无谓的多线流量。
     # V23：实际是否发往镜像还要看 parallel.json 的 files 台账（见 matchMirrors）。
+    # 只有「小体积、打开即用」的清单类资源参与并联竞速；更新包（.json.gz）
+    # 与全量包（history / hist_full / qindex）体积在十 MB 级，两路同时下发时
+    # 正文往往在 abort 之前就收完，等于把同一个文件下两遍，因此不列入竞速白名单。
     "whitelist": [
-        "\\.json\\.gz$",                    # 新数据压缩包（更新包）
         "(^|/)latest\\.json$",
-        "(^|/)history\\.json$",
-        "(^|/)hist_full\\.json$",
-        "(^|/)qindex\\.json$",
         "(^|/)announce\\.json$",
         "(^|/)hpacks/manifest\\.json$",
         "(^|/)updates/manifest\\.json$",
