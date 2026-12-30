@@ -66,27 +66,27 @@
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-30 12:37:16",
-   "utc": 1798634236,
-   "show": "2026-12-30 20:37:16",
-   "done_hms": "20:37:16",
+   "fetch": "2026-12-30 13:54:45",
+   "utc": 1798638885,
+   "show": "2026-12-30 21:54:45",
+   "done_hms": "21:54:45",
    "today": "2026-12-30",
-   "today_rounds": 8,
+   "today_rounds": 9,
    "scope": "today",
-   "changed": false,
+   "changed": true,
    "add": 1,
    "del": 0,
-   "mod": 541,
+   "mod": 548,
    "rst": 24,
    "samples": [
+    "云南：中国广电合家欢29元月套餐档",
     "广东：27年慧家购1399套餐（省级）",
-    "广东：25年300M单宽带（省级）",
-    "黑龙江：2020合+49（20M）-单CM"
+    "广东：25年300M单宽带（省级）"
    ]
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 5,
+ "hist_pending": false,
+ "hist_pending_count": 0,
  "henan_verify": false,
  "henan_sites": []
 }
