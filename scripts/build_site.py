@@ -259,7 +259,10 @@ def _write_history_split(data_dir, history):
     return sz
 
 
-HIST_RECENT_DAYS = int(os.getenv("HIST_RECENT_DAYS") or 7)
+# 首屏只先出最近 2 天的记录：线上 history_recent.json 曾到 15MB（7 天 240 条），
+# 与全量 history.json 几乎一样大，失去「轻量首屏」的意义。更早的天数由
+# history-pack-client 按天倒序逐个落盘的压缩小包补齐，一条历史都不会少。
+HIST_RECENT_DAYS = int(os.getenv("HIST_RECENT_DAYS") or 2)
 HIST_RECENT_MIN = int(os.getenv("HIST_RECENT_MIN") or 30)
 
 
