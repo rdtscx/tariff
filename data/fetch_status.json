@@ -11,14 +11,14 @@
    "today_rounds": 8,
    "scope": "today",
    "changed": false,
-   "add": 126,
-   "del": 564,
-   "mod": 7802,
-   "rst": 712,
+   "add": 47,
+   "del": 266,
+   "mod": 7785,
+   "rst": 69,
    "samples": [
-    "全网(全国)：移动云盘白银会员月卡",
     "全网(全国)：20元国际及中国香港长途直拨优惠包",
-    "青海：29元宝藏版-2025版（XSAQ）"
+    "青海：29元宝藏版-2025版（XSAQ）",
+    "山西：全球通版"
    ]
   },
   {
@@ -33,7 +33,7 @@
    "scope": "today",
    "changed": false,
    "add": 30,
-   "del": 43,
+   "del": 41,
    "mod": 525,
    "rst": 77,
    "samples": [
@@ -54,13 +54,13 @@
    "scope": "today",
    "changed": false,
    "add": 0,
-   "del": 7,
+   "del": 6,
    "mod": 104,
    "rst": 31,
    "samples": [
     "贵州：包月短彩信包202207 10元",
     "上海：上网派100G一年",
-    "江苏：通信助理漏话提醒功能"
+    "新疆：0元语音包2000分钟"
    ]
   },
   {
@@ -76,7 +76,7 @@
    "changed": false,
    "add": 0,
    "del": 0,
-   "mod": 493,
+   "mod": 492,
    "rst": 22,
    "samples": [
     "云南：文山-集团自主宽带500M",
@@ -85,8 +85,8 @@
    ]
   }
  ],
- "hist_pending": false,
- "hist_pending_count": 0,
+ "hist_pending": true,
+ "hist_pending_count": 56,
  "henan_verify": false,
  "henan_sites": []
 }
