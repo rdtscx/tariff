@@ -1,9 +1,9 @@
 {
   "file": "site-bundle.zip",
-  "hash": "815fbee5",
-  "size": 1887692,
-  "files": 58,
-  "generated_at": "2026-12-30 13:23:47",
+  "hash": "bea63ab4",
+  "size": 1895033,
+  "files": 62,
+  "generated_at": "2026-12-30 13:24:59",
   "sites": {
     "mobile": {
       "updated": "2026-12-30 20:49:36",
@@ -240,8 +240,8 @@
     },
     {
       "path": "data/fetch_progress.json",
-      "size": 615,
-      "hash": "e7fde9f6"
+      "size": 614,
+      "hash": "c0741d3e"
     },
     {
       "path": "data/fetch_status.json",
@@ -3870,13 +3870,13 @@
     },
     {
       "path": "data/hist_full.json",
-      "size": 58130599,
-      "hash": "d82aa22c"
+      "size": 58130607,
+      "hash": "5b39372c"
     },
     {
       "path": "data/hist_full_status.json",
       "size": 928,
-      "hash": "02440b06"
+      "hash": "2709419b"
     },
     {
       "path": "data/history.json",
@@ -60355,8 +60355,8 @@
     },
     {
       "path": "gd/data/hist_full.json",
-      "size": 24712014,
-      "hash": "5ee47d91"
+      "size": 24180781,
+      "hash": "7b195e60"
     },
     {
       "path": "gd/data/history.json",
@@ -60825,8 +60825,18 @@
     },
     {
       "path": "history-pack-client.js",
-      "size": 27639,
-      "hash": "8d710dda"
+      "size": 28273,
+      "hash": "373dd959"
+    },
+    {
+      "path": "hot-patch-client.js",
+      "size": 3749,
+      "hash": "3c1070cd"
+    },
+    {
+      "path": "hot-patch.json",
+      "size": 243,
+      "hash": "56713c9a"
     },
     {
       "path": "html-setters-polyfill.js",
@@ -60835,13 +60845,18 @@
     },
     {
       "path": "index.html",
-      "size": 449678,
-      "hash": "04a72f22"
+      "size": 456800,
+      "hash": "d1e3e4d7"
     },
     {
       "path": "line-router.js",
       "size": 29444,
       "hash": "a7b2c89b"
+    },
+    {
+      "path": "live-patch-client.js",
+      "size": 2184,
+      "hash": "f6935909"
     },
     {
       "path": "logo.png",
@@ -62210,8 +62225,8 @@
     },
     {
       "path": "partial-stream.js",
-      "size": 11595,
-      "hash": "7d6bcfd2"
+      "size": 13744,
+      "hash": "bbc382c3"
     },
     {
       "path": "ppack-client.js",
@@ -62235,8 +62250,8 @@
     },
     {
       "path": "sw.js",
-      "size": 29549,
-      "hash": "f592970d"
+      "size": 29682,
+      "hash": "6fdb745a"
     },
     {
       "path": "template-for-polyfill.js",
