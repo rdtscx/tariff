@@ -3,22 +3,22 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-30 07:34:09",
-   "utc": 1798587249,
-   "show": "2026-12-30 07:34:09",
-   "done_hms": "07:34:09",
+   "fetch": "2026-12-30 09:54:28",
+   "utc": 1798595668,
+   "show": "2026-12-30 09:54:28",
+   "done_hms": "09:54:28",
    "today": "2026-12-30",
-   "today_rounds": 4,
+   "today_rounds": 5,
    "scope": "today",
    "changed": false,
-   "add": 5,
-   "del": 260,
-   "mod": 6769,
-   "rst": 24,
+   "add": 74,
+   "del": 384,
+   "mod": 6772,
+   "rst": 414,
    "samples": [
-    "全网(全国)：视频彩铃基础会员包",
-    "全网(全国)：移动云盘会员包",
-    "山西：1G流量7天包"
+    "上海：80元无忧行卡（7天版）",
+    "全网(全国)：神州行欢孝卡2024版-19元",
+    "全网(全国)：中国移动安全管家升级版会员季卡"
    ]
   },
   {
@@ -44,22 +44,22 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-29 22:30:30",
-   "utc": 1798583430,
-   "show": "2026-12-30 06:30:30",
-   "done_hms": "06:30:30",
+   "fetch": "2026-12-30 01:54:40",
+   "utc": 1798595680,
+   "show": "2026-12-30 09:54:40",
+   "done_hms": "09:54:40",
    "today": "2026-12-30",
-   "today_rounds": 4,
+   "today_rounds": 5,
    "scope": "today",
-   "changed": true,
+   "changed": false,
    "add": 0,
-   "del": 6,
-   "mod": 0,
-   "rst": 1,
+   "del": 7,
+   "mod": 66,
+   "rst": 4,
    "samples": [
-    "贵州：农村电话销售品",
-    "贵州：19.9元10GB流量月包",
-    "北京：风华正茂校园合约1500元档"
+    "甘肃：201906天翼畅享 99元42%话补24个月-促销",
+    "辽宁：300M宽带年包365天",
+    "安徽：20元10GB大流量包"
    ]
   },
   {
@@ -84,8 +84,10 @@
    ]
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 64,
- "henan_verify": false,
- "henan_sites": []
+ "hist_pending": false,
+ "hist_pending_count": 0,
+ "henan_verify": true,
+ "henan_sites": [
+  "mobile"
+ ]
 }
