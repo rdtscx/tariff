@@ -53,7 +53,7 @@
    "scope": "today",
    "changed": false,
    "add": 0,
-   "del": 7,
+   "del": 6,
    "mod": 66,
    "rst": 4,
    "samples": [
@@ -84,8 +84,8 @@
    ]
   }
  ],
- "hist_pending": false,
- "hist_pending_count": 0,
+ "hist_pending": true,
+ "hist_pending_count": 11,
  "henan_verify": true,
  "henan_sites": [
   "mobile"
