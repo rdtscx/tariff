@@ -2059,6 +2059,11 @@ function __dec(j){
   return j;
 }
 var __INFLIGHT = Object.create(null);
+/* 大文件短时复用：hist_full / history 会被历史区、四站详情、全量预载三条
+   通道分别请求，彼此间隔几十秒但拿的是同一份文件；60 秒内共享同一次结果，
+   避免同一份十几 MB 的数据被下好几遍。失败不缓存，缓存会被立即清掉。 */
+var __JMEM = Object.create(null);
+var __JBIG = /(hist_full|history)\.json$/;
 function __j(u, fresh){
   // 统一按天版本号请求，允许浏览器与 Service Worker 缓存：
   //   老用户先读本地缓存秒开，SW 后台静默回源比对，服务端有更新则覆盖缓存（增量更新）。
@@ -2071,6 +2076,11 @@ function __j(u, fresh){
   /* 同一份数据在飞去重：hist_full / history 这类大文件会被多处并发请求，
      关闭缓存（fresh）时每次 URL 还带新时间戳，不去重就会把同一个文件下好几遍。
      键只用文件名，不带时间戳，只合并「同一时刻」的重复请求，不影响后续重试。 */
+  var bigKey = __JBIG.test(u) ? u : "";
+  if(bigKey){
+    var mem = __JMEM[bigKey];
+    if(mem && Date.now() - mem.t < 60000){ return mem.p; }
+  }
   var key = (fresh ? "F:" : "D:") + u;
   if(__INFLIGHT[key]){ return __INFLIGHT[key]; }
   var p = fetch(u + sep + q, {cache: fresh ? "no-store" : "default"}).then(function(r){
@@ -2078,8 +2088,12 @@ function __j(u, fresh){
     return r.json().then(__dec);
   });
   __INFLIGHT[key] = p;
-  var clear = function(){ delete __INFLIGHT[key]; };
-  return p.then(function(v){ clear(); return v; }, function(e){ clear(); throw e; });
+  if(bigKey){ __JMEM[bigKey] = { t: Date.now(), p: p }; }
+  var clear = function(){
+    delete __INFLIGHT[key];
+    if(bigKey && __JMEM[bigKey] && __JMEM[bigKey].p === p){ delete __JMEM[bigKey]; }
+  };
+  return p.then(function(v){ delete __INFLIGHT[key]; return v; }, function(e){ clear(); throw e; });
 }
 /* 空闲时执行：不抢首屏的带宽与主线程；不可用时退化为定时器 */
 function __idle(fn, timeout){
