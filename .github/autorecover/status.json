@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "last_run": "2026-12-30T12:29:29Z",
-  "last_run_epoch": 1798633769.6100988,
+  "last_run": "2026-12-30T12:40:30Z",
+  "last_run_epoch": 1798634430.642984,
   "last_deep": 1798633769.6100988,
-  "head": "91b2a802bd059e79b444afa98ea712c80a821d62",
+  "head": "2efb1c6cd209c614c6fba4fe116e3faf8e30be26",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
     "rebuild_pages:pages": 1798630131.6091714,
@@ -16,11 +16,48 @@
     "repair:data/history.json": 1798599738.8139093,
     "repair:data/qindex.json": 1798599738.8139093,
     "repair:dx/data/history.json": 1798599738.8139093,
-    "repair:gd/data/history.json": 1798599738.8139093,
-    "repair:lt/data/history.json": 1798599738.8139093
+    "repair:gd/data/history.json": 1798634430.642984,
+    "repair:lt/data/history.json": 1798599738.8139093,
+    "repair:data/latest.json": 1798634430.642984
   },
-  "actions": [],
+  "actions": [
+    {
+      "key": "repair:data/latest.json",
+      "kind": "repair",
+      "target": "data/latest.json",
+      "level": "critical",
+      "why": "读取异常",
+      "ok": true,
+      "detail": "已还原（commit ef606f9710）"
+    },
+    {
+      "key": "repair:gd/data/history.json",
+      "kind": "repair",
+      "target": "gd/data/history.json",
+      "level": "critical",
+      "why": "读取异常",
+      "ok": true,
+      "detail": "已还原（commit ef606f9710）"
+    },
+    {
+      "key": "repair:commit",
+      "kind": "repair_commit",
+      "target": "2",
+      "level": "critical",
+      "why": "",
+      "ok": true,
+      "detail": "commit ef606f9710"
+    }
+  ],
   "unresolved": [],
-  "errors": [],
-  "files_bad": {}
+  "errors": [
+    "file:data/latest.json: HTTP Error 403: Forbidden",
+    "file:gd/data/history.json: HTTP Error 403: Forbidden",
+    "artifacts: HTTP Error 403: Forbidden",
+    "pages build: HTTP Error 403: Forbidden"
+  ],
+  "files_bad": {
+    "data/latest.json": "读取异常",
+    "gd/data/history.json": "读取异常"
+  }
 }
