@@ -3,89 +3,50 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-30 10:31:40",
-   "utc": 1798597900,
-   "show": "2026-12-30 10:31:40",
-   "done_hms": "10:31:40",
-   "today": "2026-12-30",
-   "today_rounds": 5,
-   "scope": "today",
+   "fetch": "",
    "changed": false,
-   "add": 74,
-   "del": 384,
-   "mod": 6772,
-   "rst": 414,
-   "samples": [
-    "上海：80元无忧行卡（7天版）",
-    "全网(全国)：神州行欢孝卡2024版-19元",
-    "全网(全国)：中国移动安全管家升级版会员季卡"
-   ]
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2026-12-29 23:34:13",
-   "utc": 1798587253,
-   "show": "2026-12-30 07:34:13",
-   "done_hms": "07:34:13",
-   "today": "2026-12-30",
-   "today_rounds": 1,
-   "scope": "today",
+   "fetch": "",
    "changed": false,
    "add": 0,
    "del": 0,
-   "mod": 16,
+   "mod": 0,
    "rst": 0,
-   "samples": [
-    "河北：精准扶贫套餐包 建档立卡用户5折优惠资费包（河北）",
-    "贵州：预存1800元叠加云电脑业务大额券36期ZY（贵州）-次月生效"
-   ]
+   "samples": []
   },
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2026-12-30 01:54:40",
-   "utc": 1798595680,
-   "show": "2026-12-30 09:54:40",
-   "done_hms": "09:54:40",
-   "today": "2026-12-30",
-   "today_rounds": 5,
-   "scope": "today",
+   "fetch": "",
    "changed": false,
    "add": 0,
-   "del": 6,
-   "mod": 66,
-   "rst": 4,
-   "samples": [
-    "甘肃：201906天翼畅享 99元42%话补24个月-促销",
-    "辽宁：300M宽带年包365天",
-    "安徽：20元10GB大流量包"
-   ]
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-29 23:34:15",
-   "utc": 1798587255,
-   "show": "2026-12-30 07:34:15",
-   "done_hms": "07:34:15",
-   "today": "2026-12-30",
-   "today_rounds": 4,
-   "scope": "today",
+   "fetch": "",
    "changed": false,
    "add": 0,
    "del": 0,
-   "mod": 29,
+   "mod": 0,
    "rst": 0,
-   "samples": [
-    "广东：26年基础融合U49套餐（省级）",
-    "上海：广电慧家视界43元档(上海)",
-    "广东：26年叠加融合套餐B档（省级）"
-   ]
+   "samples": []
   }
  ],
  "hist_pending": true,
- "hist_pending_count": 179,
+ "hist_pending_count": 215,
  "henan_verify": false,
  "henan_sites": []
 }
