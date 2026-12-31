@@ -1,78 +1,11 @@
 {
  "version": 1,
  "scope": "henan",
- "pending": {},
+ "pending": {
+  "mobile": "pending",
+  "unicom": "pending"
+ },
  "events": [
-  {
-   "site": "mobile",
-   "status": "pending",
-   "detected_at": "2026-12-30 20:36:46",
-   "ts": "2026-12-30 20:04:00",
-   "round": 249814,
-   "eval": {
-    "scope": "henan",
-    "triggered": true,
-    "reasons": [
-     "on>=100"
-    ],
-    "added": 4,
-    "removed": 86,
-    "restored": 131,
-    "modified": 678,
-    "off": 86,
-    "on": 135,
-    "total": 221,
-    "baseline_count": 7020,
-    "ratio": 0.0315
-   },
-   "baseline_count": 7020,
-   "suspect_counts": {
-    "removed": 86,
-    "added": 135
-   },
-   "suspect_digest": {
-    "removed": "14223c9f8f648215",
-    "added": "c3c6fc2600861d10"
-   }
-  },
-  {
-   "site": "mobile",
-   "status": "confirmed",
-   "detected_at": "2026-12-30 20:36:46",
-   "ts": "2026-12-30 20:04:00",
-   "round": 249814,
-   "eval": {
-    "scope": "henan",
-    "triggered": true,
-    "reasons": [
-     "on>=100"
-    ],
-    "added": 4,
-    "removed": 86,
-    "restored": 131,
-    "modified": 678,
-    "off": 86,
-    "on": 135,
-    "total": 221,
-    "baseline_count": 7020,
-    "ratio": 0.0315
-   },
-   "baseline_count": 7020,
-   "suspect_counts": {
-    "removed": 86,
-    "added": 135
-   },
-   "suspect_digest": {
-    "removed": "14223c9f8f648215",
-    "added": "c3c6fc2600861d10"
-   },
-   "reason": "二次抓取确认为真实上下线，允许应用",
-   "checked_at": "2026-12-30 20:49:36",
-   "verify_items": 7021,
-   "completeness": 1.0001,
-   "off_match": 0.0,
-   "on_match": 1.0
-  },
   {
    "site": "mobile",
    "status": "pending",
@@ -426,6 +359,72 @@
    "completeness": 0.952,
    "off_match": 0.0077,
    "on_match": 1.0
+  },
+  {
+   "site": "mobile",
+   "status": "pending",
+   "detected_at": "2026-12-31 11:22:53",
+   "ts": "2026-12-31 10:06:14",
+   "round": 249821,
+   "eval": {
+    "scope": "henan",
+    "triggered": true,
+    "reasons": [
+     "off>=100",
+     "on>=100",
+     "total>=150&ratio>=6%"
+    ],
+    "added": 4,
+    "removed": 392,
+    "restored": 129,
+    "modified": 636,
+    "off": 392,
+    "on": 133,
+    "total": 525,
+    "baseline_count": 6684,
+    "ratio": 0.0785
+   },
+   "baseline_count": 6684,
+   "suspect_counts": {
+    "removed": 392,
+    "added": 133
+   },
+   "suspect_digest": {
+    "removed": "308c65f1d2a322b0",
+    "added": "c6e713e26588ac0b"
+   }
+  },
+  {
+   "site": "unicom",
+   "status": "pending",
+   "detected_at": "2026-12-31 11:23:06",
+   "ts": "2026-12-31 02:28:38",
+   "round": 249817,
+   "eval": {
+    "scope": "henan",
+    "triggered": true,
+    "reasons": [
+     "off>=100"
+    ],
+    "added": 0,
+    "removed": 119,
+    "restored": 0,
+    "modified": 0,
+    "off": 119,
+    "on": 0,
+    "total": 119,
+    "baseline_count": 6945,
+    "ratio": 0.0171
+   },
+   "baseline_count": 6945,
+   "suspect_counts": {
+    "removed": 0,
+    "added": 0
+   },
+   "suspect_digest": {
+    "removed": "e3b0c44298fc1c14",
+    "added": "e3b0c44298fc1c14"
+   }
   }
  ]
 }
