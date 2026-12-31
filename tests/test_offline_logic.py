@@ -128,17 +128,30 @@ def case_failed_category():
 
 
 def case_offline_date():
+    """下线日期已到期的条目也不直接判下架：是否停售以上游复查是否仍返回为准。
+
+    offineDay 混有年末占位日，过期值不等于真实停售；无复查回调时一律保留，
+    围栏复查仍搜不到才确认下架。
+    """
     tmp = tempfile.mkdtemp()
     fresh_state(tmp)
     expired = item("E-old", off="2020年05月01日")
     alive = item("E-new", off="2099年12月31日")
     keep = item("E-stay")
     snapshot.check_section("hunan", pack([expired, alive, keep]))
-    # 下线日期已过的条目在入库时就被剔除，不进入基线
-    check("下线日期已过：直接剔除不入库", "E-old" not in names(snapshot_items()), str(names(snapshot_items())))
+    # 上游本轮仍返回：到期条目也先入库，不直接剔除。
+    check("到期条目：本轮仍返回即入库", names(snapshot_items()) == ["E-new", "E-old", "E-stay"],
+          str(names(snapshot_items())))
+    # 下一轮只返回 E-stay、无复查回调：到期与未到期条目都保留，不擅自判下架。
     r = snapshot.check_section("hunan", pack([keep]))
-    check("下线日期已过：后续不产生变化记录", r is None or r["removed"] == [], str(r))
-    check("下线日期未到：保留在基线", names(snapshot_items()) == ["E-new", "E-stay"], str(names(snapshot_items())))
+    check("到期条目：无复查回调不判下架", r is None or r["removed"] == [], str(r))
+    check("到期条目：基线三条都保留", names(snapshot_items()) == ["E-new", "E-old", "E-stay"],
+          str(names(snapshot_items())))
+    # 围栏复查仍只搜到 E-stay：E-old、E-new 复查搜不到，确认下架。
+    r2 = snapshot.check_section("hunan", pack([keep]), fence_fetch=lambda: pack([keep]))
+    removed = names(r2["removed"]) if r2 else []
+    check("到期条目：复查搜不到才下架", sorted(removed) == ["E-new", "E-old"], str(removed))
+    check("回收后基线只剩 E-stay", names(snapshot_items()) == ["E-stay"], str(names(snapshot_items())))
     shutil.rmtree(tmp)
 
 

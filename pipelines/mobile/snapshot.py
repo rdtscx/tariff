@@ -483,9 +483,9 @@ def check_section(section: str, new_data: dict, failed_categories=None, fence_fe
     old = load_snapshot(section)
     prev_items = (old or {}).get("items") or []
     cur = dict(new_data or {})
-    _today = time.strftime("%Y-%m-%d")
-    items = [x for x in (cur.get("items") or [])
-             if not (_off_date(x) and _off_date(x) <= _today)]
+    # 不在入库环节按下线日期剔除：offineDay 混有年末占位日，是否停售以上游
+    # 是否仍返回为准，统一交由下方围栏复查判定（见下方说明）。
+    items = list(cur.get("items") or [])
     cur["items"] = items
 
     if prev_items and failed_categories:
@@ -502,20 +502,23 @@ def check_section(section: str, new_data: dict, failed_categories=None, fence_fe
         print("  [空扫描] 板块 %s 本轮 0 条、基线 %d 条，保留旧快照" % (section, len(prev_items)))
         return None
 
-    # 下架围栏：本轮没采到、且下线日期未到期的条目，先只复查本省。
+    # 下架围栏：本轮没采到的条目先只复查本省。
     # >50 条连续复查两次；<=50 条复查一次；复查不完整则全部保留。
+    #
+    # 注意：不能仅凭「下线日期已到期」就直接判下架。移动上游 offineDay 混有
+    # 大量年末占位日（如 20261231、20371231、20501231），其中 12-31 这类
+    # 当年年末值被填给了刚上线、长有效期（36 个月 / 3 年）的在售业务；实测
+    # 被判「当天到期」的条目在官方接口里仍公示返回（新疆 827 条中 821 条
+    # 仍在列）。到期日只是上游填写值，业务是否真停售以上游当前是否仍返回为准，
+    # 因此到期条目与未到期缺失条目一样进围栏复查：复查仍搜不到才确认下架，
+    # 复查到则保留。
     held, dropped = 0, 0
     if prev_items:
         cur_keys = {_key_of(x) for x in items}
-        today = time.strftime("%Y-%m-%d")
         missing = []
         for x in prev_items:
             k = _key_of(x)
             if k in cur_keys:
-                continue
-            off = _off_date(x)
-            if off and off <= today:
-                dropped += 1
                 continue
             missing.append(x)
         if missing:
