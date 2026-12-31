@@ -145,7 +145,7 @@ class TestSiteRoundDispatch(unittest.TestCase):
         s.call, s.configs, s.TOKEN = self._call, self._configs, self._token
 
     def _now(self, offset):
-        return (int(time.time() // 7200) * 7200) + offset
+        return (int(time.time() // 14400) * 14400) + offset
 
     def test_01_no_dispatch_when_round_already_started(self):
         self.runs = [

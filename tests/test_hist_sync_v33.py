@@ -53,8 +53,8 @@ for site, fn in [("mobile", "mobile-build.yml"), ("unicom", "unicom-build.yml"),
     check("TARIFF_CROSS_TOKEN" in txt and "-eq 2" in txt, "%s 跨仓令牌与失败兜底" % fn)
     d = yaml.safe_load(txt)
     on = d.get("on", d.get(True)) or {}
-    check([x["cron"] for x in (on.get("schedule") or [])] == ["0 */2 * * *"],
-          "%s 保持 2 小时一次" % fn)
+    check([x["cron"] for x in (on.get("schedule") or [])] == ["0 0,4,12,16 * * *"],
+          "%s 保持每日 4 回一次" % fn)
     for s in d["jobs"]["build"]["steps"]:
         if "run" in s and "heavy_dispatch.py" in s["run"]:
             subprocess.run(["bash", "-n"], input=s["run"], text=True, check=True)
@@ -115,7 +115,7 @@ finally:
 check(rc == 0, "--check-pending 返回 0")
 check(worker.artifact_round({"created_at": "2026-12-27T02:10:00Z"}) ==
       worker.artifact_round({"created_at": "2026-12-27T03:50:00Z"}),
-      "artifact_round 归属同一 2 小时轮次桶")
+      "artifact_round 归属同一 4 小时轮次桶")
 
 # 4. fetch-status 与汇聚器、前端的同步守门闭环
 fs = (ROOT / ".github/workflows/fetch-status.yml").read_text(encoding="utf-8")

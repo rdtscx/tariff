@@ -88,7 +88,7 @@ def collect_recent(repo, rounds=4, token=TOKEN):
         name = r.get("name") or ""
         if not name.startswith("分省抓取 · "):
             continue
-        bucket = int(iso(r["created_at"]).timestamp()) // 7200
+        bucket = int(iso(r["created_at"]).timestamp()) // 14400
         buckets[bucket].append(r)
     recent = sorted(buckets, reverse=True)[:rounds]
     acc = collections.defaultdict(list)

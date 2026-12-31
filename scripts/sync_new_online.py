@@ -55,8 +55,8 @@ PEER_BASES = [
     "https://woshiyigemanhuajia.github.io/hunan-tariff-site/",
     "https://hnvip.pages.dev/",
 ]
-CADENCE = {"cron": "0 */2 * * *", "beijing_hours": list(range(0, 24, 2)),
-           "slot_seconds": 7200, "window_seconds": 5400}
+CADENCE = {"cron": "0 0,4,12,16 * * *", "beijing_hours": [0, 8, 12, 20],
+           "slot_seconds": 14400, "window_seconds": 5400}
 POLICY = {
     "keep_user_optimization": "快照仍为跨轮累积并集 + 下架围栏 + 分类补齐 + 小段并行，不改用对标站覆盖快照",
     "no_fake_added": "只补搜索可达性，不改变化历史 added/removed/modified 与趋势图「今天上架」口径",
@@ -244,9 +244,9 @@ def check():
     if not isinstance(d, dict):
         return ["台账缺失或不是对象"]
     if (d.get("cadence") or {}).get("cron") != CADENCE["cron"]:
-        errs.append("台账节拍非每两小时")
-    if list((d.get("cadence") or {}).get("beijing_hours") or []) != list(range(0, 24, 2)):
-        errs.append("北京小时集合非 0/2/.../22")
+        errs.append("台账节拍非每日 4 回")
+    if list((d.get("cadence") or {}).get("beijing_hours") or []) != CADENCE["beijing_hours"]:
+        errs.append("北京小时集合非 0/8/12/20")
     items = d.get("items") or []
     if not items:
         errs.append("台账无新上线条目")

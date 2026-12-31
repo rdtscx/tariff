@@ -522,7 +522,7 @@ def check_section(section: str, new_data: dict, failed_categories=None, fence_fe
                 continue
             missing.append(x)
         if missing:
-            if section != "quanguo" and fence_fetch is not None:
+            if fence_fetch is not None:
                 confirmed, kept, stats = confirm_removed(
                     missing, fence_fetch, label=section)
                 if stats.get("aborted"):

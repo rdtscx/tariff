@@ -44,12 +44,28 @@ LEDGER_BAK = ".github/autorecover/known-good.prev.json"
 STATUS = ".github/autorecover/status.json"
 UA = "tariff-auto-recover"
 
-BEAT = 7200                 # 十二回节拍：2 小时
+SLOT_HOURS = (0, 4, 12, 16)  # 每日 4 回节拍：UTC 槽 = 北京 8/12/20/0 整点
 WINDOW = 5400               # 节拍窗口 90 分钟
+
+
+def _slot_since(now):
+    """距当前已过最近目标槽（UTC 0/4/12/16）的秒数；槽不连续，不能用取模。"""
+    lt = time.gmtime(now)
+    utc_h = lt.tm_hour
+    utc_m = lt.tm_min
+    utc_s = lt.tm_sec
+    now_min = utc_h * 60 + utc_m + utc_s / 60.0
+    prev = -1.0
+    for h in SLOT_HOURS:
+        if h * 60 <= now_min:
+            prev = h * 60
+    if prev < 0:  # 当天 0 点槽之前，归到前一天 16 点槽
+        prev = -8 * 60
+    return max(0.0, now_min - prev) * 60
 COOLDOWN = 20 * 60          # 同类动作冷却：20 分钟（> 巡检间隔，避免风暴）
 MAX_ACTIONS = 14            # 单轮动作上限
 MAX_REPAIRS = 6             # 单轮文件恢复上限
-FRESH_LIMIT = 6 * 3600      # 「不可挽回」级停更阈值：3 个节拍
+FRESH_LIMIT = 12 * 3600     # 「不可挽回」级停更阈值：3 个节拍（4h/节拍）
 DEEP_INTERVAL = 3600        # 大文件全量校验间隔
 ZOMBIE_PROV = 45 * 60
 ZOMBIE_OTHER = 120 * 60
@@ -823,8 +839,8 @@ def observe(api, ledger, status, now, deep=False):
         if age is not None and age > worst_age:
             worst_age, worst_site = age, d
     obs["freshness"] = {"ages": ages, "worst_age": worst_age, "worst_site": worst_site}
-    obs["beat"] = {"in_window": (int(now) % BEAT) <= WINDOW,
-                   "since": int(now) % BEAT}
+    _since = _slot_since(float(now))
+    obs["beat"] = {"in_window": _since <= WINDOW, "since": int(_since)}
 
     # ── 派生同步落后（四站 history 条数 vs hpacks manifest.count） ──
     def sync_probe():

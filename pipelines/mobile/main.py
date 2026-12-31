@@ -113,9 +113,9 @@ def run_once(send_mail=True):
             continue
 
         attr, pcode = fetcher._section_map().get(section, ("1", "731"))
-        fence_fetch = None
-        if section != "quanguo":
-            fence_fetch = lambda sec=section, code=pcode: fetcher.fetch_section(sec, code)
+        # 全网板块同样接入下架围栏：偶发子集缺采不能直接判下架，
+        # 缺失条目先复查上游、仍搜不到才确认（与省份同一口径）。
+        fence_fetch = lambda sec=section, code=pcode: fetcher.fetch_section(sec, code)
         r = snapshot.check_section(section, new_data, suspect_cats, fence_fetch=fence_fetch)
         if r:
             reports.append(r)
@@ -153,9 +153,7 @@ def run_once(send_mail=True):
                 print(f"  [定点重抓] 板块 {section} 成功，{len(items)} 条")
                 diag["sections"][section]["reason"] = "retry_ok"
                 if snapshot.load_snapshot(section) is not None:
-                    fence = None
-                    if section != "quanguo":
-                        fence = lambda sec=section, code=pcode: fetcher.fetch_section(sec, code)
+                    fence = lambda sec=section, code=pcode: fetcher.fetch_section(sec, code)
                     r = snapshot.check_section(section, retry_data, [], fence_fetch=fence)
                     if r:
                         reports.append(r)

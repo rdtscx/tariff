@@ -80,9 +80,9 @@ USER_DATA_LINES = [
     {"line": "raw", "base": "https://raw.githubusercontent.com/rdtscx/tariff/main/"},
 ]
 SITES_SITE_KEYS = tuple(v["site"] for v in SITES.values())
-CADENCE = {"cron": "0 */2 * * *", "utc_hours": list(range(0, 24, 2)),
-           "beijing_hours": list(range(0, 24, 2)), "slot_seconds": 7200,
-           "window_seconds": 5400, "fresh_seconds": 7200}
+CADENCE = {"cron": "0 0,4,12,16 * * *", "utc_hours": [0, 4, 12, 16],
+           "beijing_hours": [0, 8, 12, 20], "slot_seconds": 14400,
+           "window_seconds": 5400, "fresh_seconds": 32400}
 
 
 def detect_operator(url):
@@ -283,7 +283,7 @@ def build(prev=None):
             "chosen": chosen,
             "peer_note": "对标站两段站点链接只作新鲜度对照，不接管用户站数据请求（不串数据）",
             "same_operator_province": same_scope,
-            "cadence_note": "每日 0 时起每两小时 0/2/4/.../22 触发，映射主站与三个子站",
+            "cadence_note": "每日 0/8/12/20 四点触发（UTC 0/4/12/16），映射主站与三个子站",
         },
     }
     return out
@@ -304,10 +304,10 @@ def check(d):
             errs.append("%s 缺两段链接" % op)
         if not any(x.get("chosen") for x in mine) and any(x.get("probe", {}).get("ok") for x in mine):
             errs.append("%s 有可用线路却未择优" % op)
-    if (d.get("cadence") or {}).get("cron") != "0 */2 * * *":
-        errs.append("节拍非每两小时")
-    if list((d.get("cadence") or {}).get("beijing_hours") or []) != list(range(0, 24, 2)):
-        errs.append("北京小时集合非 0/2/.../22")
+    if (d.get("cadence") or {}).get("cron") != "0 0,4,12,16 * * *":
+        errs.append("节拍非每日 4 回")
+    if list((d.get("cadence") or {}).get("beijing_hours") or []) != [0, 8, 12, 20]:
+        errs.append("北京小时集合非 0/8/12/20")
     if not d.get("peer_reference"):
         errs.append("缺对标站参考线路")
     return errs

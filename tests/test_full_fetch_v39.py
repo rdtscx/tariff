@@ -84,7 +84,7 @@ def main():
     for name in mains:
         txt = rd(".github/workflows/" + name)
         check("%s 强制全量标记" % name, "__V39_FULL_FETCH" in txt and 'FULL_FETCH: "1"' in txt)
-        check("%s 启动节拍保持 2 小时" % name, '- cron: "0 */2 * * *"' in txt)
+        check("%s 启动节拍保持每日 4 回" % name, '- cron: "0 0,4,12,16 * * *"' in txt)
     provs = [p for p in sorted(glob.glob(os.path.join(wf, "prov-*.yml")))
              if os.path.basename(p) not in ("prov-commit-worker.yml", "prov-pack-sync.yml")]
     missing = [os.path.basename(p) for p in provs

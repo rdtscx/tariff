@@ -5,8 +5,8 @@
 沿用现有抓取管线，只把整站 32 板块的大任务拆成 129 个单板块定时任务：
   - 中国移动 / 中国联通 / 中国电信 / 中国广电 × (全网 + 31 省) = 128
   - 中国广电额外「深圳」板块 = 1
-每个任务有独立 cron（0~32 分钟错峰，UTC 每 2 小时一轮 = 北京 0/2/.../22
-十二回节拍），单板块抓取约 1~5 分钟，互不等待；启动再加 0~40 秒 run_id
+每个任务有独立 cron（0~32 分钟错峰，UTC 槽 0/4/12/16 = 北京 8/12/20/0
+每日 4 回节拍），单板块抓取约 1~5 分钟，互不等待；启动再加 0~40 秒 run_id
 抖动，避免 schedule 批量延迟后瞬时并发打爆上游必经端点。
 
 架构（三次真实压测后定稿）：
@@ -72,16 +72,16 @@ def wf_name(site, scope):
 
 HEAD = '''name: 分省抓取 · {op} {cname}（{scope}）
 # 分散抓取：本板块一个独立定时任务，沿用现有 {op} 抓取管线，只抓 {scope}。
-# 十二回节拍：UTC 每 2 小时第 {minute} 分钟 = 北京 0/2/.../22 整点后 {minute} 分钟，
+# 每日 4 回节拍：UTC 槽 0/4/12/16 = 北京 8/12/20/0 整点，第 {minute} 分钟启动，
 # 落在 90 分钟节拍窗口内；129 个任务错峰启动，单板块抓取互不等待。
 # 本任务只上传产物 artifact，写入仓库由 Province Commit Worker 串行完成。
 on:
   schedule:
-    - cron: "{minute} */2 * * *"
+    - cron: "{minute} */4 * * *"
   workflow_dispatch:
     inputs:
       force:
-        description: "忽略十二回节拍窗口，强制立即抓取本板块"
+        description: "忽略每日 4 回节拍窗口，强制立即抓取本板块"
         type: boolean
         default: false
       boost:
@@ -107,19 +107,27 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 十二回节拍闸门
+      - name: 每日 4 回节拍闸门
         id: gate
         run: |
-          SINCE=$(( $(date -u +%s) % 7200 ))
+          now=$(date -u +%s)
           if [ "${{{{ github.event.inputs.force }}}}" = "true" ]; then
             echo "force=true：忽略节拍窗口，强制执行本板块抓取"
             exit 0
           fi
-          if [ "$SINCE" -gt 5400 ]; then
+          in_slot=0
+          for h in 0 4 12 16; do
+            for d in today tomorrow; do
+              t=$(date -u -d "$d $h:00" +%s)
+              diff=$((now - t))
+              if [ "$diff" -ge 0 ] && [ "$diff" -le 5400 ]; then in_slot=1; fi
+            done
+          done
+          if [ "$in_slot" -ne 1 ]; then
             echo "skip=1" >> "$GITHUB_OUTPUT"
-            echo "非十二回节拍窗口（距整点 $((SINCE/60)) 分钟），本轮跳过"
+            echo "非每日 4 回节拍窗口，本轮跳过"
           else
-            echo "节拍校验通过：距最近北京 0/2/4/6/8/10/12/14/16/18/20/22 整点 $((SINCE/60)) 分钟"
+            echo "节拍校验通过：落在 UTC 0/4/12/16（北京 8/12/20/0）整点后 90 分钟窗口内"
           fi
 
       - name: 记录抓取开始时间
@@ -134,7 +142,7 @@ jobs:
           # 高负载仓库的 schedule 会被 GitHub 批量延迟后同时启动，129 路任务
           # 瞬时并发打向上游必经端点 indexData 会触发整体 read timeout
           # （2026-12-22 10:01 北京 10 个联通任务集中失败）。按 run_id 做
-          # 0~40 秒确定性抖动打散请求，不改变十二回节拍、不减少抓取流程。
+          # 0~40 秒确定性抖动打散请求，不改变每日 4 回节拍、不减少抓取流程。
           J=$(( $GITHUB_RUN_ID % 41 ))
           if [ "${{{{ github.event.inputs.boost }}}}" = "true" ]; then
             # 繁重板块由四站启动脚本整点并行派发，缩短抖动以减少整轮等待
@@ -398,7 +406,7 @@ def minute_plan():
     """按实测平均耗时降序分配 0~32 分钟错峰槽：耗时越长的管线越先启动。
 
     四站统一参与全局排序，所以主站点与三个子站都生效同一规则；每
-    PER_MINUTE 个任务占一分钟，保持原有 129 路错峰密度与十二回节拍不变。
+    PER_MINUTE 个任务占一分钟，保持原有 129 路错峰密度与每日 4 回节拍不变。
     """
     led = load_durations()
     if not led:

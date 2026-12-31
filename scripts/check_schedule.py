@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""定时任务归类清单 + 四站「北京时间 0/2/4/6/8/10/12/14/16/18/20/22 十二回」节拍校验。
+"""定时任务归类清单 + 四站「北京时间 0/8/12/20 每日 4 回」节拍校验。
 
-背景：2026-12-21 起四站抓取统一为每日 12 回，从北京时间 0 时开始，
-严格按 0/2/4/6/8/10/12/14/16/18/20/22 整点执行。GitHub Actions cron 用 UTC，8 小时
-时区偏移整除 4 小时，因此 UTC 每 4 小时整点 = 北京 8/12/16/20/0/4，
-与要求的集合完全一致；UTC 2 小时槽边界（epoch % 7200 == 0）即北京
-0/2/4/.../22 整点，闸门据此判定。
+背景：四站抓取统一为每日 4 回，北京时间 0/8/12/20 整点执行。GitHub Actions
+cron 用 UTC（+8 偏移），UTC 槽 0/4/12/16 = 北京 8/12/20/0；槽不连续，闸门按
+目标槽列表判定（非取模），窗口 90 分钟，新鲜度/停更阈值 9 小时。
 
 用法:
   python3 scripts/check_schedule.py            # 打印归类清单 + 校验结果
@@ -30,14 +28,14 @@ from gen_prov_workflows import expected as prov_expected  # noqa: E402
 # 分省分散抓取：四运营商 × 32 板块（全网+31省）+ 广电深圳 = 129 个独立定时任务
 PROV_FILES = sorted(prov_expected())
 
-# 四站抓取主链路：必须严格 12 回
+# 四站抓取主链路：必须严格每日 4 回
 FETCH_WORKFLOWS = ("mobile-build.yml", "unicom-build.yml",
                    "telecom-build.yml", "gb-build.yml")
-EXPECTED_CRON = "0 */2 * * *"
+EXPECTED_CRON = "0 0,4,12,16 * * *"
 
 # 归类：类别 → (说明, 文件名列表/匹配)
 CATEGORIES = [
-    ("A 四站整站兜底节拍 + V33 全站点跨仓编排", "每日 12 回，北京 0/2/4/.../22 整点；整点由启动脚本按 lane 全量派发分省任务（繁重 boost），仅派发失败才全量兜底",
+    ("A 四站整站兜底节拍 + V33 全站点跨仓编排", "每日 4 回，北京 0/8/12/20 整点；整点由启动脚本按 lane 全量派发分省任务（繁重 boost），仅派发失败才全量兜底",
      list(FETCH_WORKFLOWS)),
     ("A2 分省分散抓取", "129 个独立任务；四站点加速仓库各自执行，繁重板块由四站启动脚本整点 boost 派发，加速仓 cron 为冗余，主仓库仅保留手动兜底",
      PROV_FILES),
@@ -58,7 +56,7 @@ CATEGORIES = [
       "backfill_removed.yml", "verify-backfill.yml"]),
 ]
 
-BEIJING_SLOTS = tuple(range(0, 24, 2))
+BEIJING_SLOTS = (0, 8, 12, 20)
 
 
 def load_on(path):
@@ -131,9 +129,8 @@ def main():
             errors.append("%s UTC 小时 %s 换算北京为 %s，与 %s 不符"
                           % (f, sorted(hours), bj, list(BEIJING_SLOTS)))
         src = open(p, encoding="utf-8").read()
-        for token, why in (("7200", "2 小时槽边界"), ("5400", "90 分钟节拍窗口"),
-                           ("7200" if f != "mobile-build.yml" else "节拍校验通过",
-                            "2 小时新鲜度阈值" if f != "mobile-build.yml" else "节拍闸门")):
+        for token, why in (("0 4 12 16", "目标槽 UTC 列表"), ("5400", "90 分钟节拍窗口"),
+                           ("32400", "9 小时新鲜度/停更阈值")):
             if token not in src:
                 errors.append("%s 缺 %s（%s）" % (f, token, why))
 
@@ -154,12 +151,12 @@ def main():
             if "workflow_dispatch" not in triggers(p):
                 errors.append("%s 缺 workflow_dispatch 手动兜底" % f)
         else:
-            if len(cs) != 1 or not re.match(r"^(\d|[12]\d|3[0-2]) \*/2 \* \* \*$", cs[0]):
-                errors.append("%s cron 应为「<0~32> */2 * * *」，实为 %s" % (f, cs))
+            if len(cs) != 1 or not re.match(r"^(\d|[12]\d|3[0-2]) \*/4 \* \* \*$", cs[0]):
+                errors.append("%s cron 应为「<0~32> */4 * * *」，实为 %s" % (f, cs))
                 continue
             prov_minutes.append(int(cs[0].split()[0]))
         src = open(p, encoding="utf-8").read()
-        for token, why in (("7200", "2 小时槽边界"), ("5400", "90 分钟节拍窗口"),
+        for token, why in (("0 4 12 16", "目标槽 UTC 列表"), ("5400", "90 分钟节拍窗口"),
                            ("prov_art.tar.gz", "本板块产物打包"),
                            ("actions/upload-artifact@v4", "产物上传")):
             if token not in src:
@@ -305,7 +302,7 @@ def main():
         errors.append("缺 V38 全历史去重回归测试")
 
     # V39 强制全量抓取守门：每次都用全量收敛抓取，禁止噪声护栏抹除真实增删，
-    # 且四站启动脚本节拍必须保持 "0 */2 * * *"
+    # 且四站启动脚本节拍必须保持 "0 0,4,12,16 * * *"
     pc = os.path.join(ROOT, "pipelines", "pipeline_common.py")
     pctxt = open(pc, encoding="utf-8").read() if os.path.isfile(pc) else ""
     if "FULL_FETCH = os.getenv" not in pctxt or "if FULL_FETCH:\n        return False" not in pctxt:
@@ -315,7 +312,7 @@ def main():
         errors.append("移动抓取器未启用 V39 多轮收敛全量")
     for name in ("mobile-build.yml", "unicom-build.yml", "telecom-build.yml", "gb-build.yml"):
         wtxt = open(os.path.join(WF_DIR, name), encoding="utf-8").read()
-        if "__V39_FULL_FETCH" not in wtxt or '- cron: "0 */2 * * *"' not in wtxt:
+        if "__V39_FULL_FETCH" not in wtxt or '- cron: "0 0,4,12,16 * * *"' not in wtxt:
             errors.append("%s 缺 V39 全量标记或节拍被改动" % name)
     prov_files = [p for p in glob.glob(os.path.join(WF_DIR, "prov-*.yml"))
                   if os.path.basename(p) not in ("prov-commit-worker.yml", "prov-pack-sync.yml")]
@@ -349,10 +346,10 @@ def main():
             if f in files:
                 c = ", ".join(crons(os.path.join(WF_DIR, f))) or "无 schedule"
                 print("    - %-32s %s" % (f, c))
-    print("\n[十二回节拍换算]")
-    print("  UTC 0/2/.../22 → 北京 8/10/.../6 = 要求集合 0/2/.../22")
-    print("  北京时间每日从 0 时开始（UTC 前一日 16:00），一天 12 回")
-    print("  epoch % 7200 == 0 即北京 0/2/4/.../22 整点")
+    print("\n[每日 4 回节拍换算]")
+    print("  UTC 0/4/12/16 → 北京 8/12/20/0 = 要求集合 0/8/12/20")
+    print("  北京时间每日 0/8/12/20 整点，一天 4 回")
+    print("  闸门按目标槽列表判定（槽不连续，非取模），窗口 90 分钟，阈值 9 小时")
 
     if errors:
         print("\n发现 %d 处不一致：" % len(errors))

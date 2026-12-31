@@ -71,8 +71,8 @@ for site in SITES:
     d = yaml.safe_load(txt)
     on = d.get("on", d.get(True)) or {}
     crons = [x["cron"] for x in (on.get("schedule") or [])]
-    check(crons == ["0 */2 * * *"], "%s 启动脚本保持 2 小时节拍" % fn)
-    check("7200" in txt and "5400" in txt, "%s 保留节拍闸门" % fn)
+    check(crons == ["0 0,4,12,16 * * *"], "%s 启动脚本保持每日 4 回节拍" % fn)
+    check("0 4 12 16" in txt and "5400" in txt, "%s 保留节拍闸门" % fn)
     check("heavy_dispatch.py --site %s" % site in txt, "%s 接入分工派发器" % fn)
     check("TARIFF_CROSS_TOKEN" in txt, "%s 使用跨仓令牌" % fn)
     check("PROV_OK=$(curl" not in txt, "%s 不再用主仓 PROV_OK 误判跨仓链路" % fn)
@@ -100,7 +100,7 @@ for site in SITES:
               "%s 主仓 %s 为手动兜底形态" % (site, fn))
 
 # 4. 派发器幂等与失败兜底
-check(dispatch.bucket_start() % 7200 == 0, "派发器轮次桶对齐 2 小时")
+check(dispatch.bucket_start() % 14400 == 0, "派发器轮次桶对齐 4 小时")
 check(callable(dispatch.runs_since) and callable(dispatch.site_workflows),
       "V33 批量运行与清单查询接口存在")
 check(dispatch.iso("2026-12-27T00:00:00Z") < dispatch.iso("2026-12-27T00:00:01Z"),

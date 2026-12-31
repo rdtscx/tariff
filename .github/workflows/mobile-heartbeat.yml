@@ -54,11 +54,8 @@ jobs:
         run: |
           set -e
           DEADLINE=$(( $(date -u +%s) + 100 * 60 ))
-          # 十二回节拍：北京时间每日 0/2/4/6/8/10/12/14/16/18/20/22 整点（UTC 2 小时槽边界）。
-          # 心跳不再按「数据年龄 110 分钟」自行决定抓取时刻，而是睡到下一个
-          # 节拍点后 1 分钟检查；cron 轮次没来才补派，保证一天严格 12 回且
-          # 开始时刻始终落在 0/2/4/6/8/10/12/14/16/18/20/22。
-          SLOT=7200
+          # 每日 4 回节拍：UTC 槽 0/4/12/16 = 北京 8/12/20/0 整点；槽不连续，不能用取模。
+          # 心跳睡到下一个槽点后 1 分钟检查，cron 轮次没来才补派，保证一天严格 4 回。
           WINDOW=5400
           MIN_GAP=1200
           ATTEMPTED=0
@@ -130,13 +127,20 @@ jobs:
             printf '%s' "$j" | jq '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued" or .status == "waiting")] | length'
           }
 
-          # 下一个 UTC 2 小时槽边界（= 北京 0/2/4/6/8/10/12/14/16/18/20/22 整点）后 1 分钟唤醒。
+          # 下一个目标槽（UTC 0/4/12/16）后 1 分钟唤醒；since_slot 为距已过最近槽秒数。
+          _slot_ts() {
+            local h d
+            for h in 0 4 12 16; do for d in today tomorrow; do date -u -d "$d $h:00" +%s; done; done
+          }
           seconds_to_slot() {
-            local now; now=$(date -u +%s)
-            echo $(( SLOT - now % SLOT + 60 ))
+            local now=$(date -u +%s) next=9999999999 t
+            for t in $(_slot_ts); do [ "$t" -ge "$now" ] && { next=$t; break; }; done
+            echo $(( next - now + 60 ))
           }
           since_slot() {
-            echo $(( $(date -u +%s) % SLOT ))
+            local now=$(date -u +%s) prev=0 t
+            for t in $(_slot_ts); do [ "$t" -le "$now" ] && prev=$t; done
+            echo $(( now - prev ))
           }
 
           data_age() {

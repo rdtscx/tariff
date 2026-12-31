@@ -14,6 +14,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
+import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WF = os.path.join(ROOT, ".github", "workflows")
@@ -44,14 +46,22 @@ def gate_run(path):
     return ""
 
 
-def simulate(run, force, age, since, dispatch_rc=0):
+def _recent_slot_ts(now0):
+    """最近一个已过的 UTC 目标槽（0/4/12/16）时间戳。"""
+    dt = datetime.datetime.fromtimestamp(now0, datetime.timezone.utc)
+    cand = [dt.replace(hour=h, minute=0, second=0, microsecond=0) for h in (0, 4, 12, 16)]
+    past = [c for c in cand if c.timestamp() <= now0]
+    return int(max(past).timestamp()) if past else int(cand[0].timestamp())
+
+
+def simulate(run, force, age, slot_off, dispatch_rc=0):
     """把 gate 脚本里的外部依赖替换成可控输入，真实执行 bash 并返回 skip 值。"""
     s = run.replace("${{ github.event.inputs.force }}", "true" if force else "false")
     s = s.replace("${{ secrets.TARIFF_CROSS_TOKEN }}", "stub-token")
     s = re.sub(r'          U=\$\(curl .*?\|\| true\)\n', '          U="fake"\n', s, flags=re.S)
     s = re.sub(r'^\s*AGE=99999\s*$', '          AGE=%d' % age, s, flags=re.M)
     s = re.sub(r'^\s*if \[ -n "\$U" \]; then AGE=.*$', '', s, flags=re.M)
-    s = re.sub(r'^\s*SINCE=.*$', '          SINCE=%d' % since, s, flags=re.M)
+    now = _recent_slot_ts(int(time.time())) + slot_off
     with tempfile.TemporaryDirectory() as td:
         out = os.path.join(td, "out")
         sh = os.path.join(td, "gate.sh")
@@ -61,7 +71,7 @@ def simulate(run, force, age, since, dispatch_rc=0):
         with open(os.path.join(td, "scripts", "heavy_dispatch.py"), "w", encoding="utf-8") as f:
             f.write("import sys\nsys.exit(%d)\n" % dispatch_rc)
         open(sh, "w", encoding="utf-8").write(s + "\n")
-        env = dict(os.environ, GITHUB_OUTPUT=out, GITHUB_REPOSITORY="rdtscx/tariff")
+        env = dict(os.environ, GITHUB_OUTPUT=out, GITHUB_REPOSITORY="rdtscx/tariff", NOW=str(now))
         p = subprocess.run(["bash", "-e", sh], cwd=td, env=env, capture_output=True, text=True)
         val = ""
         if os.path.exists(out):
@@ -79,9 +89,9 @@ def main():
         check(fn + " gate 脚本可抽取", bool(run))
         check(fn + " force 提前退出",
               'inputs.force }}" = "true"' in run and "exit 0" in run)
-        check(fn + " 首个窗口判定不再内联 force",
-              'if [ "$SINCE" -gt 5400 ]; then' in run)
-        check(fn + " 新鲜度阈值 2 小时", "[ \"$AGE\" -lt 7200 ]" in run)
+        check(fn + " 窗口判定按目标槽列表且不内联 force",
+              'for h in 0 4 12 16' in run and 'in_slot=1' in run)
+        check(fn + " 新鲜度阈值 9 小时", "[ \"$AGE\" -lt 32400 ]" in run)
         # 所有依赖 gate 的步骤都必须以 skip != '1' 为条件
         conds = re.findall(r"^\s*if: (.*steps\.gate\.outputs\.skip.*)$", txt, flags=re.M)
         check(fn + " 全部步骤统一依赖 gate 输出",

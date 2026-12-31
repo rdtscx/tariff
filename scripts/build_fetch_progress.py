@@ -37,7 +37,7 @@ SITES = [
     ("telecom", "电信", "telecom-build.yml", "dx/data/latest.json"),
     ("gb", "广电", "gb-build.yml", "gd/data/latest.json"),
 ]
-SLOT = 7200
+SLOT = 14400  # 4 小时节拍窗口
 MIN_INTERVAL = 60
 ACTIVE = ("in_progress", "queued", "waiting")
 REAL_POLICY = "real-data-only"

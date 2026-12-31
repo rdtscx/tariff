@@ -37,12 +37,12 @@ def details(name="A"):
 class TestRestorableTs(unittest.TestCase):
     def test_01_whole_round_missing_can_restore(self):
         have = {"2026-12-22 10:05:00"}
-        cand = ["2026-12-22 08:15:00", "2026-12-22 12:30:00"]
+        cand = ["2026-12-22 04:30:00", "2026-12-22 16:30:00"]
         self.assertEqual(restorable_ts(have, cand), cand)
 
     def test_02_same_round_shard_never_revives(self):
         have = {"2026-12-22 10:05:00"}
-        # 10:38 与 10:05 同属一个 2 小时轮次，属于收敛残留
+        # 10:38 与 10:05 同属一个 4 小时轮次，属于收敛残留
         cand = ["2026-12-22 10:38:01", "2026-12-22 11:59:59"]
         self.assertEqual(restorable_ts(have, cand), [])
         self.assertEqual(round_key("2026-12-22 10:38:01"),
@@ -51,9 +51,9 @@ class TestRestorableTs(unittest.TestCase):
     def test_03_multiple_candidates_in_one_round_keep_one(self):
         have = set()
         cand = ["2026-12-22 08:15:00", "2026-12-22 09:40:00",
-                "2026-12-22 10:05:00"]
+                "2026-12-22 13:05:00"]
         out = restorable_ts(have, cand)
-        self.assertEqual(out, ["2026-12-22 08:15:00", "2026-12-22 10:05:00"])
+        self.assertEqual(out, ["2026-12-22 08:15:00", "2026-12-22 13:05:00"])
         self.assertEqual(len({round_key(t) for t in out}), len(out))
 
     def test_04_unparsable_ts_ignored(self):
@@ -64,8 +64,8 @@ class TestRestorableTs(unittest.TestCase):
         # build_site 里传入的是 candidates={ts: 文件名}，按 key 迭代
         have = {"2026-12-22 10:05:00"}
         cand = {"2026-12-22 10:38:01": "2026-12-22-10-38-01.json",
-                "2026-12-22 08:15:00": "2026-12-22-08-15-00.json"}
-        self.assertEqual(restorable_ts(have, cand), ["2026-12-22 08:15:00"])
+                "2026-12-22 16:15:00": "2026-12-22-16-15-00.json"}
+        self.assertEqual(restorable_ts(have, cand), ["2026-12-22 16:15:00"])
 
 
 class TestRestoreFromShards(unittest.TestCase):
@@ -95,10 +95,10 @@ class TestRestoreFromShards(unittest.TestCase):
 
     def test_02_whole_round_still_recovered(self):
         history = [{"ts": "2026-12-22 10:05:00", "quanguo": {"added": 1}}]
-        self._shard("2026-12-22 08:15:00", "补回A", packed=True)
+        self._shard("2026-12-22 16:15:00", "补回A", packed=True)
         out = build_site._restore_history_from_shards(history, self.data)
         self.assertEqual(len(out), 2)
-        rec = [r for r in out if r["ts"] == "2026-12-22 08:15:00"][0]
+        rec = [r for r in out if r["ts"] == "2026-12-22 16:15:00"][0]
         self.assertTrue(rec.get("recovered"))
         self.assertEqual(rec["quanguo"]["added"], 1)
         self.assertEqual(len({round_key(r["ts"]) for r in out}), 2)
@@ -112,12 +112,12 @@ class TestRestoreFromShards(unittest.TestCase):
         history = [{"ts": "2026-12-22 10:05:00"}, {"ts": "2026-12-22 12:30:00"}]
         self._shard("2026-12-22 10:38:01", "残片A")
         self._shard("2026-12-22 13:10:00", "残片B")
-        self._shard("2026-12-22 08:15:00", "补回A")
+        self._shard("2026-12-22 04:15:00", "补回A")
         out = build_site._restore_history_from_shards(history, self.data)
         rounds = [round_key(r["ts"]) for r in out]
         self.assertEqual(len(rounds), len(set(rounds)))
         self.assertEqual(len(out), 3)
-        self.assertIn("2026-12-22 08:15:00", [r["ts"] for r in out])
+        self.assertIn("2026-12-22 04:15:00", [r["ts"] for r in out])
         self.assertNotIn("2026-12-22 10:38:01", [r["ts"] for r in out])
         self.assertNotIn("2026-12-22 13:10:00", [r["ts"] for r in out])
 

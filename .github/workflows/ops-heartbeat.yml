@@ -44,18 +44,26 @@ jobs:
       - name: 循环驱动三家抓取
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TH_TELECOM: "7200"
-          TH_GB: "7200"
-          TH_UNICOM: "7200"
+          TH_TELECOM: "32400"
+          TH_GB: "32400"
+          TH_UNICOM: "32400"
         run: |
           set -e
           DEADLINE=$(( $(date -u +%s) + 100 * 60 ))
           MIN_GAP=900
           LAST_DISPATCH=0
-          # 十二回节拍：北京 0/2/4/6/8/10/12/14/16/18/20/22 整点 = UTC 2 小时槽边界。
+          # 每日 4 回节拍：UTC 槽 0/4/12/16 = 北京 8/12/20/0 整点；槽不连续，不能用取模。
           # 非窗口内不派发任何子站抓取，5 分钟轮询只为窗口一到立即补触发。
-          SLOT=7200
           WINDOW=5400
+          _slot_ts() {
+            local h d
+            for h in 0 4 12 16; do for d in today tomorrow; do date -u -d "$d $h:00" +%s; done; done
+          }
+          since_slot() {
+            local now=$(date -u +%s) prev=0 t
+            for t in $(_slot_ts); do [ "$t" -le "$now" ] && prev=$t; done
+            echo $(( now - prev ))
+          }
 
           # 统一带重试的 API 调用；错误可见，不再静默吞掉
           api() {
@@ -159,10 +167,10 @@ jobs:
             # 四站本轮预计成功抓取时间（真实历史 14 天滚动累计平均）；内容不变不提交
             python3 scripts/build_fetch_eta.py --token "$GH_TOKEN" 2>&1 | tail -3 || true
 
-            SINCE=$(( $(date -u +%s) % SLOT ))
+            SINCE=$(since_slot)
             if [ "$SINCE" -gt "$WINDOW" ]; then
               SLEEP=$(( LEFT < 300 ? LEFT : 300 ))
-              echo "=== 非十二回节拍窗口（距整点 $((SINCE/60)) 分钟），睡眠 $((SLEEP/60)) 分钟 ==="
+              echo "=== 非每日 4 回节拍窗口（距整点 $((SINCE/60)) 分钟），睡眠 $((SLEEP/60)) 分钟 ==="
               sleep "$SLEEP"
               continue
             fi

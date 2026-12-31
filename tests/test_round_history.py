@@ -46,7 +46,7 @@ class TestRoundPure(unittest.TestCase):
         self.assertEqual(round_key("2026-12-22 02:01:31"), round_key("2026-12-22 03:59:59"))
         self.assertNotEqual(round_key("2026-12-22 03:59:59"), round_key("2026-12-22 04:00:00"))
         # 主站北京时间与子站 UTC 相差 8 小时，恰为轮次跨度整数倍，分组边界一致
-        self.assertEqual(round_key("2026-12-22 10:01:31") - round_key("2026-12-22 02:01:31"), 4)
+        self.assertEqual(round_key("2026-12-22 10:01:31") - round_key("2026-12-22 02:01:31"), 2)
         self.assertIsNone(round_key("bad"))
 
     def test_merge_block_dedup_names_and_provs(self):
@@ -171,9 +171,9 @@ class TestWorkerRoundLogic(unittest.TestCase):
         base = int(datetime.datetime(2026, 12, 22, 2, 0,
                                     tzinfo=datetime.timezone.utc).timestamp())
         a = {"created_at": "2026-12-22T02:35:11Z"}
-        self.assertEqual(w.artifact_round(a), base // 7200)
-        self.assertEqual(w.artifact_round({"created_at": "2026-12-22T03:59:59Z"}), base // 7200)
-        self.assertEqual(w.artifact_round({"created_at": "2026-12-22T04:00:01Z"}), base // 7200 + 1)
+        self.assertEqual(w.artifact_round(a), base // 14400)
+        self.assertEqual(w.artifact_round({"created_at": "2026-12-22T03:59:59Z"}), base // 14400)
+        self.assertEqual(w.artifact_round({"created_at": "2026-12-22T04:00:01Z"}), base // 14400 + 1)
         calls = []
 
         def fake(method, path, binary=False, repo=None):

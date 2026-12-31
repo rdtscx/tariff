@@ -33,8 +33,8 @@ rows = q.get("items") or []
 codes = {str(r[1]).strip() for r in rows if len(r) > 1}
 names = {str(r[0]).strip() for r in rows if r}
 items = led.get("items") or []
-check("台账含节拍 12 回", (led.get("cadence") or {}).get("cron") == "0 */2 * * *")
-check("台账北京小时集合", list((led.get("cadence") or {}).get("beijing_hours") or []) == list(range(0, 24, 2)))
+check("台账含节拍每日 4 回", (led.get("cadence") or {}).get("cron") == "0 0,4,12,16 * * *")
+check("台账北京小时集合", list((led.get("cadence") or {}).get("beijing_hours") or []) == [0, 8, 12, 20])
 check("台账有条目", len(items) > 0, len(items))
 check("索引 u/n 一致", q.get("n") == len(rows), (q.get("n"), len(rows)))
 check("索引行数不小于台账条数", len(rows) >= len(items))

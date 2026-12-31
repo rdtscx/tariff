@@ -67,7 +67,7 @@ class TestProvWorkflows(unittest.TestCase):
                 self.assertIn("workflow_dispatch", on, fn)
             else:
                 c = on["schedule"][0]["cron"]
-                self.assertEqual(c.split()[1:], ["*/2", "*", "*", "*"], fn)
+                self.assertEqual(c.split()[1:], ["*/4", "*", "*", "*"], fn)
                 minutes[fn] = int(c.split()[0])
                 self.assertLessEqual(minutes[fn], 32)
             # 唯一写入仓库的是 Province Commit Worker；分省任务只有 fetch job
@@ -86,9 +86,9 @@ class TestProvWorkflows(unittest.TestCase):
             for site, _op, _d in gen.SITES:
                 ms = [m for fn, m in minutes.items() if fn.startswith("prov-%s-" % site)]
                 self.assertEqual(len(ms), len(set(ms)), site)
-        # 十二回节拍窗口 token + 产物上传契约
+        # 每日 4 回节拍窗口 token + 产物上传契约
         for fn, text in EXPECTED.items():
-            for t in ("7200", "5400", "prov_art.tar.gz", "actions/upload-artifact@v4"):
+            for t in ("0 4 12 16", "5400", "prov_art.tar.gz", "actions/upload-artifact@v4"):
                 self.assertIn(t, text, (fn, t))
             self.assertNotIn("merge_prov_commit.py", text, fn)
             self.assertNotIn("actions/download-artifact@v4", text, fn)

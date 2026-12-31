@@ -33,7 +33,7 @@ AR = os.path.join(ROOT, ".github", "autorecover")
 PLAN = os.path.join(AR, "heavy-scopes.json")
 SOURCES = os.path.join(AR, "prov-sources.json")
 API = "https://api.github.com"
-ROUND_SECONDS = 7200
+ROUND_SECONDS = 14400  # 4 小时幂等桶：新节拍 UTC 0/4/12/16，最短间隔 4h
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
 
 

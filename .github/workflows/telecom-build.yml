@@ -1,11 +1,11 @@
 name: Telecom Fetch & Build
 # 中国电信资费抓取（全国 + 31 省），产物提交到 dx/data
 #
-# 定时：北京时间每日 0/2/4/6/8/10/12/14/16/18/20/22 十二回（UTC 每 2 小时整点，8 小时偏移整除 4 小时）。
+# 定时：北京时间每日 0:00 / 8:00 / 12:00 / 20:00 四回（UTC 槽 0/4/12/16，减 8 小时偏移）。
 # 四站各自独立 cron 同分钟启动、并行抓取；闸门只在节拍窗口内放行，一天严格 12 回。
 on:
   schedule:
-    - cron: "0 */2 * * *"
+    - cron: "0 0,4,12,16 * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -67,14 +67,22 @@ jobs:
           AGE=99999
           if [ -n "$U" ]; then AGE=$(( $(date -u +%s) - $(date -u -d "$U" +%s) )) || AGE=99999; fi
           echo "线上电信数据距今 $((AGE/60)) 分钟"
-          SINCE=$(( $(date -u +%s) % 7200 ))
-          echo "距最近十二回节拍（北京 0/2/4/6/8/10/12/14/16/18/20/22 整点）$((SINCE/60)) 分钟"
-          if [ "$SINCE" -gt 5400 ]; then
+          now=${NOW:-$(date -u +%s)}
+          in_slot=0
+          for h in 0 4 12 16; do
+            for d in today tomorrow; do
+              t=$(date -u -d "$d $h:00" +%s)
+              diff=$((now - t))
+              if [ "$diff" -ge 0 ] && [ "$diff" -le 5400 ]; then in_slot=1; fi
+            done
+          done
+          echo "节拍窗口（UTC 0/4/12/16）命中: $in_slot"
+          if [ "$in_slot" -ne 1 ]; then
             echo "skip=1" >> "$GITHUB_OUTPUT"
-            echo "非十二回节拍窗口，本轮跳过"
-          elif [ "$AGE" -lt 7200 ] && [ "${HD_FAIL:-0}" != "1" ]; then
+            echo "非每日 4 回节拍窗口，本轮跳过"
+          elif [ "$AGE" -lt 32400 ] && [ "${HD_FAIL:-0}" != "1" ]; then
             echo "skip=1" >> "$GITHUB_OUTPUT"
-            echo "数据仍新鲜（<3 小时），本轮跳过"
+            echo "数据仍新鲜（<9 小时），本轮跳过"
           fi
 
       - run: pip install pycryptodome

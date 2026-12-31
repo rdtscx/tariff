@@ -136,16 +136,24 @@ jobs:
             [ -n "$TS" ] && AGE=$(( $(date -u +%s) - TS ))
           fi
           echo "线上数据 updated=${UPDATED:-<不可读>}，距今 $((AGE/60)) 分钟"
-          # 90 分钟阈值 → 3 小时（十二回节拍间隔 2 小时）；且必须落在节拍窗口内，
-          # 否则看门狗每 15 分钟一次的检查会在非整点额外拉起抓取，破坏一天 12 回。
-          SINCE=$(( $(date -u +%s) % 7200 ))
-          echo "距最近十二回节拍（北京 0/2/4/6/8/10/12/14/16/18/20/22 整点）$((SINCE/60)) 分钟"
-          if [ "$SINCE" -gt 5400 ]; then
-            echo "非十二回节拍窗口，不补触发"
+          # 停更阈值取 9 小时（新节拍最长间隔 8 小时）；且必须落在节拍窗口内，
+          # 否则看门狗每 15 分钟一次的检查会在非整点额外拉起抓取，破坏一天 4 回。
+          now=$(date -u +%s)
+          in_slot=0
+          for h in 0 4 12 16; do
+            for d in today tomorrow; do
+              t=$(date -u -d "$d $h:00" +%s)
+              diff=$((now - t))
+              if [ "$diff" -ge 0 ] && [ "$diff" -le 5400 ]; then in_slot=1; fi
+            done
+          done
+          echo "节拍窗口（UTC 0/4/12/16）命中: $in_slot"
+          if [ "$in_slot" -ne 1 ]; then
+            echo "非每日 4 回节拍窗口，不补触发"
             exit 0
           fi
-          if [ "$AGE" -lt 7200 ]; then
-            echo "数据新鲜（<3 小时），无需补抓"
+          if [ "$AGE" -lt 32400 ]; then
+            echo "数据新鲜（<9 小时），无需补抓"
             exit 0
           fi
           ACTIVE=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/mobile-build.yml/runs?per_page=5" 2>/dev/null \
@@ -189,10 +197,18 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -uo pipefail
-          # 同主站：只在十二回节拍窗口内补触发，阈值 2 小时（节拍间隔 2 小时）。
-          SINCE=$(( $(date -u +%s) % 7200 ))
-          if [ "$SINCE" -gt 5400 ]; then
-            echo "非十二回节拍窗口，三家均不补触发"
+          # 同主站：只在每日 4 回节拍窗口内补触发。
+          now=$(date -u +%s)
+          in_slot=0
+          for h in 0 4 12 16; do
+            for d in today tomorrow; do
+              t=$(date -u -d "$d $h:00" +%s)
+              diff=$((now - t))
+              if [ "$diff" -ge 0 ] && [ "$diff" -le 5400 ]; then in_slot=1; fi
+            done
+          done
+          if [ "$in_slot" -ne 1 ]; then
+            echo "非每日 4 回节拍窗口，三家均不补触发"
             exit 0
           fi
           check() {
@@ -222,9 +238,9 @@ jobs:
             gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/${wf}.yml/dispatches" \
               -f ref=main || echo "::warning::[${dir}] 触发失败"
           }
-          check telecom-build dx 7200
-          check gb-build gd 7200
-          check unicom-build lt 7200
+          check telecom-build dx 32400
+          check gb-build gd 32400
+          check unicom-build lt 32400
           echo "三家检查完成"
 
       - name: 心跳保活
