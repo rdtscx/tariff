@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "last_run": "2026-12-31T07:47:45Z",
-  "last_run_epoch": 1798703265.5697196,
-  "last_deep": 1798702036.3255405,
-  "head": "361d1600810dfe1662150014b65ffd47dc901f61",
+  "last_run": "2026-12-31T08:50:34Z",
+  "last_run_epoch": 1798707034.8446062,
+  "last_deep": 1798707034.8446062,
+  "head": "c9446626269e0847bc44e622c03123ae8d2fac8d",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
     "rebuild_pages:pages": 1798687544.9536228,
@@ -12,7 +12,7 @@
     "repair:gd/data/history.json": 1798634430.642984,
     "repair:data/latest.json": 1798634430.642984,
     "dispatch:build-watchdog.yml": 1798702036.3255405,
-    "repair:data/updates/manifest.json": 1798703265.5697196,
+    "repair:data/updates/manifest.json": 1798707034.8446062,
     "repair:dx/index.html": 1798678145.9303124
   },
   "actions": [
@@ -23,7 +23,7 @@
       "level": "critical",
       "why": "size 由 295442 骤降至 20682（相对已知良好基线）",
       "ok": true,
-      "detail": "已还原（commit 187e92782d）"
+      "detail": "已还原（commit 421c828f3f）"
     },
     {
       "key": "repair:commit",
@@ -32,7 +32,7 @@
       "level": "critical",
       "why": "",
       "ok": true,
-      "detail": "commit 187e92782d"
+      "detail": "commit 421c828f3f"
     }
   ],
   "unresolved": [],
