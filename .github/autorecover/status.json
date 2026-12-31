@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "last_run": "2026-12-31T21:53:44Z",
-  "last_run_epoch": 1798754024.925338,
+  "last_run": "2026-12-31T21:55:54Z",
+  "last_run_epoch": 1798754154.682436,
   "last_deep": 1798752046.6156723,
-  "head": "ec452a0b94df86defc06359b5fa25d72dacf1b2d",
+  "head": "1a367fb55b9b553c5ddcbd2dcad3dcecc8de8a2e",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
     "rebuild_pages:pages": 1798753341.241056,
@@ -11,29 +11,8 @@
     "repair:data/updates/manifest.json": 1798754024.925338,
     "repair:dx/index.html": 1798678145.9303124
   },
-  "actions": [
-    {
-      "key": "repair:data/updates/manifest.json",
-      "kind": "repair",
-      "target": "data/updates/manifest.json",
-      "level": "critical",
-      "why": "size 由 295442 骤降至 21642（相对已知良好基线）",
-      "ok": true,
-      "detail": "已还原（commit 8965b40132）"
-    },
-    {
-      "key": "repair:commit",
-      "kind": "repair_commit",
-      "target": "1",
-      "level": "critical",
-      "why": "",
-      "ok": true,
-      "detail": "commit 8965b40132"
-    }
-  ],
+  "actions": [],
   "unresolved": [],
   "errors": [],
-  "files_bad": {
-    "data/updates/manifest.json": "size 由 295442 骤降至 21642（相对已知良好基线）"
-  }
+  "files_bad": {}
 }
