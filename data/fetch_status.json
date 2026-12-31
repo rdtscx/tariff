@@ -3,14 +3,14 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-31 09:35:02",
-   "utc": 1798680902,
-   "show": "2026-12-31 09:35:02",
-   "done_hms": "09:35:02",
+   "fetch": "2026-12-31 10:49:25",
+   "utc": 1798685365,
+   "show": "2026-12-31 10:49:25",
+   "done_hms": "10:49:25",
    "today": "2026-12-31",
    "today_rounds": 4,
    "scope": "today",
-   "changed": true,
+   "changed": false,
    "add": 202,
    "del": 5425,
    "mod": 8021,
@@ -86,9 +86,7 @@
   }
  ],
  "hist_pending": true,
- "hist_pending_count": 56,
- "henan_verify": true,
- "henan_sites": [
-  "mobile"
- ]
+ "hist_pending_count": 105,
+ "henan_verify": false,
+ "henan_sites": []
 }
