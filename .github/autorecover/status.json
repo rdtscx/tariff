@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "last_run": "2026-12-31T00:59:33Z",
-  "last_run_epoch": 1798678773.2995698,
+  "last_run": "2026-12-31T01:01:53Z",
+  "last_run_epoch": 1798678913.4177175,
   "last_deep": 1798677696.9588113,
-  "head": "0fe27c8d12adf75d7fc58c3a5796e1af05ae3817",
+  "head": "",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
     "rebuild_pages:pages": 1798664402.4124734,
@@ -19,8 +19,90 @@
     "repair:data/updates/manifest.json": 1798677696.9588113,
     "repair:dx/index.html": 1798678145.9303124
   },
-  "actions": [],
-  "unresolved": [],
-  "errors": [],
-  "files_bad": {}
+  "actions": [
+    {
+      "key": "repair:data/new_online.json",
+      "kind": "repair",
+      "target": "data/new_online.json",
+      "level": "critical",
+      "why": "读取异常",
+      "ok": false,
+      "detail": "还原提交失败"
+    },
+    {
+      "key": "repair:.github/workflows/auto-recover.yml",
+      "kind": "repair",
+      "target": ".github/workflows/auto-recover.yml",
+      "level": "critical",
+      "why": "工作流定义缺失",
+      "ok": false,
+      "detail": "还原提交失败"
+    },
+    {
+      "key": "repair:.github/workflows/build-watchdog.yml",
+      "kind": "repair",
+      "target": ".github/workflows/build-watchdog.yml",
+      "level": "critical",
+      "why": "工作流定义缺失",
+      "ok": false,
+      "detail": "还原提交失败"
+    },
+    {
+      "key": "repair:.github/workflows/prov-commit-worker.yml",
+      "kind": "repair",
+      "target": ".github/workflows/prov-commit-worker.yml",
+      "level": "critical",
+      "why": "工作流定义缺失",
+      "ok": false,
+      "detail": "还原提交失败"
+    },
+    {
+      "key": "repair:.github/workflows/mobile-build.yml",
+      "kind": "repair",
+      "target": ".github/workflows/mobile-build.yml",
+      "level": "critical",
+      "why": "工作流定义缺失",
+      "ok": false,
+      "detail": "还原提交失败"
+    },
+    {
+      "key": "repair:.github/workflows/unicom-build.yml",
+      "kind": "repair",
+      "target": ".github/workflows/unicom-build.yml",
+      "level": "critical",
+      "why": "工作流定义缺失",
+      "ok": false,
+      "detail": "还原提交失败"
+    },
+    {
+      "key": "repair:commit",
+      "kind": "repair_commit",
+      "target": "6",
+      "level": "critical",
+      "why": "",
+      "ok": false,
+      "detail": "还原提交失败: HTTP Error 403: Forbidden"
+    }
+  ],
+  "unresolved": [
+    "核心工作流缺失且无可恢复基线: telecom-build.yml",
+    "核心工作流缺失且无可恢复基线: gb-build.yml",
+    "核心工作流缺失且无可恢复基线: fetch-status.yml",
+    "核心工作流缺失且无可恢复基线: history-pack-sync.yml",
+    "核心工作流缺失且无可恢复基线: prov-pack-sync.yml",
+    "核心工作流缺失且无可恢复基线: bundle-sync.yml",
+    "核心工作流缺失且无可恢复基线: mobile-heartbeat.yml",
+    "核心工作流缺失且无可恢复基线: ops-heartbeat.yml",
+    "核心工作流缺失且无可恢复基线: hist-full-watchdog.yml",
+    "核心工作流缺失且无可恢复基线: parallel-mirror-sync.yml"
+  ],
+  "errors": [
+    "HEAD: HTTP Error 403: Forbidden",
+    "file:data/new_online.json: HTTP Error 403: Forbidden",
+    "workflows: HTTP Error 403: Forbidden",
+    "runs: HTTP Error 403: Forbidden"
+  ],
+  "files_bad": {
+    "data/new_online.json": "读取异常"
+  }
 }
