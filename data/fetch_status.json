@@ -3,22 +3,22 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2026-12-31 21:42:07",
-   "utc": 1798724527,
-   "show": "2026-12-31 21:42:07",
-   "done_hms": "21:42:07",
+   "fetch": "2026-12-31 23:36:59",
+   "utc": 1798731419,
+   "show": "2026-12-31 23:36:59",
+   "done_hms": "23:36:59",
    "today": "2026-12-31",
-   "today_rounds": 10,
+   "today_rounds": 11,
    "scope": "today",
-   "changed": true,
+   "changed": false,
    "add": 272,
    "del": 5457,
-   "mod": 9412,
-   "rst": 609,
+   "mod": 9414,
+   "rst": 610,
    "samples": [
-    "四川：惠民大礼包A版",
-    "四川：100G云磁盘月包A",
-    "全网(全国)：智臻会员399档（A版）"
+    "重庆：2023政企AI豆超级版（专属8）419降12000档（36期）",
+    "江苏：10元/月享300M宽带电视优惠",
+    "黑龙江：和包支付"
    ]
   },
   {
@@ -66,10 +66,10 @@
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "2026-12-31 13:42:52",
-   "utc": 1798724572,
-   "show": "2026-12-31 21:42:52",
-   "done_hms": "21:42:52",
+   "fetch": "2026-12-31 15:37:12",
+   "utc": 1798731432,
+   "show": "2026-12-31 23:37:12",
+   "done_hms": "23:37:12",
    "today": "2026-12-31",
    "today_rounds": 6,
    "scope": "today",
@@ -85,8 +85,8 @@
    ]
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 13,
+ "hist_pending": false,
+ "hist_pending_count": 0,
  "henan_verify": true,
  "henan_sites": [
   "mobile"
