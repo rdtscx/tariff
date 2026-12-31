@@ -3,13 +3,23 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "",
+   "fetch": "2026-12-31 07:32:12",
+   "utc": 1798673532,
+   "show": "2026-12-31 07:32:12",
+   "done_hms": "07:32:12",
+   "today": "2026-12-31",
+   "today_rounds": 3,
+   "scope": "today",
    "changed": false,
-   "add": 0,
-   "del": 0,
-   "mod": 0,
-   "rst": 0,
-   "samples": []
+   "add": 46,
+   "del": 220,
+   "mod": 7930,
+   "rst": 25,
+   "samples": [
+    "辽宁：2024年惠阜新（会员类）权益活动",
+    "云南：【宽带侧】2024年金牛客户宽带+全家WiFi包年续约活动（260元/年）",
+    "宁夏：线上渠道回馈活动3元话费"
+   ]
   },
   {
    "key": "unicom",
@@ -35,28 +45,48 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "",
-   "changed": false,
+   "fetch": "2026-12-30 23:32:32",
+   "utc": 1798673552,
+   "show": "2026-12-31 07:32:32",
+   "done_hms": "07:32:32",
+   "today": "2026-12-31",
+   "today_rounds": 4,
+   "scope": "today",
+   "changed": true,
    "add": 0,
-   "del": 0,
+   "del": 36,
    "mod": 0,
    "rst": 0,
-   "samples": []
+   "samples": [
+    "宁夏：校园26年20元包",
+    "甘肃：201906天翼畅享 129元42%话补24个月-促销",
+    "广西：10GB流量体验包"
+   ]
   },
   {
    "key": "gb",
    "name": "中国广电",
-   "fetch": "",
-   "changed": false,
+   "fetch": "2026-12-30 23:32:37",
+   "utc": 1798673557,
+   "show": "2026-12-31 07:32:37",
+   "done_hms": "07:32:37",
+   "today": "2026-12-31",
+   "today_rounds": 4,
+   "scope": "today",
+   "changed": true,
    "add": 0,
    "del": 0,
-   "mod": 0,
+   "mod": 104,
    "rst": 0,
-   "samples": []
+   "samples": [
+    "甘肃：广电畅游卡",
+    "广东：2026-JM光改宽带升级费",
+    "甘肃：甘肃广电畅游卡"
+   ]
   }
  ],
  "hist_pending": true,
- "hist_pending_count": 102,
+ "hist_pending_count": 113,
  "henan_verify": false,
  "henan_sites": []
 }
