@@ -7,19 +7,15 @@
    "utc": 1798731419,
    "show": "2026-12-31 23:36:59",
    "done_hms": "23:36:59",
-   "today": "2026-12-31",
-   "today_rounds": 11,
+   "today": "2027-01-01",
+   "today_rounds": 0,
    "scope": "today",
    "changed": false,
-   "add": 272,
-   "del": 4743,
-   "mod": 9414,
-   "rst": 610,
-   "samples": [
-    "重庆：2023政企AI豆超级版（专属8）419降12000档（36期）",
-    "江苏：10元/月享300M宽带电视优惠",
-    "黑龙江：和包支付"
-   ]
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "unicom",
@@ -28,19 +24,15 @@
    "utc": 1798724543,
    "show": "2026-12-31 21:42:23",
    "done_hms": "21:42:23",
-   "today": "2026-12-31",
-   "today_rounds": 7,
+   "today": "2027-01-01",
+   "today_rounds": 0,
    "scope": "today",
    "changed": true,
-   "add": 66,
-   "del": 55,
-   "mod": 1978,
-   "rst": 66,
-   "samples": [
-    "全网(全国)：5G宽视界”月月乐享双会员 畅享爱奇艺热播好剧“",
-    "福建：存100送100（分10个月）激活包（福建）",
-    "福建：清新福建-八闽畅游5G短期15天卡(福建)"
-   ]
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "telecom",
@@ -49,19 +41,15 @@
    "utc": 1798724563,
    "show": "2026-12-31 21:42:43",
    "done_hms": "21:42:43",
-   "today": "2026-12-31",
-   "today_rounds": 9,
+   "today": "2027-01-01",
+   "today_rounds": 0,
    "scope": "today",
    "changed": true,
-   "add": 6,
-   "del": 57,
-   "mod": 4873,
-   "rst": 324,
-   "samples": [
-    "广西：天翼宽带(有线)包月资费(300M)50元/月(AI视联网专用)",
-    "广西：基础功能服务0元月套餐",
-    "海南：加装手机月基本费包"
-   ]
+   "add": 0,
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   },
   {
    "key": "gb",
@@ -70,23 +58,19 @@
    "utc": 1798731432,
    "show": "2026-12-31 23:37:12",
    "done_hms": "23:37:12",
-   "today": "2026-12-31",
-   "today_rounds": 6,
+   "today": "2027-01-01",
+   "today_rounds": 0,
    "scope": "today",
    "changed": false,
    "add": 0,
-   "del": 7,
-   "mod": 560,
-   "rst": 1,
-   "samples": [
-    "辽宁：大连-DAT-天途100M宽带（三年）",
-    "全网(全国)：国内语音月包20元",
-    "吉林：全省吉光宽带V1"
-   ]
+   "del": 0,
+   "mod": 0,
+   "rst": 0,
+   "samples": []
   }
  ],
- "hist_pending": false,
- "hist_pending_count": 0,
+ "hist_pending": true,
+ "hist_pending_count": 19,
  "henan_verify": true,
  "henan_sites": [
   "mobile"
