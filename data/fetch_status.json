@@ -24,10 +24,10 @@
   {
    "key": "unicom",
    "name": "中国联通",
-   "fetch": "2027-01-01 05:43:44",
-   "utc": 1798782224,
-   "show": "2027-01-01 13:43:44",
-   "done_hms": "13:43:44",
+   "fetch": "2027-01-01 05:50:12",
+   "utc": 1798782612,
+   "show": "2027-01-01 13:50:12",
+   "done_hms": "13:50:12",
    "today": "2027-01-01",
    "today_rounds": 3,
    "scope": "today",
@@ -81,8 +81,8 @@
    "samples": []
   }
  ],
- "hist_pending": false,
- "hist_pending_count": 0,
+ "hist_pending": true,
+ "hist_pending_count": 2,
  "henan_verify": true,
  "henan_sites": [
   "mobile"
