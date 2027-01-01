@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2027-01-01T14:10:02Z",
+  "updated": "2027-01-01T14:12:58Z",
   "files": {
     "lt/index.html": {
       "sha": "4e413575769215a546983af07306b2f8c43099be",
@@ -174,7 +174,7 @@
       "commit": "88adcef96da2341c1800f97a47aa77762f637a7d"
     },
     "gd/data/latest.json": {
-      "sha": "08147fe134b8fc401dfe2e030e7ae07cedefd7f8",
+      "sha": "1353ff2e2520653ab6d076bac3b6ff21ea6f9c0f",
       "size": 6150,
       "metrics": {
         "size": 6150,
@@ -182,8 +182,8 @@
         "prov_total": 1906.0,
         "quanguo_total": 143.0
       },
-      "at": "2027-01-01T13:45:56Z",
-      "commit": "7c7ed55d762b85ebdb3aaa111cea1ade46ee8fdf"
+      "at": "2027-01-01T14:12:58Z",
+      "commit": "467e491564b189335e0400a651fa65f0b871e9a2"
     },
     "data/new_online.json": {
       "sha": "a6dd40f50a2ea0d5b8ff8494dd511f628b8cdd3f",
@@ -218,14 +218,14 @@
       "commit": "88adcef96da2341c1800f97a47aa77762f637a7d"
     },
     "data/updates/manifest.json": {
-      "sha": "3ac8e4c8d00c0ba7391a7c2462d393def9c746bf",
-      "size": 20848,
+      "sha": "cdea81c2c881e998d0fdd0a5e97dfafba78e9705",
+      "size": 20885,
       "metrics": {
-        "size": 20848,
+        "size": 20885,
         "packages": 4
       },
-      "at": "2027-01-01T13:50:51Z",
-      "commit": "47bf7f5fdfcc8e7356e2f2567193433b2c17b03b"
+      "at": "2027-01-01T14:12:58Z",
+      "commit": "467e491564b189335e0400a651fa65f0b871e9a2"
     },
     "framework.json": {
       "sha": "4ba1e4dd0a6f81ad7e1f40bafe26f57911e09251",
@@ -255,5 +255,5 @@
       "commit": "8572bc3ce5f8d7ba6f485abb8a9496e2bea93380"
     }
   },
-  "head": "8572bc3ce5f8d7ba6f485abb8a9496e2bea93380"
+  "head": "467e491564b189335e0400a651fa65f0b871e9a2"
 }
