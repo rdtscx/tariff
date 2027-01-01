@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "last_run": "2027-01-01T09:30:13Z",
-  "last_run_epoch": 1798795813.5344296,
+  "last_run": "2027-01-01T09:35:45Z",
+  "last_run_epoch": 1798796145.5590966,
   "last_deep": 1798795813.5344296,
-  "head": "57ecee1219b8f15b716b37385a968ec5733fbfef",
+  "head": "c1276c7e2b40bca10d0740fe0c899cbd1d3df070",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
     "rebuild_pages:pages": 1798769740.36197,
     "dispatch:build-watchdog.yml": 1798795813.5344296,
-    "repair:data/updates/manifest.json": 1798783584.8426635,
+    "repair:data/updates/manifest.json": 1798796145.5590966,
     "repair:data/history.json": 1798780725.410451,
     "repair:data/new_online.json": 1798780725.410451,
     "repair:data/qindex.json": 1798780725.410451,
@@ -18,25 +18,27 @@
   },
   "actions": [
     {
-      "key": "dispatch:hist-full-watchdog.yml",
-      "kind": "dispatch",
-      "target": "hist-full-watchdog.yml",
-      "level": "warn",
-      "why": "派生产物落后",
+      "key": "repair:data/updates/manifest.json",
+      "kind": "repair",
+      "target": "data/updates/manifest.json",
+      "level": "critical",
+      "why": "size 由 295442 骤降至 20737（相对已知良好基线）",
       "ok": true,
-      "detail": "已派发"
+      "detail": "已还原（commit f2ce9b76e2）"
     },
     {
-      "key": "dispatch:build-watchdog.yml",
-      "kind": "dispatch",
-      "target": "build-watchdog.yml",
-      "level": "warn",
-      "why": "看门狗长时间无运行",
+      "key": "repair:commit",
+      "kind": "repair_commit",
+      "target": "1",
+      "level": "critical",
+      "why": "",
       "ok": true,
-      "detail": "已派发"
+      "detail": "commit f2ce9b76e2"
     }
   ],
   "unresolved": [],
   "errors": [],
-  "files_bad": {}
+  "files_bad": {
+    "data/updates/manifest.json": "size 由 295442 骤降至 20737（相对已知良好基线）"
+  }
 }
