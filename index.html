@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-fw-hash="27f52a6c" data-bundle-hash="92cbe5cb" data-theme="light" data-op="mobile">
+<html lang="zh-CN" data-fw-hash="515a3332" data-bundle-hash="92cbe5cb" data-theme="light" data-op="mobile">
 <head>
 <script src="url-lock.js"></script>
 <script>
@@ -1775,7 +1775,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
             <li><b>更新方式：</b>自动定时抓取比对，有变化即刷新本页</li>
             <li><b>数据口径：</b>以官网「适用地区」「适用范围」字段为准</li>
             <li><b>免责声明：</b>办理业务请以营业厅 / 官方客服信息为准</li>
-            <li><b>版本号：</b><span id="fwHash">27f52a6c</span></li>
+            <li><b>版本号：</b><span id="fwHash">515a3332</span></li>
           </ul>
         </div>
       </div>
@@ -3880,7 +3880,9 @@ function hotCall(id, a, b){
   return f ? f(a, b) : null;
 }
 function recHtml(o, first){
-  var h = o.h, hi = o.hi, cs = histCs(h), op = HIST_OPEN[hi] !== false;  /* 默认展开 */
+  var h = o.h, hi = o.hi, cs = histCs(h);
+  /* 默认仅最新一条展开，其余折叠；用户手动展开过的条目保留展开状态 */
+  var op = first ? true : (HIST_OPEN[hi] === true);
   var bd = op ? (">" + histFill(hi, true)) : ' data-lazy="1" style="display:none">';
   return '<div class="ti' + (op ? " open" : "") + '" data-hi="' + hi + '" data-ts="' + esc(h.ts) + '" data-sig="' + hotCall("histSig", h) + '">' +
     '<div class="ti-hd" data-tog="rec" data-hi="' + hi + '">' +
@@ -3915,8 +3917,8 @@ function historyChunks(){
   if(!HIST_INIT){
     HIST_INIT = true; HIST_ALL = false;
     HIST_OPEN = {}; HIST_POPEN = {};
-    /* 按用户要求：变化历史默认全部展开，不再只展开最新一条 */
-    for(var q0 = 0; q0 < list.length; q0++){ HIST_OPEN[list[q0].hi] = true; }
+    /* 按用户要求：变化历史默认仅最新一条展开，其余条目折叠 */
+    for(var q0 = 0; q0 < list.length; q0++){ HIST_OPEN[list[q0].hi] = (q0 === 0); }
   }
   /* 变化历史不折叠：全部记录一次渲染，不设「加载更早」按钮。
      原先按 HIST_SHOW 截断，数据在首屏后再补齐时会退化成只剩十几条。 */
@@ -3942,7 +3944,7 @@ function histReindex(){
     nodes[i].setAttribute("data-hi", hi);
     var inner = nodes[i].querySelectorAll("[data-hi]");
     for(var j = 0; j < inner.length; j++){ inner[j].setAttribute("data-hi", hi); }
-    HIST_OPEN[hi] = true;   /* 默认全部展开，与新索引对齐 */
+    HIST_OPEN[hi] = nodes[i].classList.contains("open");   /* 按 DOM 实际展开状态回填，未展开条目不强制展开 */
   }
 }
 function histPatchApply(entries){
