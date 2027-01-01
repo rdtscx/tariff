@@ -43,14 +43,14 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2027-01-01 17:48:39",
-   "utc": 1798825719,
-   "show": "2027-01-02 01:48:39",
-   "done_hms": "01:48:39",
+   "fetch": "2027-01-01 19:41:53",
+   "utc": 1798832513,
+   "show": "2027-01-02 03:41:53",
+   "done_hms": "03:41:53",
    "today": "2027-01-02",
    "today_rounds": 1,
    "scope": "today",
-   "changed": true,
+   "changed": false,
    "add": 0,
    "del": 30,
    "mod": 64,
@@ -79,8 +79,8 @@
    "samples": []
   }
  ],
- "hist_pending": true,
- "hist_pending_count": 9,
+ "hist_pending": false,
+ "hist_pending_count": 0,
  "henan_verify": true,
  "henan_sites": [
   "mobile"
