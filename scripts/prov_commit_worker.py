@@ -42,7 +42,7 @@ API = "https://api.github.com"
 NAME_RE = re.compile(r"^prov-(mobile|unicom|telecom|gb)-([a-z]+)$")
 PROV_RUN_RE = re.compile(r"^\.github/workflows/prov-(mobile|unicom|telecom|gb)-[a-z]+\.yml$")
 ROUND_SECONDS = 14400  # 4 小时幂等桶（新节拍 UTC 0/4/12/16）
-# 90 分钟节拍窗口 + 10 分钟缓冲；超过即保底汇总，跳过仍未成功的省份
+# 100 分钟保底汇总超时（短于 150 分钟节拍窗口，确保汇总后仍在补发窗口内）；超过即保底汇总，跳过仍未成功的省份
 ROUND_TIMEOUT = 100 * 60
 ACTIVE = ("queued", "in_progress", "waiting", "requested", "pending")
 

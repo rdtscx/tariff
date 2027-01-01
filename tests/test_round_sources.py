@@ -166,7 +166,7 @@ class TestSiteRoundDispatch(unittest.TestCase):
         self.assertEqual(posts[0][3]["inputs"]["force"], "true")
 
     def test_03_outside_window_does_not_dispatch(self):
-        with mock.patch.object(self.srd.time, "time", return_value=self._now(5500)):
+        with mock.patch.object(self.srd.time, "time", return_value=self._now(9500)):
             self.srd.main()
         self.assertEqual([c for c in self.calls if c[0] == "POST"], [])
 

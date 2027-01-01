@@ -45,7 +45,7 @@ STATUS = ".github/autorecover/status.json"
 UA = "tariff-auto-recover"
 
 SLOT_HOURS = (0, 4, 12, 16)  # 每日 4 回节拍：UTC 槽 = 北京 8/12/20/0 整点
-WINDOW = 5400               # 节拍窗口 90 分钟
+WINDOW = 9000               # 节拍窗口 150 分钟（覆盖 Actions schedule 高延迟，短于 4h 幂等桶）
 
 
 def _slot_since(now):

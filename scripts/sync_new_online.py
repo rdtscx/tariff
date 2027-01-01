@@ -56,7 +56,7 @@ PEER_BASES = [
     "https://hnvip.pages.dev/",
 ]
 CADENCE = {"cron": "0 0,4,12,16 * * *", "beijing_hours": [0, 8, 12, 20],
-           "slot_seconds": 14400, "window_seconds": 5400}
+           "slot_seconds": 14400, "window_seconds": 9000}
 POLICY = {
     "keep_user_optimization": "快照仍为跨轮累积并集 + 下架围栏 + 分类补齐 + 小段并行，不改用对标站覆盖快照",
     "no_fake_added": "只补搜索可达性，不改变化历史 added/removed/modified 与趋势图「今天上架」口径",

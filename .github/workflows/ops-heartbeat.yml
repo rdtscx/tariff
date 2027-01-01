@@ -54,7 +54,7 @@ jobs:
           LAST_DISPATCH=0
           # 每日 4 回节拍：UTC 槽 0/4/12/16 = 北京 8/12/20/0 整点；槽不连续，不能用取模。
           # 非窗口内不派发任何子站抓取，5 分钟轮询只为窗口一到立即补触发。
-          WINDOW=5400
+          WINDOW=9000
           _slot_ts() {
             local h d
             for h in 0 4 12 16; do for d in today tomorrow; do date -u -d "$d $h:00" +%s; done; done

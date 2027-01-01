@@ -73,7 +73,7 @@ def wf_name(site, scope):
 HEAD = '''name: 分省抓取 · {op} {cname}（{scope}）
 # 分散抓取：本板块一个独立定时任务，沿用现有 {op} 抓取管线，只抓 {scope}。
 # 每日 4 回节拍：UTC 槽 0/4/12/16 = 北京 8/12/20/0 整点，第 {minute} 分钟启动，
-# 落在 90 分钟节拍窗口内；129 个任务错峰启动，单板块抓取互不等待。
+# 落在 150 分钟节拍窗口内；129 个任务错峰启动，单板块抓取互不等待。
 # 本任务只上传产物 artifact，写入仓库由 Province Commit Worker 串行完成。
 on:
   schedule:
@@ -120,14 +120,14 @@ jobs:
             for d in today tomorrow; do
               t=$(date -u -d "$d $h:00" +%s)
               diff=$((now - t))
-              if [ "$diff" -ge 0 ] && [ "$diff" -le 5400 ]; then in_slot=1; fi
+              if [ "$diff" -ge 0 ] && [ "$diff" -le 9000 ]; then in_slot=1; fi
             done
           done
           if [ "$in_slot" -ne 1 ]; then
             echo "skip=1" >> "$GITHUB_OUTPUT"
             echo "非每日 4 回节拍窗口，本轮跳过"
           else
-            echo "节拍校验通过：落在 UTC 0/4/12/16（北京 8/12/20/0）整点后 90 分钟窗口内"
+            echo "节拍校验通过：落在 UTC 0/4/12/16（北京 8/12/20/0）整点后 150 分钟窗口内"
           fi
 
       - name: 记录抓取开始时间

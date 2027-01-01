@@ -56,7 +56,7 @@ jobs:
           DEADLINE=$(( $(date -u +%s) + 100 * 60 ))
           # 每日 4 回节拍：UTC 槽 0/4/12/16 = 北京 8/12/20/0 整点；槽不连续，不能用取模。
           # 心跳睡到下一个槽点后 1 分钟检查，cron 轮次没来才补派，保证一天严格 4 回。
-          WINDOW=5400
+          WINDOW=9000
           MIN_GAP=1200
           ATTEMPTED=0
 
@@ -165,7 +165,7 @@ jobs:
             ATTEMPTED=1
             SINCE=$(since_slot)
             if [ "$SINCE" -gt "$WINDOW" ]; then
-              echo "距最近节拍 $((SINCE/60)) 分钟，已出 90 分钟窗口，本轮不派发"
+              echo "距最近节拍 $((SINCE/60)) 分钟，已出 150 分钟窗口，本轮不派发"
               continue
             fi
             ACTIVE=$(count_active)

@@ -4,7 +4,7 @@
 
 背景：四站抓取统一为每日 4 回，北京时间 0/8/12/20 整点执行。GitHub Actions
 cron 用 UTC（+8 偏移），UTC 槽 0/4/12/16 = 北京 8/12/20/0；槽不连续，闸门按
-目标槽列表判定（非取模），窗口 90 分钟，新鲜度/停更阈值 9 小时。
+目标槽列表判定（非取模），窗口 150 分钟，新鲜度/停更阈值 9 小时。
 
 用法:
   python3 scripts/check_schedule.py            # 打印归类清单 + 校验结果
@@ -129,7 +129,7 @@ def main():
             errors.append("%s UTC 小时 %s 换算北京为 %s，与 %s 不符"
                           % (f, sorted(hours), bj, list(BEIJING_SLOTS)))
         src = open(p, encoding="utf-8").read()
-        for token, why in (("0 4 12 16", "目标槽 UTC 列表"), ("5400", "90 分钟节拍窗口"),
+        for token, why in (("0 4 12 16", "目标槽 UTC 列表"), ("9000", "150 分钟节拍窗口"),
                            ("32400", "9 小时新鲜度/停更阈值")):
             if token not in src:
                 errors.append("%s 缺 %s（%s）" % (f, token, why))
@@ -156,7 +156,7 @@ def main():
                 continue
             prov_minutes.append(int(cs[0].split()[0]))
         src = open(p, encoding="utf-8").read()
-        for token, why in (("0 4 12 16", "目标槽 UTC 列表"), ("5400", "90 分钟节拍窗口"),
+        for token, why in (("0 4 12 16", "目标槽 UTC 列表"), ("9000", "150 分钟节拍窗口"),
                            ("prov_art.tar.gz", "本板块产物打包"),
                            ("actions/upload-artifact@v4", "产物上传")):
             if token not in src:
@@ -349,7 +349,7 @@ def main():
     print("\n[每日 4 回节拍换算]")
     print("  UTC 0/4/12/16 → 北京 8/12/20/0 = 要求集合 0/8/12/20")
     print("  北京时间每日 0/8/12/20 整点，一天 4 回")
-    print("  闸门按目标槽列表判定（槽不连续，非取模），窗口 90 分钟，阈值 9 小时")
+    print("  闸门按目标槽列表判定（槽不连续，非取模），窗口 150 分钟，阈值 9 小时")
 
     if errors:
         print("\n发现 %d 处不一致：" % len(errors))

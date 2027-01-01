@@ -87,7 +87,7 @@ jobs:
           set -e
           date -u +%s > /tmp/scrape_start
           # 每日 4 回节拍闸门：UTC 槽 0/4/12/16 = 北京 8/12/20/0 整点。
-          # 落在某槽后 90 分钟（平台延迟窗口）内才执行；超时派发一律跳过，
+          # 落在某槽后 150 分钟（平台延迟窗口）内才执行；超时派发一律跳过，
           # 保证一天严格 4 回；跳过时保留 scrape_start 使产物门禁判 NEW=0。
           now=${NOW:-$(date -u +%s)}
           in_slot=0
@@ -95,7 +95,7 @@ jobs:
             for d in today tomorrow; do
               t=$(date -u -d "$d $h:00" +%s)
               diff=$((now - t))
-              if [ "$diff" -ge 0 ] && [ "$diff" -le 5400 ]; then in_slot=1; fi
+              if [ "$diff" -ge 0 ] && [ "$diff" -le 9000 ]; then in_slot=1; fi
             done
           done
           if [ "${{ github.event.inputs.force }}" = "true" ]; then
@@ -104,7 +104,7 @@ jobs:
             echo "非每日 4 回节拍窗口，本轮跳过抓取"
             exit 0
           else
-            echo "=== 节拍校验通过：落在 UTC 0/4/12/16（北京 8/12/20/0）整点后 90 分钟窗口内 ==="
+            echo "=== 节拍校验通过：落在 UTC 0/4/12/16（北京 8/12/20/0）整点后 150 分钟窗口内 ==="
           fi
           # ── V33 跨仓分省链路整点总编排（替代旧主仓 PROV_OK 判定）──
           # 分省任务全部在四个加速仓执行，主仓近 100 次运行里已无 prov-* 记录；
@@ -478,7 +478,7 @@ jobs:
             for d in today tomorrow; do
               t=$(date -u -d "$d $h:00" +%s)
               diff=$((now - t))
-              if [ "$diff" -ge 0 ] && [ "$diff" -le 5400 ]; then in_slot=1; fi
+              if [ "$diff" -ge 0 ] && [ "$diff" -le 9000 ]; then in_slot=1; fi
             done
           done
           if [ "$in_slot" -ne 1 ]; then

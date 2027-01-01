@@ -82,7 +82,7 @@ USER_DATA_LINES = [
 SITES_SITE_KEYS = tuple(v["site"] for v in SITES.values())
 CADENCE = {"cron": "0 0,4,12,16 * * *", "utc_hours": [0, 4, 12, 16],
            "beijing_hours": [0, 8, 12, 20], "slot_seconds": 14400,
-           "window_seconds": 5400, "fresh_seconds": 32400}
+           "window_seconds": 9000, "fresh_seconds": 32400}
 
 
 def detect_operator(url):

@@ -28,7 +28,7 @@ CONFIG = os.path.join(ROOT, ".github", "autorecover", "prov-sources.json")
 HEAVY_PLAN = os.path.join(ROOT, ".github", "autorecover", "heavy-scopes.json")
 API = "https://api.github.com"
 ROUND_SECONDS = 14400  # 4 小时幂等桶（新节拍 UTC 0/4/12/16）
-WINDOW_SECONDS = 5400  # 十二回节拍窗口 90 分钟
+WINDOW_SECONDS = 9000  # 每日 4 回节拍窗口 150 分钟（覆盖 Actions schedule 高延迟，短于 4h 幂等桶）
 PROV = re.compile(r"^prov-(mobile|unicom|telecom|gb)-[a-z]+\.yml$")
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
 
@@ -100,7 +100,7 @@ def main():
     start = int(now // ROUND_SECONDS) * ROUND_SECONDS
     elapsed = now - start
     if elapsed > WINDOW_SECONDS:
-        print("[四仓库保底] 距轮次起点 %.1f 分钟，超出 90 分钟节拍窗口，不补发"
+        print("[四仓库保底] 距轮次起点 %.1f 分钟，超出 150 分钟节拍窗口，不补发"
               % (elapsed / 60))
         return 0
     since = datetime.datetime.fromtimestamp(start, datetime.timezone.utc) \

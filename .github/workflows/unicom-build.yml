@@ -71,7 +71,7 @@ jobs:
             for d in today tomorrow; do
               t=$(date -u -d "$d $h:00" +%s)
               diff=$((now - t))
-              if [ "$diff" -ge 0 ] && [ "$diff" -le 5400 ]; then in_slot=1; fi
+              if [ "$diff" -ge 0 ] && [ "$diff" -le 9000 ]; then in_slot=1; fi
             done
           done
           echo "节拍窗口（UTC 0/4/12/16）命中: $in_slot"
