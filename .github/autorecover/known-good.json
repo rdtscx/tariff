@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2027-01-02T02:23:13Z",
+  "updated": "2027-01-02T03:00:09Z",
   "files": {
     "lt/data/latest.json": {
       "sha": "27ef2959438e2e4c6246bc0cc708a735a2e403b3",
@@ -39,24 +39,24 @@
       "commit": ""
     },
     "data/history.json": {
-      "sha": "52c403feba2f0a74bf352230f72359195e635318",
-      "size": 21461949,
+      "sha": "569c55abc205aabd43b5d069a6431741dc6e1a5e",
+      "size": 21461904,
       "metrics": {
-        "size": 21461949,
+        "size": 21461904,
         "items": 159
       },
-      "at": "2027-01-02T01:13:39Z",
-      "commit": "e5301cb73feefda0eb90db8e9417244915b8c378"
+      "at": "2027-01-02T03:00:09Z",
+      "commit": "ba0b627d5a9c65ddb5e02b400df907f4f36ad5da"
     },
     "lt/data/history.json": {
-      "sha": "cf99027239ef3068cac0a6edffad72eb47f938ab",
-      "size": 9980264,
+      "sha": "ab173b4c337ec1eee90bdf9a267fb02cb79cb927",
+      "size": 10001334,
       "metrics": {
-        "size": 9980264,
-        "items": 111
+        "size": 10001334,
+        "items": 112
       },
-      "at": "2027-01-01T19:40:18Z",
-      "commit": "1020abdded451d635fa2e4a15850265006ba5899"
+      "at": "2027-01-02T03:00:09Z",
+      "commit": "ba0b627d5a9c65ddb5e02b400df907f4f36ad5da"
     },
     "dx/data/history.json": {
       "sha": "8c11a8bd3e071809084fb696c9550fa074cbf278",
@@ -304,5 +304,5 @@
       "commit": "cc482fc123d43c9bc7d926a6c8616b3a5c9ca9f9"
     }
   },
-  "head": "a8db15d027a0c6697268905b55741fd75a49a7fc"
+  "head": "ba0b627d5a9c65ddb5e02b400df907f4f36ad5da"
 }
