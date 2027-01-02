@@ -3,22 +3,22 @@
   {
    "key": "mobile",
    "name": "中国移动",
-   "fetch": "2027-01-02 15:03:27",
-   "utc": 1798873407,
-   "show": "2027-01-02 15:03:27",
-   "done_hms": "15:03:27",
+   "fetch": "2027-01-02 18:04:22",
+   "utc": 1798884262,
+   "show": "2027-01-02 18:04:22",
+   "done_hms": "18:04:22",
    "today": "2027-01-02",
-   "today_rounds": 3,
+   "today_rounds": 4,
    "scope": "today",
-   "changed": false,
+   "changed": true,
    "add": 3,
-   "del": 55,
-   "mod": 6969,
+   "del": 56,
+   "mod": 6970,
    "rst": 48,
    "samples": [
-    "江西：59及以上套餐加1元享7折优惠-24个月",
-    "江西：江西移动扶贫语音包-0元100分钟",
-    "全网(全国)：2C4G版云电脑月包"
+    "黑龙江：和包支付",
+    "北京：信用购机承诺消费得权益AI手机版-50档",
+    "江西：59及以上套餐加1元享7折优惠-24个月"
    ]
   },
   {
@@ -45,10 +45,10 @@
   {
    "key": "telecom",
    "name": "中国电信",
-   "fetch": "2027-01-02 07:03:38",
-   "utc": 1798873418,
-   "show": "2027-01-02 15:03:38",
-   "done_hms": "15:03:38",
+   "fetch": "2027-01-02 10:04:34",
+   "utc": 1798884274,
+   "show": "2027-01-02 18:04:34",
+   "done_hms": "18:04:34",
    "today": "2027-01-02",
    "today_rounds": 3,
    "scope": "today",
@@ -81,8 +81,8 @@
    "samples": []
   }
  ],
- "hist_pending": false,
- "hist_pending_count": 0,
+ "hist_pending": true,
+ "hist_pending_count": 18,
  "henan_verify": true,
  "henan_sites": [
   "mobile"
