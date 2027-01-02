@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "updated": "2027-01-02T06:20:32Z",
+  "updated": "2027-01-02T06:23:54Z",
   "files": {
     "lt/data/latest.json": {
-      "sha": "9a26329ec747a097f16068bebc41ba345e6aa013",
+      "sha": "e89af0cf814804e2522aeb1f6014c770f872a2b5",
       "size": 8322,
       "metrics": {
         "size": 8322,
@@ -11,11 +11,11 @@
         "prov_total": 46404.0,
         "quanguo_total": 6078.0
       },
-      "at": "2027-01-02T06:20:32Z",
-      "commit": "43df5e7ad6233fd7cf8a3224f89b6eb72a8b5067"
+      "at": "2027-01-02T06:23:54Z",
+      "commit": "36bbba56216b06ed836b071eac5c8ab68d60ea77"
     },
     "dx/data/latest.json": {
-      "sha": "e5e4211c4a4fea41fa3e51389d0e6cf51bf4bb61",
+      "sha": "3018bc2fbf3e1b2a24215e9d51b2462cd7f92ecf",
       "size": 7251,
       "metrics": {
         "size": 7251,
@@ -23,8 +23,8 @@
         "prov_total": 28975.0,
         "quanguo_total": 362.0
       },
-      "at": "2027-01-02T06:20:32Z",
-      "commit": "43df5e7ad6233fd7cf8a3224f89b6eb72a8b5067"
+      "at": "2027-01-02T06:23:54Z",
+      "commit": "36bbba56216b06ed836b071eac5c8ab68d60ea77"
     },
     "gd/data/latest.json": {
       "sha": "e1d20c85717d7f777030ccb3ec66dd2cf8ad86f0",
@@ -98,15 +98,15 @@
       "commit": "41c8b69c844aa338bb246ef168f56fa6425e0954"
     },
     "data/ppacks/manifest.json": {
-      "sha": "d8e4aee5850a6514b65af10757cf0b55734c9ce6",
-      "size": 3283,
+      "sha": "bbbf9962492abbd7d344c78a7540c2ade535f911",
+      "size": 3290,
       "metrics": {
-        "size": 3283,
+        "size": 3290,
         "packs": 32,
         "total": 44399.0
       },
-      "at": "2027-01-02T06:20:32Z",
-      "commit": "43df5e7ad6233fd7cf8a3224f89b6eb72a8b5067"
+      "at": "2027-01-02T06:23:54Z",
+      "commit": "36bbba56216b06ed836b071eac5c8ab68d60ea77"
     },
     "data/hpacks/manifest.json": {
       "sha": "90fb943d2763e0ac27d65b9a5f350fa5f58dd46b",
@@ -304,5 +304,5 @@
       "commit": "43df5e7ad6233fd7cf8a3224f89b6eb72a8b5067"
     }
   },
-  "head": "43df5e7ad6233fd7cf8a3224f89b6eb72a8b5067"
+  "head": "36bbba56216b06ed836b071eac5c8ab68d60ea77"
 }
