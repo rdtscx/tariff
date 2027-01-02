@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2027-01-02T03:12:30Z",
+  "updated": "2027-01-02T03:14:40Z",
   "files": {
     "lt/data/latest.json": {
       "sha": "b6855b4c0094d276c0005819ac5d16a1c5b45ef0",
@@ -27,7 +27,7 @@
       "commit": ""
     },
     "gd/data/latest.json": {
-      "sha": "34c75ff99d1b73164fd90670ca1f1188299ad159",
+      "sha": "10a70b6f73929e8ffe3957d8cbdc49c26796a8e8",
       "size": 6150,
       "metrics": {
         "size": 6150,
@@ -35,8 +35,8 @@
         "prov_total": 1906.0,
         "quanguo_total": 143.0
       },
-      "at": "2027-01-02T03:12:30Z",
-      "commit": "a43d0f9d0d2b0576dba04ea79620e3af1f7c1711"
+      "at": "2027-01-02T03:14:40Z",
+      "commit": "fe5938df8ebd227e858e4fb0c242dd47fe1e7966"
     },
     "data/history.json": {
       "sha": "569c55abc205aabd43b5d069a6431741dc6e1a5e",
@@ -98,15 +98,15 @@
       "commit": "06ae7c7d0b61d7721f44ed3355a9237dc2a9c098"
     },
     "data/ppacks/manifest.json": {
-      "sha": "a47d7b87ae311a43c32fc3c2cca2423ed286cc92",
+      "sha": "05cf20466090eb6eb4958c1ea7d10bfb8fdc7d3b",
       "size": 3290,
       "metrics": {
         "size": 3290,
         "packs": 32,
         "total": 44396.0
       },
-      "at": "2027-01-02T03:12:30Z",
-      "commit": "a43d0f9d0d2b0576dba04ea79620e3af1f7c1711"
+      "at": "2027-01-02T03:14:40Z",
+      "commit": "fe5938df8ebd227e858e4fb0c242dd47fe1e7966"
     },
     "data/hpacks/manifest.json": {
       "sha": "8235d5c6d7ce9e06720c9c29be8d53ed827326ce",
@@ -120,14 +120,14 @@
       "commit": "a8db15d027a0c6697268905b55741fd75a49a7fc"
     },
     "data/updates/manifest.json": {
-      "sha": "e43c0088057f7067aa44f22c1cd61e9c94c03861",
+      "sha": "39a33bfe9036055b5a95b0cca4dbf39afa972c39",
       "size": 21522,
       "metrics": {
         "size": 21522,
         "packages": 4
       },
-      "at": "2027-01-02T03:12:30Z",
-      "commit": "a43d0f9d0d2b0576dba04ea79620e3af1f7c1711"
+      "at": "2027-01-02T03:14:40Z",
+      "commit": "fe5938df8ebd227e858e4fb0c242dd47fe1e7966"
     },
     "framework.json": {
       "sha": "3c82b486394890b48a5747bf5e556402ce66c69d",
@@ -304,5 +304,5 @@
       "commit": "cc482fc123d43c9bc7d926a6c8616b3a5c9ca9f9"
     }
   },
-  "head": "a43d0f9d0d2b0576dba04ea79620e3af1f7c1711"
+  "head": "fe5938df8ebd227e858e4fb0c242dd47fe1e7966"
 }
