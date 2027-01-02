@@ -1,23 +1,16 @@
 # tariff stream package hash ledger (v1)
 # CURRENT: 主站点 + 四个加速仓库当前分发的流式压缩包哈希（sha256 前 12 位）
 # MESH:    四仓互认回执；HISTORY: 追加式分发历史（仅哈希变化时新增）
-# ledger_rev=2fe5d90ee0c1
-CURRENT|rdtscx/tariff|mobile|site-bundle.zip|62e954ac870e|235aae11|2027-01-02 01:48:18|primary
-CURRENT|rdtscx/tariff-yidong|mobile|data/updates/day-20270102.json.gz|ac38f79f396f|ac38f79f396f|2027-01-02 01:48:26|mirror
-CURRENT|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20270102.json.gz|cd861510fe03|cd861510fe03|2027-01-01 19:33:21|mirror
-CURRENT|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20270102.json.gz|a66323a98db1|a66323a98db1|2027-01-01 19:41:53|mirror
-CURRENT|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20270102.json.gz|5f8418586ede|5f8418586ede|2027-01-01 20:00:18|mirror
-MESH|rdtscx/tariff-yidong|7539fa68e2d5|ac38f79f396f|ac38f79f396f
-MESH|rdtscx/tariff-liantong|7539fa68e2d5|cd861510fe03|cd861510fe03
-MESH|rdtscx/tariff-dianxin|7539fa68e2d5|a66323a98db1|a66323a98db1
-MESH|rdtscx/tariff-guangdian|7539fa68e2d5|5f8418586ede|5f8418586ede
-HIST|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261228.json.gz|c829e797ec7b|c829e797ec7b|2026-12-28 07:40:58|mirror
-HIST|rdtscx/tariff-liantong|unicom|lt/data/hpacks/day-20261228.json.gz|cb462f935c8c|cb462f93|2026-12-28 07:22:33|hpacks
-HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20261228.json.gz|d44054eb3d9e|d44054eb3d9e|2026-12-28 07:41:07|mirror
-HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261228.json.gz|98fc621e04ee|98fc621e04ee|2026-12-28 07:44:02|mirror
-HIST|rdtscx/tariff|mobile|site-bundle.zip|856202b181ae|11fabfcc|2026-12-28 15:19:27|primary
-HIST|rdtscx/tariff-yidong|mobile|data/updates/day-20261228.json.gz|372813df19c1|372813df19c1|2026-12-28 15:19:30|mirror
-HIST|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20261228.json.gz|81966b3d3a9e|81966b3d3a9e|2026-12-28 07:40:59|mirror
+# ledger_rev=ca935d7e6d5d
+CURRENT|rdtscx/tariff|mobile|site-bundle.zip|7eab896d0c45|235aae11|2027-01-02 05:41:02|primary
+CURRENT|rdtscx/tariff-yidong|mobile|data/updates/day-20270102.json.gz|7a72b01600de|7a72b01600de|2027-01-02 05:41:14|mirror
+CURRENT|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20270102.json.gz|652a3b0ce4ab|652a3b0ce4ab|2027-01-01 23:33:24|mirror
+CURRENT|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20270102.json.gz|88636f16dcc7|88636f16dcc7|2027-01-01 21:41:30|mirror
+CURRENT|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20270102.json.gz|05fc39eebb52|05fc39eebb52|2027-01-01 22:56:39|mirror
+MESH|rdtscx/tariff-yidong|2fe5d90ee0c1|7a72b01600de|7a72b01600de
+MESH|rdtscx/tariff-liantong|2fe5d90ee0c1|652a3b0ce4ab|652a3b0ce4ab
+MESH|rdtscx/tariff-dianxin|2fe5d90ee0c1|88636f16dcc7|88636f16dcc7
+MESH|rdtscx/tariff-guangdian|2fe5d90ee0c1|05fc39eebb52|05fc39eebb52
 HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20261228.json.gz|d40c55977c60|d40c55977c60|2026-12-28 07:44:03|mirror
 HIST|rdtscx/tariff|mobile|site-bundle.zip|c6471645249a|4d4de832|2026-12-28 17:06:06|primary
 HIST|rdtscx/tariff-yidong|mobile|data/updates/day-20261228.json.gz|0644528a37f1|0644528a37f1|2026-12-28 17:06:06|mirror
@@ -611,3 +604,10 @@ HIST|rdtscx/tariff-liantong|unicom|lt/data/hpacks/day-20270102.json.gz|c632f01bf
 HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20270102.json.gz|a66323a98db1|a66323a98db1|2027-01-01 19:41:53|mirror
 HIST|rdtscx/tariff-dianxin|telecom|dx/data/hpacks/day-20270102.json.gz|5420a45ada31|5420a45a|2027-01-01 17:01:07|hpacks
 HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20270102.json.gz|5f8418586ede|5f8418586ede|2027-01-01 20:00:18|mirror
+HIST|rdtscx/tariff|mobile|site-bundle.zip|7eab896d0c45|235aae11|2027-01-02 05:41:02|primary
+HIST|rdtscx/tariff-yidong|mobile|data/updates/day-20270102.json.gz|7a72b01600de|7a72b01600de|2027-01-02 05:41:14|mirror
+HIST|rdtscx/tariff-yidong|mobile|data/hpacks/day-20270102.json.gz|b7935cfddb50|b7935cfd|2027-01-02 05:25:57|hpacks
+HIST|rdtscx/tariff-liantong|unicom|lt/data/updates/day-20270102.json.gz|652a3b0ce4ab|652a3b0ce4ab|2027-01-01 23:33:24|mirror
+HIST|rdtscx/tariff-dianxin|telecom|dx/data/updates/day-20270102.json.gz|88636f16dcc7|88636f16dcc7|2027-01-01 21:41:30|mirror
+HIST|rdtscx/tariff-dianxin|telecom|dx/data/hpacks/day-20270102.json.gz|e5d7a5a03bb0|e5d7a5a0|2027-01-01 20:44:41|hpacks
+HIST|rdtscx/tariff-guangdian|gb|gd/data/updates/day-20270102.json.gz|05fc39eebb52|05fc39eebb52|2027-01-01 22:56:39|mirror
