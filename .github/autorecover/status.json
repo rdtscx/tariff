@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "last_run": "2027-01-02T01:40:52Z",
-  "last_run_epoch": 1798854052.1730356,
+  "last_run": "2027-01-02T02:23:13Z",
+  "last_run_epoch": 1798856593.0705261,
   "last_deep": 1798854052.1730356,
-  "head": "",
+  "head": "a8db15d027a0c6697268905b55741fd75a49a7fc",
   "ledger_source": ".github/autorecover/known-good.json",
   "cooldowns": {
     "repair:data/history.json": 1798854052.1730356,
@@ -13,108 +13,8 @@
     "repair:dx/data/history.json": 1798854052.1730356,
     "repair:gd/data/history.json": 1798854052.1730356
   },
-  "actions": [
-    {
-      "key": "repair:data/history.json",
-      "kind": "repair",
-      "target": "data/history.json",
-      "level": "critical",
-      "why": "读取异常",
-      "ok": true,
-      "detail": "已还原（commit e0dd0df814）"
-    },
-    {
-      "key": "repair:data/latest.json",
-      "kind": "repair",
-      "target": "data/latest.json",
-      "level": "critical",
-      "why": "读取异常",
-      "ok": true,
-      "detail": "已还原（commit e0dd0df814）"
-    },
-    {
-      "key": "repair:data/new_online.json",
-      "kind": "repair",
-      "target": "data/new_online.json",
-      "level": "critical",
-      "why": "读取异常",
-      "ok": true,
-      "detail": "已还原（commit e0dd0df814）"
-    },
-    {
-      "key": "repair:data/qindex.json",
-      "kind": "repair",
-      "target": "data/qindex.json",
-      "level": "critical",
-      "why": "读取异常",
-      "ok": true,
-      "detail": "已还原（commit e0dd0df814）"
-    },
-    {
-      "key": "repair:dx/data/history.json",
-      "kind": "repair",
-      "target": "dx/data/history.json",
-      "level": "critical",
-      "why": "读取异常",
-      "ok": true,
-      "detail": "已还原（commit e0dd0df814）"
-    },
-    {
-      "key": "repair:gd/data/history.json",
-      "kind": "repair",
-      "target": "gd/data/history.json",
-      "level": "critical",
-      "why": "读取异常",
-      "ok": true,
-      "detail": "已还原（commit e0dd0df814）"
-    },
-    {
-      "key": "repair:commit",
-      "kind": "repair_commit",
-      "target": "6",
-      "level": "critical",
-      "why": "",
-      "ok": true,
-      "detail": "commit e0dd0df814"
-    }
-  ],
-  "unresolved": [
-    "lt/data/history.json: 读取异常（无可恢复基线）",
-    "核心工作流缺失且无可恢复基线: auto-recover.yml",
-    "核心工作流缺失且无可恢复基线: build-watchdog.yml",
-    "核心工作流缺失且无可恢复基线: prov-commit-worker.yml",
-    "核心工作流缺失且无可恢复基线: mobile-build.yml",
-    "核心工作流缺失且无可恢复基线: unicom-build.yml",
-    "核心工作流缺失且无可恢复基线: telecom-build.yml",
-    "核心工作流缺失且无可恢复基线: gb-build.yml",
-    "核心工作流缺失且无可恢复基线: fetch-status.yml",
-    "核心工作流缺失且无可恢复基线: history-pack-sync.yml",
-    "核心工作流缺失且无可恢复基线: prov-pack-sync.yml",
-    "核心工作流缺失且无可恢复基线: bundle-sync.yml",
-    "核心工作流缺失且无可恢复基线: mobile-heartbeat.yml",
-    "核心工作流缺失且无可恢复基线: ops-heartbeat.yml",
-    "核心工作流缺失且无可恢复基线: hist-full-watchdog.yml",
-    "核心工作流缺失且无可恢复基线: parallel-mirror-sync.yml"
-  ],
-  "errors": [
-    "HEAD: HTTP Error 403: Forbidden",
-    "file:data/latest.json: HTTP Error 403: Forbidden",
-    "file:data/history.json: HTTP Error 403: Forbidden",
-    "file:lt/data/history.json: HTTP Error 403: Forbidden",
-    "file:dx/data/history.json: HTTP Error 403: Forbidden",
-    "file:gd/data/history.json: HTTP Error 403: Forbidden",
-    "file:data/qindex.json: HTTP Error 403: Forbidden",
-    "file:data/new_online.json: HTTP Error 403: Forbidden",
-    "workflows: HTTP Error 403: Forbidden",
-    "runs: HTTP Error 403: Forbidden"
-  ],
-  "files_bad": {
-    "data/latest.json": "读取异常",
-    "data/history.json": "读取异常",
-    "lt/data/history.json": "读取异常",
-    "dx/data/history.json": "读取异常",
-    "gd/data/history.json": "读取异常",
-    "data/qindex.json": "读取异常",
-    "data/new_online.json": "读取异常"
-  }
+  "actions": [],
+  "unresolved": [],
+  "errors": [],
+  "files_bad": {}
 }
